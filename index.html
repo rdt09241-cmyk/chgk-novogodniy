@@ -1003,7 +1003,7 @@ let bubbleTimer = 0;
 
 function screenInit() {
   $("screen").classList.remove("hidden");
-  const joinUrl = `${location.origin}/?room=${encodeURIComponent(room)}`;
+  const joinUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(room)}`;
   $("qrurl").textContent = joinUrl.replace(/^https?:\/\//, "");
   const drawQr = () => { if (window.QRCode) { $("qr").innerHTML = ""; new QRCode($("qr"), { text: joinUrl, width: 220, height: 220, colorDark: "#2a1208", colorLight: "#fff4dc", correctLevel: QRCode.CorrectLevel.M }); } else setTimeout(drawQr, 500); };
   drawQr();
