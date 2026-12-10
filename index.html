@@ -66,12 +66,17 @@
       #stagevideo { position: absolute; inset: 0; z-index: 9; background: #000; display: none; }
       #stagevideo.on { display: block; animation: pop 0.5s; }
       #stagevideo video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #stagevideo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: kb 7s ease-in-out forwards; }
+      #stagevideo .cap.small { font-size: 4vh; bottom: 5vh; background: rgba(13,6,8,0.6); padding: 1vh 3vh; border-radius: 999px; border: 0.3vh solid var(--gold); }
       #stagevideo .cap { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); font-family: var(--serif, inherit); font-weight: 900; font-size: 7vh; color: var(--gold); text-shadow: 0 0.5vh 2vh rgba(0,0,0,0.9); white-space: nowrap; animation: rise 0.7s; }
-      #screen.qmode #stage { place-items: start center; padding-top: 14.5vh; }
+      #screen.qmode #stage { place-items: start center; padding-top: 5vh; }
+      #screen.qmode #qcard { width: auto; min-width: 60vh; max-width: 90vw; }
+      #screen.qmode #qcard.notext #qtext, #screen.qmode #qcard.notext #qsub { display: none; }
+      #screen.qmode #qcard.notext #qmeta { margin-top: 0.6vh; }
       #screen.qmode #tv { top: 2.2vh; width: 22vh; }
       #screen.qmode.tvbig #tv { width: 74vh; top: 12vh; }
       #screen.lobbyview #chairs { display: none; }
-      #screen.qmode #chairs { transform: scale(0.62); transform-origin: bottom center; bottom: 5vh; }
+      
 
       /* lobby */
       #lobby { text-align: center; width: 70vw; }
@@ -80,7 +85,7 @@
       #lobby p { font-size: 2.2vh; color: var(--dim); margin: 2vh 0 1vh; }
       #seated { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh; margin-top: 2.4vh; min-height: 18vh; }
       .seat { width: 12vh; text-align: center; animation: pop 0.5s cubic-bezier(.2,1.4,.4,1); }
-      .seat img { width: 12vh; height: 15vh; object-fit: cover; border-radius: 1.2vh; border: 0.35vh solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+      .seat img { width: 12vh; height: 15vh; object-fit: cover; object-position: top; background: #2a1a12; border-radius: 1.2vh; border: 0.35vh solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
       .seat div { font-size: 1.8vh; font-weight: 700; margin-top: 0.6vh; }
       @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
@@ -100,7 +105,7 @@
       #sectorcall span { font-size: 2.2vh; color: var(--cream); }
 
       /* question */
-      #qcard { width: 82vw; max-width: 175vh; max-height: 60vh; overflow: auto; background: var(--panel); backdrop-filter: blur(14px); border: 0.3vh solid rgba(232,196,106,0.5); border-radius: 2.4vh; padding: 3vh 4vh 3vh; box-shadow: 0 30px 80px rgba(0,0,0,0.6); display: grid; grid-template-columns: 1fr auto; gap: 3vh; align-items: center; animation: rise 0.7s cubic-bezier(.2,1.2,.4,1); }
+      #qcard { width: 82vw; max-width: 175vh; max-height: 56vh; overflow: auto; background: var(--panel); backdrop-filter: blur(14px); border: 0.3vh solid rgba(232,196,106,0.5); border-radius: 2.4vh; padding: 3vh 4vh 3vh; box-shadow: 0 30px 80px rgba(0,0,0,0.6); display: grid; grid-template-columns: 1fr auto; gap: 3vh; align-items: center; animation: rise 0.7s cubic-bezier(.2,1.2,.4,1); }
       @keyframes rise { from { transform: translateY(6vh); opacity: 0; } to { transform: none; opacity: 1; } }
       #qcard.noimg { grid-template-columns: 1fr; }
       .badge { display: inline-block; font-size: 1.7vh; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 800; color: #2a1208; background: var(--gold); padding: 0.5vh 1.4vh; border-radius: 999px; margin-bottom: 1.6vh; }
@@ -136,7 +141,7 @@
       #replies { display: flex; flex-wrap: wrap; gap: 1vh; margin-top: 1.6vh; }
       .reply { display: flex; align-items: center; gap: 0.8vh; background: rgba(255,255,255,0.06); border-radius: 1.2vh; padding: 0.7vh 1.2vh 0.7vh 0.7vh; font-size: 1.9vh; cursor: pointer; border: 1px solid transparent; user-select: none; }
       .reply:hover { border-color: var(--gold); }
-      .reply img { width: 3.6vh; height: 3.6vh; border-radius: 50%; object-fit: cover; }
+      .reply img { width: 3.6vh; height: 3.6vh; border-radius: 50%; object-fit: cover; object-position: top; background: #2a1a12; }
       .reply .ok { color: var(--green); font-weight: 800; }
       .reply .no { color: var(--err); font-weight: 800; }
       .reply .txt { color: var(--cream); max-width: 28vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -148,7 +153,7 @@
       #table h2 { font-family: var(--serif); color: var(--gold); margin: 0 0 1.4vh; font-size: 3.6vh; }
       .row { display: grid; grid-template-columns: 5vh 7vh 1fr auto auto; align-items: center; gap: 1.6vh; padding: 0.9vh 0.4vh; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 2.5vh; animation: rise 0.5s both; }
       .row .rank { font-family: var(--serif); font-weight: 800; color: var(--gold); font-size: 3vh; text-align: center; }
-      .row img { width: 6vh; height: 6vh; border-radius: 50%; object-fit: cover; border: 0.25vh solid var(--gold2); }
+      .row img { width: 6vh; height: 6vh; border-radius: 50%; object-fit: cover; object-position: top; background: #2a1a12; border: 0.25vh solid var(--gold2); }
       .row .name { font-weight: 700; }
       .row .delta { font-weight: 800; min-width: 7vh; text-align: right; }
       .row .delta.up { color: var(--green); }
@@ -160,19 +165,20 @@
       #final { text-align: center; width: 80vw; }
       #final h1 { font-family: var(--serif); font-size: 6vh; color: var(--gold); margin: 0; text-shadow: 0 4px 30px rgba(0,0,0,0.8); }
       #final .winner { display: inline-flex; align-items: center; gap: 2.4vh; background: var(--panel); border: 0.35vh solid var(--gold); border-radius: 2.4vh; padding: 2vh 3.4vh; margin: 2vh 0; animation: pop 0.8s cubic-bezier(.2,1.4,.4,1); }
-      #final .winner img { width: 16vh; height: 20vh; object-fit: cover; border-radius: 1.4vh; border: 0.3vh solid var(--gold); }
+      #final .winner img { width: 16vh; height: 20vh; object-fit: cover; object-position: top; background: #2a1a12; border-radius: 1.4vh; border: 0.3vh solid var(--gold); }
       #final .winner b { font-family: var(--serif); font-size: 4.6vh; display: block; }
       #final .winner span { font-size: 2.4vh; color: var(--dim); }
       #finaltable { width: 56vw; margin: 0 auto; }
 
       /* characters row */
-      #chairs { position: absolute; left: 0; right: 0; bottom: 7.5vh; display: flex; justify-content: center; align-items: flex-end; gap: 1.4vw; z-index: 4; pointer-events: none; }
-      .chair { position: relative; width: 11vw; max-width: 24vh; transition: transform 0.4s; }
-      .chair img { width: 100%; aspect-ratio: 3/4; object-fit: contain; object-position: bottom; display: block; filter: drop-shadow(0 1.6vh 2.2vh rgba(0,0,0,0.75)); transform-origin: bottom center; animation: idle 3.2s ease-in-out infinite; }
+      #chairs { position: absolute; inset: 0; z-index: 4; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 32vw 14.5vh at 49.5vw 65.5vh, transparent 0 98%, #000 100%); mask-image: radial-gradient(ellipse 32vw 14.5vh at 49.5vw 65.5vh, transparent 0 98%, #000 100%); }
+      #screen.lobbyview #chairs, #screen.stageon #chairs { display: none; }
+      .chair { position: absolute; transform: translate(-50%, -100%); transition: transform 0.4s, left 0.8s, top 0.8s; }
+      .chair img { height: var(--h, 30vh); width: auto; display: block; filter: drop-shadow(0 1.6vh 2.2vh rgba(0,0,0,0.75)); transform-origin: bottom center; animation: idle 3.2s ease-in-out infinite; }
       .chair:nth-child(2n) img { animation-duration: 3.9s; animation-delay: -1.3s; } .chair:nth-child(3n) img { animation-duration: 4.4s; animation-delay: -2.1s; }
       @keyframes idle { 0%,100% { transform: scaleY(1) rotate(0deg); } 50% { transform: scaleY(1.025) rotate(-1deg); } }
-      .chair::before { content: ""; position: absolute; left: 10%; right: 10%; bottom: 0.4vh; height: 1.6vh; border-radius: 50%; background: radial-gradient(ellipse, rgba(0,0,0,0.55), transparent 70%); }
-      .chair .tag { position: absolute; left: 50%; bottom: -1.1vh; transform: translateX(-50%); background: var(--red); color: #fff; font-weight: 800; font-size: 1.6vh; padding: 0.3vh 1.2vh; border-radius: 999px; white-space: nowrap; border: 0.2vh solid var(--gold); }
+
+      .chair .tag { position: absolute; left: 50%; bottom: 26%; transform: translateX(-50%); background: var(--red); color: #fff; font-weight: 800; font-size: 1.6vh; padding: 0.3vh 1.2vh; border-radius: 999px; white-space: nowrap; border: 0.2vh solid var(--gold); }
       .chair .tag.done { background: #1f6b3a; }
       .chair .bubble { position: absolute; left: 50%; bottom: 104%; transform: translate(-50%, 1vh) scale(0.8); opacity: 0; background: var(--cream); color: #2a1208; border-radius: 1.4vh; padding: 0.9vh 1.3vh; font-size: 1.65vh; font-weight: 600; width: max-content; max-width: 24vh; text-align: center; transition: all 0.35s cubic-bezier(.2,1.3,.4,1); pointer-events: none; }
       .chair .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 0.9vh solid transparent; border-top-color: var(--cream); }
@@ -181,7 +187,7 @@
       .chair.sad { animation: sad 1.2s ease-in-out 1; filter: saturate(0.6) brightness(0.8); }
       @keyframes jump { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-4vh) rotate(-3deg); } 70% { transform: translateY(-1vh) rotate(2deg); } }
       @keyframes sad { 0%,100% { transform: translateY(0); } 50% { transform: translateY(1.4vh) rotate(-2deg); } }
-      #screen.tableview #chairs, #screen.finalview #chairs { opacity: 0.35; transform: scale(0.8); transform-origin: bottom center; }
+      #screen.tableview #chairs, #screen.finalview #chairs { opacity: 0.35; }
 
       /* host bar */
       #hostbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; gap: 1vh; justify-content: center; align-items: center; padding: 1.2vh 2vw; background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0)); transition: opacity 0.4s; }
@@ -240,7 +246,7 @@
       .pcard input:focus { border-color: var(--gold); }
       .charpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
       .charpick button { padding: 0; border: 2px solid transparent; border-radius: 12px; background: transparent; overflow: hidden; position: relative; }
-      .charpick button img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
+      .charpick button img { width: 100%; aspect-ratio: 4/5; object-fit: cover; object-position: top; display: block; background: #2a1a12; }
       .charpick button span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; font-weight: 700; background: rgba(0,0,0,0.6); padding: 3px; }
       .charpick button.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,196,106,0.4); }
       .charpick button.taken { opacity: 0.3; filter: grayscale(1); }
@@ -248,9 +254,12 @@
       .big.spin { background: var(--red); color: #fff; border: 2px solid var(--gold); font-size: 22px; padding: 22px; animation: pulse 1.1s ease-in-out infinite; box-shadow: 0 0 0 0 rgba(232,196,106,0.6); }
       @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
       .big:disabled { opacity: 0.4; }
+      .pultrow { display: grid; gap: 8px; }
+      .pultrow button { padding: 13px; border-radius: 12px; border: 1px solid rgba(232,196,106,0.5); background: rgba(232,196,106,0.16); color: var(--cream); font-weight: 800; font-size: 16px; }
+      .pultrow button.secondary { background: rgba(255,255,255,0.05); font-weight: 600; }
       .big.alt { background: rgba(255,244,220,0.12); color: var(--cream); border: 1px solid rgba(232,196,106,0.4); }
       #me { display: flex; align-items: center; gap: 12px; }
-      #me img { width: 56px; height: 70px; object-fit: cover; border-radius: 12px; border: 2px solid var(--gold); }
+      #me img { width: 56px; height: 70px; object-fit: cover; object-position: top; background: #2a1a12; border-radius: 12px; border: 2px solid var(--gold); }
       #me b { font-size: 18px; display: block; }
       #me span { color: var(--dim); font-size: 13px; }
       #me .sc { margin-left: auto; text-align: right; }
@@ -303,7 +312,6 @@
         </div>
       </div>
 
-      <div id="tv"><img id="tvimg" alt=""><video id="tvvideo" playsinline preload="auto" class="hidden"></video><div class="noise"></div><div id="tvname"></div></div>
       <div id="stage">
         <div id="lobby" class="hidden">
           <h1>Что? Где? Когда?<span>Новогодний стол</span></h1>
@@ -361,6 +369,7 @@
       <div id="hostbar"></div>
       <div id="conn">подключение…</div>
       <audio id="voice" preload="auto"></audio>
+      <audio id="narr" preload="auto"></audio>
     </div>
 
     <!-- ═══════════ PHONE ═══════════ -->
@@ -388,6 +397,7 @@
         <div class="pcard" id="me"></div>
         <div class="pcard" id="pmain"></div>
         <div class="pcard" id="pfx"></div>
+        <div class="pcard" id="ppult"><h2>Пульт ведущего</h2><div class="pultrow" id="pultrow"></div><div class="mini">Кнопки те же, что на экране. Нажать может любой знаток.</div></div>
       </div>
       <div class="screenlink">Экран студии: <a id="screenlink" href="#">открыть на телевизоре</a></div>
     </div>
@@ -395,7 +405,7 @@
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
-const ASSETS = {"img": {"studio": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174804_7855b38e-a06d-47f4-9f08-5a90c123ae8b.png", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174807_547c4b1f-aef6-48d6-b4ef-98ddf0b6092a.png", "champagne": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_78b39ac3-f8b1-4772-a1eb-437d6ceeb8af.png", "tree": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180228_5e1d667f-9a7a-4ad0-ba9b-1b42b93c59a7.png", "letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180230_4e7bf65c-f40a-46a3-9649-29d039c9810f.png", "group": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_3f6742c7-4160-44db-b6a6-4cffd70e2c08.png", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191254_fea934df-2579-4e06-82a2-7142f9a8edf7.3576960e059bf68c1028cd976d156d5992141b5646b9cecd9b6dacb988aabc63.png"}, "char": {"snowman": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174806_741f646e-1707-4643-8b1c-958eac4027f1.png", "fox": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174800_7bc0b667-8550-49be-929e-bff7c73b65f2.png", "corgi": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174759_4e38d360-1772-4333-b53d-d8f1e0159ee6.png", "owl": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174754_290c45c1-430c-4bee-9e32-6e1757ec3475.png", "penguin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174758_98805018-8273-4801-ad1a-0ad47662b36a.png", "cat": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174801_0aed765b-33ba-4f55-8377-95e1a96b1a9e.png", "robot": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174753_bb1df8a9-140d-4120-925b-70496d1627dc.png", "bear": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174801_08a59efa-fdb2-4353-be25-fdb3261820dc.png"}, "audio": {"a_intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174750_8ebce374-7c57-43b8-9016-061698dee631.mp3", "a_wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_7a5f86d1-833d-4912-b0fa-f12c4b391fc2.mp3", "a_minute": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_168ad132-3f5c-4d17-b291-4f1881af20a8.mp3", "a_time": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_164150d2-1a2c-4377-8960-f4371f08cbd8.mp3", "a_box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175105_b8009e10-432b-474b-bc39-24b18beb5fe6.mp3", "a_item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175110_c996bd00-8d1c-461b-bb7b-56da8a16263b.mp3", "a_letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_48bb9be4-53d1-44a6-8ec9-b0bd4f6c05dc.mp3", "a_blitz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_06783708-89f9-45a8-8b6c-1be9a38fc8ac.mp3", "a_right": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_267f105b-0b29-4fdf-ad27-a8457ca9ea6a.mp3", "a_alas": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_86ac5cf4-2bb8-4d50-8f3a-a3e5578098c0.mp3", "a_score": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_003acf14-c2f9-4bcc-a711-e0ed3bb68fbb.mp3", "a_final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_e7bf922e-8658-4cd7-89b6-40bf61996edb.mp3", "q1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_66cbef8c-f84f-40ea-a27b-df21d590e1dd.mp3", "q2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_56fc08cd-4e84-40e4-aa75-de718e0cd0ea.mp3", "q3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_5af6e92f-3640-4e61-896c-5c9b25786a8f.mp3", "q4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_da543b68-3f9b-44bf-b7a9-81500f4d3bac.mp3", "q5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_b550a234-1015-47b5-85f7-6dc4de54eaad.mp3", "q6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_e88ff3c5-90b5-4c8b-8a11-9aff2164c2fa.mp3", "q7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_7075f3fb-517d-4c93-9ef5-81fd9d0e28d0.mp3", "q8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_67e9eab4-7789-4fa9-a229-18411eb02540.mp3", "q9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_00d8b5e1-4459-4675-94b2-e7b01ab76990.mp3", "q10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_9f23eeb5-36f9-445c-b59b-d552b2065cb1.mp3", "q11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_c489ef53-2baa-4d05-aa4b-38d0045038cc.mp3", "q12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_e4f84914-e17a-42f2-9a4f-c9d2dff37f5d.mp3", "q13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_3d90f96a-cf74-4f2b-b22c-e261c3f8ff9e.mp3", "q14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175554_f5c354fc-fb8d-4457-8a40-5bb35502f2ca.mp3", "q15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_df50eb6e-a508-47e4-b5ef-b314993947c4.mp3", "b1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_0cd99bba-9ee5-449d-b7ba-5e7337d7cdbd.mp3", "b2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_699ca722-716a-48ff-8501-728fe82abb9f.mp3", "b3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_426bfcb1-81cc-4fe1-a301-8989a9eb0ede.mp3"}, "music": {"bg": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191249_3c2ec4e5-065a-4be5-9fd9-221c0eff917b.mp3", "wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_32cdfe8b-c3b5-4c54-853c-337a23049b48.mp3"}, "sfx": {"boom": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_03af7aa4-993a-4afa-9f9c-c847c8204480.mp3", "fight": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_db2d739e-2d6e-41b4-8d2b-5095d1512174.mp3", "snow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_37e0b8a6-18b2-4ad3-abe6-cd29f3b5c183.mp3"}, "video": {"intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_f2c50dcd-aada-4a02-8a47-5b40a3a401cc.mp4", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_b629ed65-5d87-4bb9-b175-d68c38329c62.mp4", "item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_181111_773b2218-a455-49e9-aadb-55e3e2b1bbc5.mp4", "final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_73e04ae3-ad4b-4152-912d-ab1dec509cd0.mp4", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201539_21759837-ee04-42d7-a813-24b2fe77f48e.mp4", "boxin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201537_efb8ade6-ca8e-4ede-b58d-d07a180742f0.mp4"}, "tv": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200435_fd168031-10a5-42d7-ae0a-f4d091f1c54b.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200438_bde66196-b4f3-4ecb-8243-623f18a6a08d.png", "yaga": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200435_7265206e-c301-470c-ba11-322aa1804635.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200440_cc6c19ed-fe15-4ace-8b7c-55bd9001a474.png", "koschei": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200437_9b0fd8b8-b079-4fee-b662-b170f64cac35.png", "gorynych": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200439_5152c132-e543-4de9-8267-796f316b4e54.png"}, "fb": {"snowman": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200435_e02e9852-da19-4a81-b247-0b565bbc0a24.b42ad195a934048dd9f2dc2efd41b940688e987d7428245f58ed53e554844151.png", "fox": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200437_4af82fed-4469-4dc1-925e-12c69c86e5c7.c1a0fe5f1713783a77cc4b62e4959bc4ab9554515e132081f30406f5f304eb87.png", "corgi": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200558_10be10a1-7523-4ee7-99d5-bf0e77dee392.46fb05b54256ba0540a64953b199e3e0b638de66f667cd00e5b6cf6089d6b731.png", "owl": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200555_169de4e1-3bd4-4df9-8470-09d2ef068c39.ee6cd226348db3c5a4bd02f3161282cd3375e4618f6e07b60bfd39d671445b3c.png", "penguin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200556_c7cbedf3-ebcb-4281-a80c-78af1417cfc4.0bd2901a395588bc246dcb307c13f4af3e4a56ddb0af05305818ba87799461a0.png", "cat": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200556_8795158b-68d6-4243-9a60-83a478b2598d.5114b161a7e139612c0c83856febcd34c46c6882f27c3e339c99b61a141e7363.png", "robot": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200600_f7b101b0-0076-4800-b5db-cd1e72f59982.d998023d96bc3707ff4fe1cc172c20c3578849021938b77006271e59697846da.png", "bear": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200601_121e3663-9623-4c93-8614-daa2d3cf3a1a.38eb6623461bf6b527952c0bc8816a4ae74a8f00d9057341b827b2a35820f651.png"}, "qa": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200827_75e1e8ce-7d21-4807-86a1-ccd9f5ec0ee8.mp3", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200827_8d3e5d7b-88a1-4390-827a-96907cf800f4.mp3", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200827_c7cb6ed2-aa7d-4d56-b285-602bfcf65d04.mp3", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200829_f9e7147f-ae99-4101-b7eb-0e404b1f2b79.mp3", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200828_a4ef60df-e8f0-4c8e-ae34-b78e063d14ea.mp3", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200827_7d00a077-22ae-45de-bdbf-73b2fd4c9ab1.mp3", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200828_fbc56cf1-33e5-4c4d-890e-f184887f7091.mp3", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_200827_1a6b403f-edb6-41ef-b82f-62f4761590ba.mp3", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201044_79862f9c-9c59-4537-b630-841b4d1dd0e7.mp3", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201046_d73d230b-37ab-4600-8678-26cdff79ed60.mp3", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201045_d0e6fc48-1c87-43db-a02e-d007de53b35b.mp3", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201044_721f4c8e-edbe-4d4b-868e-116ad3433bc9.mp3", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201045_59db9d57-044b-4fc3-af92-dc32edfed0a3.mp3", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201044_10d1a86b-51cd-43a6-9695-c23aedb0be6d.mp3", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201045_5b6d3e25-cd42-4151-b926-e8d794257c67.mp3", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201044_f9b6e92f-2a63-4804-b3b1-acac1abd49c6.mp3"}, "tvq": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202610_e7a98c80-e0e4-45ca-b754-1fe791c776c8.mp4", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202610_39594643-313d-4f25-ba16-8b74a180c594.mp4", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202609_aae120c2-b953-44ab-8a2a-8d45669e87d4.mp4", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202610_17f2af76-3802-4409-b00f-92a9869d5e40.mp4", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202615_c887c8d3-690d-430a-a425-1909d1bad63c.mp4", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202614_026cffdb-7765-4106-991f-713685d1328a.mp4", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202609_347e0f00-916e-4955-94f6-0064f43934ae.mp4", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202609_96d64f77-b475-4ea6-bc36-f5090c21e74a.mp4", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202837_7fdfd254-99e5-4da3-811e-7ebb1a8db4d1.mp4", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202838_f8cdad7e-c3ee-4a60-b693-1bdc4e0e96e2.mp4", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202836_4c4007bd-8a04-447f-b3c2-f3f259f0bbaa.mp4", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202836_fd61b00e-0710-449a-8103-a6be26c6efac.mp4", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202837_15d68159-469b-483b-be6e-ba032ceeda42.mp4", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203100_1702d6a3-83a6-4e7b-91c6-fe02e1cfbb33.mp4", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203100_efa4d42c-f3d1-43a9-8c80-f4b66c636c0e.mp4", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203100_c085ff78-7049-4b9c-a44f-5921039dd94a.mp4"}, "host": {"turn": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_1ba83a6a-67a5-4743-9802-5b46bbe205d8.mp3", "wow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_8d7314d1-9f82-40f5-b74e-fdcc4a9e7acf.mp3", "spun": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201439_37b5b297-041d-44ec-9cbb-a4f128bcfd70.mp3", "throw": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201440_d65a10d3-784a-48ff-95d0-af2fdc3a026b.mp3", "calm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_c43aa63d-cf39-40ff-9caf-57d6e6198be9.mp3", "tv": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_17495915-5eb0-43e0-b58d-4a84148334b6.mp3", "tension": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_ceaf2fcd-592b-44e5-aa67-944bdc486675.mp3", "dm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201438_848ff5d0-2d73-4937-97f0-ce873c00da52.mp3"}, "fxv": {"boom": {"snowman": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201525_2743c020-ec9e-4461-b72d-132a0b51b862.mp4", "corgi": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201524_8dc24959-93ca-4d0a-a934-5bb3b80f808c.mp4", "owl": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201524_b747f0e7-d3b0-4092-99c3-6754757970cd.mp4", "penguin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202905_44216950-9b64-4380-921c-2cfa0024ffd2.mp4", "cat": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202906_512ece3b-3e16-4d3f-9247-ec197f2753ba.mp4", "robot": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_202906_d44e5777-26f0-492d-a1e7-47b632217147.mp4", "bear": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203322_70bf3790-2123-410c-a11c-ba37aab2518b.mp4"}, "crown": {"snowman": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201524_f041d146-9a1b-4635-8611-08f714466251.mp4", "corgi": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201830_6f1d0c79-42b2-4fb9-b793-9e1e806b41e3.mp4", "owl": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201829_6fee7c68-5518-4bc1-bac5-6c6073afcb6d.mp4", "penguin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203059_88931704-05a4-4c5f-bf4d-103589da7020.mp4", "cat": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203100_4e8cbe47-d374-414c-982d-09e9467c5407.mp4", "robot": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_203321_e418aec5-f61e-4753-a896-350b902e4b1a.mp4"}}};
+const ASSETS = {"img": {"studio": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174804_7855b38e-a06d-47f4-9f08-5a90c123ae8b.png", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174807_547c4b1f-aef6-48d6-b4ef-98ddf0b6092a.png", "champagne": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_78b39ac3-f8b1-4772-a1eb-437d6ceeb8af.png", "tree": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180228_5e1d667f-9a7a-4ad0-ba9b-1b42b93c59a7.png", "letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180230_4e7bf65c-f40a-46a3-9649-29d039c9810f.png", "group": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_3f6742c7-4160-44db-b6a6-4cffd70e2c08.png", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205818_4197a829-c1ab-4df2-b6b9-c208d23dd25a.532846690037df2d602e7f3c1fc830639cb93c907a170306f3d0106eda28b6b6.png"}, "char": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205555_4d9a5848-4153-46aa-9dde-c6e1d33df282.aa1604b6a76c23c400ec4ce73f62425db7469d61b1495d877e80beb165fac294.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205553_e055d7c0-0080-4634-a8e2-db9b6d824886.e41cd2993ef73830d112872123d1076cfede940a5e38281eaf521af7cbe1fd7f.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205554_bdcd23aa-0fb2-493a-b776-50358308b94d.fb8c9fbed043114a930ff94266656f6497a40ebde30c56dee90c5324793ba71f.png", "marya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205553_4bad731d-8f8e-4dab-b4fc-60825eb83e7a.9aafe9186dc62d981f6b50849dc59db2caa1479b78bf777cde365d078b1505c0.png", "koschei": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205554_6b21933e-4915-40ed-b6fd-61be9572acf7.5fd0e048d23b116a4212e57ea67f695899c161cde16ffd12edf76d36f8406c31.png", "yaga": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205555_92540faf-fc27-4652-b9e6-aeb1a03ea0ae.56f3b1a6379593d844801dd8e188d5008c6f9e9010ba3b65937f385e8d6cb0f6.png", "snegurochka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205600_b706c29b-b953-406b-9d36-dd5c287cd720.d8f26ff96e0f12223e937e1e5ecc3dc4ea0c5c6f667bd3bc50bd1a5c55338c38.png", "ilya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205558_9a268cfa-1c4d-4754-9c31-86e95a8eb61d.8866442231985591c7c239da004bce86a5541910b1ac8781fe6cd083c32b354a.png"}, "audio": {"a_intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174750_8ebce374-7c57-43b8-9016-061698dee631.mp3", "a_wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_7a5f86d1-833d-4912-b0fa-f12c4b391fc2.mp3", "a_minute": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_168ad132-3f5c-4d17-b291-4f1881af20a8.mp3", "a_time": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_164150d2-1a2c-4377-8960-f4371f08cbd8.mp3", "a_box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175105_b8009e10-432b-474b-bc39-24b18beb5fe6.mp3", "a_item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175110_c996bd00-8d1c-461b-bb7b-56da8a16263b.mp3", "a_letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_48bb9be4-53d1-44a6-8ec9-b0bd4f6c05dc.mp3", "a_blitz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_06783708-89f9-45a8-8b6c-1be9a38fc8ac.mp3", "a_right": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_267f105b-0b29-4fdf-ad27-a8457ca9ea6a.mp3", "a_alas": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_86ac5cf4-2bb8-4d50-8f3a-a3e5578098c0.mp3", "a_score": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_003acf14-c2f9-4bcc-a711-e0ed3bb68fbb.mp3", "a_final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_e7bf922e-8658-4cd7-89b6-40bf61996edb.mp3", "q1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_66cbef8c-f84f-40ea-a27b-df21d590e1dd.mp3", "q2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_56fc08cd-4e84-40e4-aa75-de718e0cd0ea.mp3", "q3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_5af6e92f-3640-4e61-896c-5c9b25786a8f.mp3", "q4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_da543b68-3f9b-44bf-b7a9-81500f4d3bac.mp3", "q5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_b550a234-1015-47b5-85f7-6dc4de54eaad.mp3", "q6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_e88ff3c5-90b5-4c8b-8a11-9aff2164c2fa.mp3", "q7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_7075f3fb-517d-4c93-9ef5-81fd9d0e28d0.mp3", "q8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_67e9eab4-7789-4fa9-a229-18411eb02540.mp3", "q9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_00d8b5e1-4459-4675-94b2-e7b01ab76990.mp3", "q10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_9f23eeb5-36f9-445c-b59b-d552b2065cb1.mp3", "q11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_c489ef53-2baa-4d05-aa4b-38d0045038cc.mp3", "q12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_e4f84914-e17a-42f2-9a4f-c9d2dff37f5d.mp3", "q13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_3d90f96a-cf74-4f2b-b22c-e261c3f8ff9e.mp3", "q14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175554_f5c354fc-fb8d-4457-8a40-5bb35502f2ca.mp3", "q15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_df50eb6e-a508-47e4-b5ef-b314993947c4.mp3", "b1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_0cd99bba-9ee5-449d-b7ba-5e7337d7cdbd.mp3", "b2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_699ca722-716a-48ff-8501-728fe82abb9f.mp3", "b3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_426bfcb1-81cc-4fe1-a301-8989a9eb0ede.mp3"}, "music": {"bg": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191249_3c2ec4e5-065a-4be5-9fd9-221c0eff917b.mp3", "wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_32cdfe8b-c3b5-4c54-853c-337a23049b48.mp3"}, "sfx": {"boom": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_03af7aa4-993a-4afa-9f9c-c847c8204480.mp3", "fight": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_db2d739e-2d6e-41b4-8d2b-5095d1512174.mp3", "snow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_37e0b8a6-18b2-4ad3-abe6-cd29f3b5c183.mp3"}, "video": {"intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_f2c50dcd-aada-4a02-8a47-5b40a3a401cc.mp4", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_b629ed65-5d87-4bb9-b175-d68c38329c62.mp4", "item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_181111_773b2218-a455-49e9-aadb-55e3e2b1bbc5.mp4", "final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_73e04ae3-ad4b-4152-912d-ab1dec509cd0.mp4", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201539_21759837-ee04-42d7-a813-24b2fe77f48e.mp4", "boxin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201537_efb8ade6-ca8e-4ede-b58d-d07a180742f0.mp4", "spin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205753_fc446ba0-6526-4e75-b467-ff85191fe291.mp4"}, "fb": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205555_4d9a5848-4153-46aa-9dde-c6e1d33df282.aa1604b6a76c23c400ec4ce73f62425db7469d61b1495d877e80beb165fac294.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205553_e055d7c0-0080-4634-a8e2-db9b6d824886.e41cd2993ef73830d112872123d1076cfede940a5e38281eaf521af7cbe1fd7f.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205554_bdcd23aa-0fb2-493a-b776-50358308b94d.fb8c9fbed043114a930ff94266656f6497a40ebde30c56dee90c5324793ba71f.png", "marya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205553_4bad731d-8f8e-4dab-b4fc-60825eb83e7a.9aafe9186dc62d981f6b50849dc59db2caa1479b78bf777cde365d078b1505c0.png", "koschei": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205554_6b21933e-4915-40ed-b6fd-61be9572acf7.5fd0e048d23b116a4212e57ea67f695899c161cde16ffd12edf76d36f8406c31.png", "yaga": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205555_92540faf-fc27-4652-b9e6-aeb1a03ea0ae.56f3b1a6379593d844801dd8e188d5008c6f9e9010ba3b65937f385e8d6cb0f6.png", "snegurochka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205600_b706c29b-b953-406b-9d36-dd5c287cd720.d8f26ff96e0f12223e937e1e5ecc3dc4ea0c5c6f667bd3bc50bd1a5c55338c38.png", "ilya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205558_9a268cfa-1c4d-4754-9c31-86e95a8eb61d.8866442231985591c7c239da004bce86a5541910b1ac8781fe6cd083c32b354a.png"}, "host": {"turn": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_1ba83a6a-67a5-4743-9802-5b46bbe205d8.mp3", "wow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_8d7314d1-9f82-40f5-b74e-fdcc4a9e7acf.mp3", "spun": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201439_37b5b297-041d-44ec-9cbb-a4f128bcfd70.mp3", "throw": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201440_d65a10d3-784a-48ff-95d0-af2fdc3a026b.mp3", "calm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_c43aa63d-cf39-40ff-9caf-57d6e6198be9.mp3", "tv": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_17495915-5eb0-43e0-b58d-4a84148334b6.mp3", "tension": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_ceaf2fcd-592b-44e5-aa67-944bdc486675.mp3", "dm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201438_848ff5d0-2d73-4937-97f0-ce873c00da52.mp3"}, "fxv": {"goose": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205754_069c1d53-2227-43bf-b55a-3b30f0c0335b.mp4", "pig": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205753_eb52a75c-3ca9-4ae4-97c0-37d891bddbe0.mp4"}, "viewers": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205646_d173b32a-e7bc-498e-aea2-1a60ad6019c6.png", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205647_0d936ee8-e116-4ce6-aeac-e2d9e78672cb.png", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205649_72af3335-7666-4fce-bb01-3b5fa5fd5551.png", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205645_c0e5ffbb-caf3-4a03-8305-98dd1cea83c8.png", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205644_eff7631d-5148-489e-b74a-c6a86dab9ffa.png", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205648_18028f23-2809-4a79-9cc2-87a1e3b0b95f.png", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205644_4e6a6e94-cca0-4b5b-b6f0-2db49a70964d.png", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205645_be31ce46-0211-47d1-a0fc-a96654cdae1c.png", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205824_cbc62e74-7726-423f-b6d1-d34b9c2d8b2a.png", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205819_6b584061-0aab-434c-9e50-a002ee9e5591.png", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205820_c72ea77d-a396-4f22-a840-b1d1e7d03599.png", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205822_d7639892-6f6e-40a8-9b07-f97890d15a24.png", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205824_ce919337-80ca-4023-9b2d-4a5cba99d3fd.png", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205821_8c9b4b04-557f-4543-8d31-7a334af3bc38.png", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205824_4d34f60e-cb0f-445a-a333-f69626725b99.png", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205821_c470271f-c582-45c2-b452-0fca2dd7d00b.png"}, "narr": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_210026_a62f71bc-7d28-46a1-87e6-061cd56855a1.mp3", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_210026_5ff2ec79-799a-4860-813b-cdb3696d2b3f.mp3"}, "anim": {}};
 /**
  * «Что? Где? Когда? — Новогодний стол» — правила игры.
  * Шесть чистых функций. Без таймеров и случайностей: волчок крутится от seed.
@@ -407,7 +417,7 @@ const meta = {
   maxPlayers: 24,
 };
 
-const CHAR_LIST = ["snowman", "fox", "corgi", "owl", "penguin", "cat", "robot", "bear"];
+const CHAR_LIST = ["emelya", "vasilisa", "ivan", "marya", "koschei", "yaga", "snegurochka", "ilya"];
 
 // kind: box | item | letter | plain | blitz
 // accept — нормализованные подстроки, любая из них = верно
@@ -495,11 +505,11 @@ const QUESTIONS = [
   },
   {
     id: 11, kind: "letter", title: "Письмо из Тель-Авива",
-    text: "У нас 1 января — обычный рабочий день, но новогоднюю ночь всё равно празднуют, и называют её именем. Это имя римского папы, который умер 31 декабря 335 года. Так же эту ночь называют в Германии и Польше. Как называют эту ночь в Израиле?",
-    accept: ["сильвестр", "силвестр", "сильвест"],
-    answer: "Сильвестр",
-    after: "31 декабря — день памяти папы Сильвестра I, поэтому в Германии, Польше, Израиле и ещё десятке стран новогодняя ночь называется «Сильвестр».",
-    hint: "Имя звучит как у кота из мультфильма.",
+    text: "У нас Новый год встречают дважды. 31 декабря — «Новый год» по-русски, с оливье и курантами по телевизору, а утром все идут на работу. А осенью вся страна отдыхает два дня: это свой Новый год, у которого есть собственный номер — годы считают от сотворения мира. Осенью 2026-го наступил 5787-й. Какой по счёту год наступит у нас осенью 2027-го?",
+    options: ["2027", "5788", "1449", "4725"], answerIdx: 1,
+    answer: "5788",
+    after: "Рош а-Шана — еврейский Новый год, осенью. Счёт идёт от сотворения мира: 5787 → 5788. А «русский» Новый год в Израиле — просто «Новый год», с акцентом, и все знают, чей это праздник.",
+    hint: "Просто прибавьте один.",
   },
   {
     id: 12, kind: "plain", title: "Вопрос",
@@ -547,7 +557,7 @@ const QUESTIONS = [
   },
 ];
 
-const FX = { boom: { cost: 1 }, crown: { cost: 2 }, snow: { cost: 1 } };
+const FX = { pillow: { cost: 2 }, goose: { cost: 1 }, pig: { cost: 1 } };
 const START_BANK = 3;
 
 const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby"]);
@@ -625,9 +635,6 @@ function validateAction(state, playerId, action) {
     const fx = FX[action.kind];
     if (!fx) return { ok: false, error: "нет такой кнопки" };
     if (p.score < fx.cost) return { ok: false, error: `нужно ${fx.cost} очк.` };
-    if (action.kind === "snow") {
-      if (!state.players[action.target] || action.target === playerId) return { ok: false, error: "выберите, в кого бросить" };
-    }
     return { ok: true };
   }
 
@@ -655,7 +662,7 @@ function validateAction(state, playerId, action) {
   }
 
   if (HOST_ACTIONS.has(t)) {
-    if (state.host !== playerId) return { ok: false, error: "только ведущий" };
+    if (state.host !== playerId && !p) return { ok: false, error: "сначала представьтесь" };
     const ph = state.phase;
     switch (t) {
       case "lobby": return { ok: true };
@@ -722,8 +729,8 @@ function applyAction(state, playerId, action) {
     const pl = s.players[playerId];
     s.players[playerId] = { ...pl, score: pl.score - fx.cost, fxUsed: (pl.fxUsed || 0) + 1 };
     s.fxN = (s.fxN || 0) + 1;
-    s.fx = { n: s.fxN, kind: action.kind, from: playerId, target: action.kind === "snow" ? action.target : null, cost: fx.cost };
-    if (action.kind === "crown") s.crown = playerId;
+    s.fx = { n: s.fxN, kind: action.kind, from: playerId, target: null, cost: fx.cost };
+    if (action.kind === "pillow") s.crown = playerId;
     return s;
   }
   if (t === "answer") {
@@ -888,7 +895,7 @@ function viewFor(state, playerId) {
     taken: Object.values(state.players).map((p) => p.char),
     fx: state.fx || null,
     crown: state.crown || null,
-    fxCosts: { boom: FX.boom.cost, crown: FX.crown.cost, snow: FX.snow.cost },
+    fxCosts: { pillow: FX.pillow.cost, goose: FX.goose.cost, pig: FX.pig.cost },
     spinner: spinnerOf(state),
     spinBy: state.spinBy || null,
     spinPower: state.spinPower || 0,
@@ -901,22 +908,23 @@ const params = new URLSearchParams(location.search);
 const ROLE = params.get("role") === "screen" ? "screen" : "phone";
 
 const CHARS = {
-  snowman: { name: "Снеговик Семёныч", lines: ["Да любой ответ хорош, главное — праздник!", "У нас получится. Или нет. Но получится!", "Я в вас верю. Я вообще во всех верю.", "Если что — я никому не скажу, что мы не знали.", "Ой, как интересно! А что было в вопросе?", "Пусть ответ будет тёплым. Хотя мне лучше холодный.", "Главное — не таять от волнения!", "Угадаем — пляшем. Не угадаем — всё равно пляшем."] },
-  fox: { name: "Лиса Алиска", lines: ["А подсмотреть у соседа можно? Нельзя? Я просто спросила.", "Я уже знаю ответ. Нет, не скажу.", "Так-так-так… тут явно подвох. Я бы сама так сделала.", "У ведущего такой голос, будто он знает ответ. Подозрительно.", "Ставлю мандарин, что это не то, что вы думаете.", "Давайте ответим красиво. Неправильно, но красиво.", "Хитрость — это тоже знание.", "Кто первый ответит, тому мой хвост на счастье."] },
-  corgi: { name: "Корги Бублик", lines: ["Я знаю! Я знаю! …Забыл.", "А можно я отвечу первым? Я быстрый!", "Гав! Это было «да». Или «нет». Короче, гав.", "Я бы ответил, но у меня лапки.", "Ещё двадцать секунд? Это же целая вечность!", "Кто сказал «пряник»? Где пряник?", "Я уже три раза обежал стол, а вы всё думаете!", "Бублик одобряет любой ответ с едой."] },
-  owl: { name: "Сова Серафима", lines: ["Тише. Подумаем. У нас ещё целых… двенадцать секунд.", "Мудрость приходит с опытом. Опыт — с ошибками.", "Ух. Вопрос хороший. Ответ будет ещё лучше.", "Не торопитесь. Торопятся только мыши.", "Я могу повернуть голову на 270 градусов, а ответ — нет.", "Вечер только начинается, знатоки.", "Пусть говорит тот, кто молчал.", "Угу. Значит, думаем вместе."] },
-  penguin: { name: "Пингвин Пафнутий", lines: ["Я спасу положение! Какой был вопрос?", "Не бойтесь, я прикрою!", "Плащ на месте, ответ — почти.", "Супергерои не сдаются. Они просто берут подсказку.", "Если ответ — «Антарктида», я уже победил.", "Держитесь, знатоки, я лечу! Ну, иду.", "Это задание для настоящего героя. Кто-нибудь?", "Пафнутий на связи. Ответа нет, но храбрость есть."] },
-  cat: { name: "Кот Мурлыка", lines: ["Слишком просто. Подвох. Я бы ответил наоборот.", "Разбудите, когда будет чёрный ящик.", "Мяу. Это был сарказм.", "Я уже всё понял, но мне лень объяснять.", "Этот вопрос мне не нравится. Как и все остальные.", "Если не знаете — подождите, ведущий сам скажет.", "Я бы и сам ответил, но зачем?", "Так, стоп. А это точно не загадка про кота?"] },
-  robot: { name: "Робот Ёлкин", lines: ["Вероятность правильного ответа — пятьдесят процентов. Или нет.", "Загрузка ответа… 99%… ошибка.", "Бип. Пересчитываю. Бип. Всё равно не знаю.", "Гирлянда мешает думать. Но без неё не празднично.", "Обнаружен подвох в вопросе. Нейтрализую. Не вышло.", "Мои схемы говорят «да». Мои провода говорят «нет».", "Запрос к базе знаний… база знаний ушла за мандаринами.", "Вычислено: ответ надо писать на телефоне. Это я точно знаю."] },
-  bear: { name: "Медведь Потапыч", lines: ["Отвечайте что хотите, а я пока конфету.", "После вопроса — чай. Это не обсуждается.", "Я бы поспал, но тут интересно.", "Мёд подсказывает: ответ сладкий.", "Не спешите. Зима длинная.", "Угу. Угу. А вопрос-то про что?", "Кто проиграет — тот моет чашки.", "Потапыч одобряет. Всё одобряет. Особенно пряники."] },
+  emelya: { name: "Емеля", lines: ["По щучьему веленью… нет, не сработало. Думаем сами.", "Я бы ответил, да с печи слезать лень.", "Щука говорит — ответ простой. Щука, ты точно уверена?", "Главное — не вставать. Остальное приложится.", "А ведро само ответ принесёт?", "Я вам так скажу: лежи — и всё само придёт.", "Хорошо сидим. Вопрос только мешает.", "Ну-у, это как сани без лошади — поедет, если захотеть."] },
+  vasilisa: { name: "Василиса Премудрая", lines: ["Не спешите. Утро вечера мудренее. Но у нас минута.", "Я знаю ответ. Но мудрость — в том, чтобы дать подумать другим.", "Подумаем вместе: что здесь главное?", "Это загадка с двойным дном.", "Кто молчит — тот, возможно, знает.", "Красивый вопрос. Ответ будет не хуже.", "Считайте, знатоки, считайте.", "Хитрость в последней фразе."] },
+  ivan: { name: "Иван-царевич", lines: ["Серый Волк бы уже домчал до ответа!", "Направо пойдёшь — ответ найдёшь. Или налево?", "Я за Жар-птицей ходил, а тут вопрос какой-то.", "Смелее! Кто первый — тому пол-царства.", "Я бы спросил у Волка, но он на кухне.", "Это не страшнее Кощея. Наверное.", "Держитесь, знатоки, прорвёмся!", "Чую, ответ где-то рядом."] },
+  marya: { name: "Марья Моревна", lines: ["Я с целым войском справлялась, справлюсь и с вопросом.", "Тише. Я думаю.", "Главное — не поддаваться на уловки.", "Кощей, не подсказывай. Ты всё равно врёшь.", "Ответ надо брать штурмом.", "Так, по порядку: что мы знаем?", "Не сдаваться. Минута ещё идёт.", "Красиво спросили. Ответим ещё красивее."] },
+  koschei: { name: "Кощей Бессмертный", lines: ["Я живу три тысячи лет и ничего подобного не слышал. Шучу. Слышал.", "Ответ в яйце, яйцо в утке, утка… ладно, не в утке.", "Над златом чахнуть интереснее, чем над вопросом.", "Я знаю ответ. Цена — пол-царства.", "Моя смерть на кончике иглы, а ответ — на кончике языка.", "Ха! Простенько. Для бессмертных.", "Считайте, смертные, считайте.", "Не пойму, чего вы боитесь. Это всего лишь вопрос."] },
+  yaga: { name: "Баба-Яга", lines: ["Касатики, ответ-то простой. Но я не скажу.", "Избушка, повернись к ответу передом!", "Чую, чую — русским духом пахнет. И правильным ответом.", "В ступе быстрее думается.", "Эх, молодёжь. В мои годы такие загадки на завтрак щёлкали.", "Подсказку дам. За пирожок.", "Кто неправильно ответит — в печь. Шучу. Или нет.", "Фу-фу-фу, какой вопрос каверзный!"] },
+  snegurochka: { name: "Снегурочка", lines: ["Дедушка бы знал. Но он занят — он в финале.", "Не торопитесь, растаять всегда успеем.", "Какой чудесный вопрос!", "Я за всех болею. За всех сразу.", "Ой, кажется, я знаю! Или не знаю. Но кажется!", "Снежинки шепчут, что ответ близко.", "Давайте думать дружно, как в хороводе.", "Главное — чтобы всем было весело."] },
+  ilya: { name: "Илья Муромец", lines: ["Тридцать лет на печи сидел — все вопросы передумал.", "Сила есть. Ответ будет.", "Не богатырское это дело — гадать. Но ладно.", "Меч при мне, а ответ где-то рядом.", "Одним махом — семерых побивахом. Один вопрос — тем более.", "Не спешите, знатоки. Богатыри не спешат.", "Это вам не Соловей-разбойник. Это сложнее.", "Думаем, как бьём: крепко."] },
 };
-const CHAR_ORDER = ["snowman", "fox", "corgi", "owl", "penguin", "cat", "robot", "bear"];
-const CHAR_COLORS = { snowman: ["#ffffff", "#9fd8ff", "#ff5a5a"], fox: ["#ff8a2a", "#ffd36b", "#ffffff"], corgi: ["#ffb36b", "#fff1d6", "#ff4d4d"], owl: ["#b48cff", "#e6d8ff", "#ffd36b"], penguin: ["#ff3b3b", "#4da3ff", "#ffffff"], cat: ["#c9c9c9", "#ff9ad5", "#fff1d6"], robot: ["#4dff9a", "#4de3ff", "#ffe34d"], bear: ["#c47a3a", "#ffd36b", "#fff1d6"] };
-const FX_LABEL = { boom: "Бум!", crown: "Корона!", snow: "Снежок!" };
+const CHAR_ORDER = ["emelya", "vasilisa", "ivan", "marya", "koschei", "yaga", "snegurochka", "ilya"];
+const CHAR_COLORS = { emelya: ["#ffd36b", "#fff1d6", "#9fd8ff"], vasilisa: ["#9fd8ff", "#ffffff", "#e6d8ff"], ivan: ["#ff5a5a", "#c9c9c9", "#ffd36b"], marya: ["#a8172f", "#c9c9c9", "#ffd36b"], koschei: ["#4de3ff", "#2b2b2b", "#e6d8ff"], yaga: ["#ff8a2a", "#b48cff", "#ffd36b"], snegurochka: ["#cfe3f5", "#ffffff", "#9fd8ff"], ilya: ["#ff5a5a", "#b8902e", "#fff1d6"] };
+const FX_LABEL = { pillow: "Бой подушками!", goose: "Гусь!", pig: "Свинья!" };
 const A = typeof ASSETS !== "undefined" ? ASSETS : { music: { bg: "/audio/bg.mp3", wheel: "/audio/wheel.mp3" }, sfx: { boom: "/audio/sfx_boom.mp3", fight: "/audio/sfx_fight.mp3", snow: "/audio/sfx_snow.mp3" }, img: { dedmoroz: "/img/dedmoroz.png" }, fb: {}, fxv: { boom: {}, crown: {} }, tv: {}, tvq: {}, qa: {}, video: {}, host: {} };
 const PRESENTERS = { emelya: "Емеля", vasilisa: "Василиса Премудрая", yaga: "Баба-Яга", ivan: "Иван-царевич", koschei: "Кощей Бессмертный", gorynych: "Змей Горыныч" };
 const Q_PRESENTER = { 1: "vasilisa", 2: "yaga", 3: "ivan", 4: "emelya", 5: "koschei", 6: "vasilisa", 7: "emelya", 8: "ivan", 9: "koschei", 10: "vasilisa", 11: "yaga", 12: "ivan", 13: "koschei", 14: "yaga", 15: "emelya", 16: "gorynych" };
 const SPIN_LINES = ["wow", "spun", "throw", "calm", "tv", "tension"];
+const VIEWER_NAMES = { 1: "Семья Морозовых: искусствовед, фармацевт и повар", 2: "Снеговик-волшебник и бабушка-аптекарь", 3: "Сомелье и учительница математики", 4: "Лесник и юная зоологиня", 5: "Дед-программист и внук", 6: "Братья: художник и гроссмейстер", 7: "Профессор математики с мандаринами", 8: "Снеговичок Стёпа и папа-орнитолог", 9: "Снеговик-подросток и папа-математик", 10: "Смотрительница музея и путешественник", 11: "Снеговики на пляже в Тель-Авиве", 12: "Географ и ныряльщица", 13: "Астроном и его жена с календарём", 14: "Аптекарь, химик и простуженный снеговичок", 15: "Пекарь из Нюрнберга", 16: "Тройняшки из Дедморозовки" };
 const figImg = (c) => ASSETS.fb[c] || charImg(c);
 
 const AUDIO = { intro: ASSETS.audio.a_intro, wheel: ASSETS.audio.a_wheel, minute: ASSETS.audio.a_minute, time: ASSETS.audio.a_time, box: ASSETS.audio.a_box, item: ASSETS.audio.a_item, letter: ASSETS.audio.a_letter, blitz: ASSETS.audio.a_blitz, right: ASSETS.audio.a_right, alas: ASSETS.audio.a_alas, score: ASSETS.audio.a_score, final: ASSETS.audio.a_final };
@@ -1141,22 +1149,46 @@ function fireworks(colors, x, y, bursts = 3) {
 }
 function word(text, x, y, color) { const w = el("div", "fxword", text); w.style.left = x + "px"; w.style.top = y + "px"; if (color) w.style.webkitTextStroke = `0.3vh ${color}`; $("fxlayer").append(w); setTimeout(() => w.remove(), 1600); return w; }
 let stageBusy = false;
-function playStage(src, cap, onDone, maxMs) {
+function playStage(src, cap, onDone, maxMs, sound) {
   const box = $("stagevideo"), v = $("stagev");
   if (!src) { onDone && onDone(false); return false; }
   stageBusy = true;
-  $("stagecap").textContent = cap || "";
-  v.muted = true; v.src = src; v.load();
+  $("screen").classList.add("stageon");
+  [...box.querySelectorAll("img")].forEach((i) => i.remove());
+  const capEl = $("stagecap"); capEl.textContent = cap || ""; capEl.classList.toggle("small", Boolean(cap && cap.length > 24));
+  v.classList.remove("hidden");
+  v.muted = !sound; v.volume = 1; v.src = src; v.load();
+  if (sound) duck(true);
   let finished = false;
-  const end = (ok) => { if (finished) return; finished = true; stageBusy = false; box.classList.remove("on"); v.pause(); v.removeAttribute("src"); onDone && onDone(ok); };
+  const end = (ok) => { if (finished) return; finished = true; stageBusy = false; box.classList.remove("on"); $("screen").classList.remove("stageon"); v.pause(); v.removeAttribute("src"); if (sound) duck(false); onDone && onDone(ok); };
   v.onended = () => end(true); v.onerror = () => end(false);
   const kill = setTimeout(() => end(true), maxMs || 12000);
   v.play().then(() => { box.classList.add("on"); }).catch(() => { clearTimeout(kill); end(false); });
   return true;
 }
+function showStageImage(src, cap, ms, onDone) {
+  const box = $("stagevideo"), v = $("stagev");
+  stageBusy = true; $("screen").classList.add("stageon");
+  [...box.querySelectorAll("img")].forEach((i) => i.remove());
+  v.classList.add("hidden");
+  const im = el("img"); im.src = src; box.insertBefore(im, $("stagecap"));
+  const capEl = $("stagecap"); capEl.textContent = cap || ""; capEl.classList.toggle("small", Boolean(cap && cap.length > 24));
+  box.classList.add("on");
+  setTimeout(() => { stageBusy = false; box.classList.remove("on"); $("screen").classList.remove("stageon"); im.remove(); v.classList.remove("hidden"); onDone && onDone(); }, ms);
+}
 function playFx(fx, view) {
   const from = view.players[fx.from]; if (!from) return;
-  if (fx.kind === "boom" && A.fxv.boom[from.char]) { playSfx(A.sfx.boom); const t0 = el("span"); t0.append(el("b", "", from.name + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t0]); setTimeout(() => fireworks(CHAR_COLORS[from.char] || ["#fff"], innerWidth / 2, innerHeight * 0.4, 3), 1200); if (playStage(A.fxv.boom[from.char], "БУМ! " + from.name, null, 8000)) return; }
+  if (fx.kind === "pillow" || fx.kind === "goose" || fx.kind === "pig") {
+    const t0 = el("span"); t0.append(el("b", "", from.name + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t0]);
+    const src = A.fxv[fx.kind];
+    const cap = fx.kind === "pillow" ? "Бой подушками!" : fx.kind === "goose" ? "Гусь от " + from.name : "Свинья от " + from.name;
+    if (playStage(src, cap, () => { if (fx.kind === "pillow") fireworks(["#ffd36b", "#fff", "#e8c46a"], innerWidth / 2, innerHeight * 0.5, 2); }, 10000, true)) return;
+    // без видео — простая анимация
+    const w = word(fx.kind === "pillow" ? "ПОДУШКИ!" : fx.kind === "goose" ? "ГА-ГА-ГА!" : "ХРЮ-ХРЮ!", innerWidth / 2, innerHeight * 0.4, "#a8172f");
+    const ch = chairRect(fx.from); if (ch) { ch.el.classList.remove("shake"); void ch.el.offsetWidth; ch.el.classList.add("shake"); }
+    return;
+  }
+  if (fx.kind === "boom" && A.fxv.boom && A.fxv.boom[from.char]) { playSfx(A.sfx.boom); const t0 = el("span"); t0.append(el("b", "", from.name + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t0]); setTimeout(() => fireworks(CHAR_COLORS[from.char] || ["#fff"], innerWidth / 2, innerHeight * 0.4, 3), 1200); if (playStage(A.fxv.boom[from.char], "БУМ! " + from.name, null, 8000)) return; }
   if (fx.kind === "crown" && A.fxv.crown[from.char]) { playSfx(A.sfx.fight); const t0 = el("span"); t0.append(el("b", "", from.name + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t0]); if (playStage(A.fxv.crown[from.char], "👑 " + from.name, () => fireworks(["#ffd36b", "#fff", "#e8c46a"], innerWidth / 2, innerHeight * 0.5, 2), 9000)) return; }
   const nameFrom = from.name;
   const t = el("span"); t.append(el("b", "", nameFrom + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t]);
@@ -1208,52 +1240,62 @@ function playFx(fx, view) {
   }
 }
 
+function hostActions(view) {
+  const q = view.question;
+  const list = [];
+  const add = (label, action, secondary, disabled) => list.push({ label, action, secondary: Boolean(secondary), disabled: Boolean(disabled) });
+  switch (view.phase) {
+    case "lobby": add("▶ Начать игру", { t: "start" }); break;
+    case "wheel": add("🎯 Крутить волчок", { t: "spin" }); add("Закончить игру", { t: "finish" }, true); break;
+    case "spun": add("📜 Читать вопрос", { t: "read" }); break;
+    case "question": add("⏱ Минута!", { t: "think" }); break;
+    case "think":
+      add("⏹ Время!", { t: "close" });
+      if (q && q.kind !== "blitz") add(q.hint ? "Подсказка показана" : "💡 Подсказка", { t: "hint" }, true, Boolean(q.hint));
+      break;
+    case "closed":
+      if (q && q.kind === "blitz" && q.sub.i < q.sub.total - 1) add("➡ Следующая загадка", { t: "think" });
+      else add("✅ Показать ответ", { t: "reveal" });
+      break;
+    case "reveal": add("📊 Таблица", { t: "table" }); break;
+    case "table":
+      if (view.asked.length >= view.total) add("🎄 Финал", { t: "next" }); else add("🎯 Следующий вопрос", { t: "next" });
+      add("Закончить игру", { t: "finish" }, true);
+      break;
+  }
+  return list;
+}
 function hostButtons(view) {
   const bar = $("hostbar");
   bar.innerHTML = "";
-  const btn = (label, fn, secondary) => { const b = el("button", secondary ? "secondary" : "", label); b.onclick = fn; bar.append(b); return b; };
-  const q = view.question;
-  switch (view.phase) {
-    case "lobby":
-      btn("▶ Начать игру", () => { startBgm(); say(AUDIO.intro); act({ t: "start" }); });
-      bar.append(el("span", "hint", `за столом: ${Object.keys(view.players).length}`));
-      break;
-    case "wheel":
-      btn("🎯 Крутить волчок", () => { startBgm(); act({ t: "spin" }); });
-      { const sp = view.spinner && view.players[view.spinner]; if (sp) bar.append(el("span", "hint", `очередь крутить: ${sp.name} (кнопка на телефоне)`)); }
-      btn("Закончить игру", () => { if (confirm("Закончить игру и показать победителя?")) act({ t: "finish" }); }, true);
-      break;
-    case "spun":
-      btn("📜 Читать вопрос", () => act({ t: "read" }));
-      break;
-    case "question":
-      btn("⏱ Минута!", () => act({ t: "think" }));
-      btn("Пропустить чтение", () => { stopVoice(); }, true);
-      break;
-    case "think":
-      btn("⏹ Время!", () => act({ t: "close" }));
-      if (q && q.kind !== "blitz") btn(q.hint ? "Подсказка показана" : "💡 Подсказка", () => act({ t: "hint" }), true).disabled = Boolean(q.hint);
-      break;
-    case "closed":
-      if (q && q.kind === "blitz" && q.sub.i < q.sub.total - 1) btn("➡ Следующая загадка", () => act({ t: "think" }));
-      else btn("✅ Показать ответ", () => act({ t: "reveal" }));
-      break;
-    case "reveal":
-      btn("📊 Таблица", () => act({ t: "table" }));
-      bar.append(el("span", "hint", "нажмите на ответ игрока, чтобы засчитать или снять"));
-      break;
-    case "table":
-      if (view.asked.length >= view.total) btn("🎄 Финал", () => act({ t: "next" }));
-      else btn("🎯 Следующий вопрос", () => act({ t: "next" }));
-      btn("Закончить игру", () => { if (confirm("Закончить игру и показать победителя?")) act({ t: "finish" }); }, true);
-      break;
-    case "final":
-      btn("🔄 Новая игра", () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }, true);
-      break;
+  for (const h of hostActions(view)) {
+    const b = el("button", h.secondary ? "secondary" : "", h.label); b.disabled = h.disabled;
+    b.onclick = () => {
+      if (h.action.t === "finish" && !confirm("Закончить игру и показать победителя?")) return;
+      if (h.action.t === "start" || h.action.t === "spin") startBgm();
+      act(h.action);
+    };
+    bar.append(b);
   }
+  if (view.phase === "lobby") bar.append(el("span", "hint", `за столом: ${Object.keys(view.players).length}`));
+  if (view.phase === "wheel") { const sp = view.spinner && view.players[view.spinner]; if (sp) bar.append(el("span", "hint", `очередь крутить: ${sp.name}`)); }
+  if (view.phase === "question") { const b = el("button", "secondary", "Пропустить чтение"); b.onclick = () => { stopVoice(); skipStage(); }; bar.append(b); }
+  if (view.phase === "reveal") bar.append(el("span", "hint", "нажмите на ответ игрока, чтобы засчитать или снять"));
+  if (view.phase === "final") { const b = el("button", "secondary", "🔄 Новая игра"); b.onclick = () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }; bar.append(b); }
   const m = el("button", "mute", musicOn ? "🔈 музыка" : "🔇 музыка"); m.onclick = toggleMusic; bar.append(m);
 }
+function skipStage() { const v = $("stagev"); try { v.currentTime = Math.max(0, (v.duration || 1) - 0.05); } catch {} const n = $("narr"); try { n.pause(); n.onended && n.onended(); } catch {} }
 
+function seatPos(i, n) {
+  // позиции по дальней дуге стола: от левого края (200°) к правому (340°); экран 16:9
+  const cx = 49.5, cy = 65.5, rx = 33, ry = 15.5;
+  const a0 = 195, a1 = 345;
+  const a = n === 1 ? 270 : a0 + ((a1 - a0) * i) / (n - 1);
+  const rad = (a * Math.PI) / 180;
+  const x = cx + rx * Math.cos(rad), y = cy + ry * Math.sin(rad);
+  const depth = (Math.sin(rad) + 1) / 2; // 0 — дальний край, 1 — ближний
+  return { x, y: y + 4 + depth * 2, h: 30 + depth * 10, z: Math.round(depth * 10) };
+}
 function renderChairs(view) {
   const wrap = $("chairs");
   const want = view.order.filter((pid) => view.players[pid]);
@@ -1269,14 +1311,17 @@ function renderChairs(view) {
       wrap.append(c);
     }
   }
-  for (const c of wrap.children) {
+  const n = want.length;
+  [...wrap.children].forEach((c, i) => {
     const p = view.players[c.dataset.pid];
+    const pos = seatPos(i, n);
+    c.style.left = pos.x + "vw"; c.style.top = pos.y + "vh"; c.style.zIndex = String(pos.z); c.style.setProperty("--h", pos.h + "vh");
     const img = c.querySelector("img"); if (img.getAttribute("src") !== figImg(p.char)) img.src = figImg(p.char);
     const tag = c.querySelector(".tag");
     const answered = view.phase === "think" && p.answered;
     tag.textContent = (view.crown === c.dataset.pid ? "👑 " : "") + (answered ? `${p.name} ✓` : p.name);
     tag.classList.toggle("done", answered);
-  }
+  });
 }
 function startBubbles() {
   stopBubbles();
@@ -1337,6 +1382,7 @@ function renderQuestion(view) {
   badge.textContent = q.kind === "plain" ? kindName : `${kindName} · сектор ${q.id}`;
   badge.className = `badge ${q.kind}`;
   const qt = $("qtext");
+  $("qcard").classList.toggle("notext", !(view.phase === "reveal" || view.phase === "table"));
   if (q.kind === "blitz" && (view.phase === "think" || view.phase === "closed")) {
     qt.textContent = q.sub.text; qt.classList.remove("small");
     $("qsub").textContent = `Загадка ${q.sub.i + 1} из ${q.sub.total}`; $("qsub").classList.remove("hidden");
@@ -1361,14 +1407,14 @@ function renderQuestion(view) {
   if (q.kind === "box") mediaHtml = `<video src="${ASSETS.video.box}" autoplay muted loop playsinline poster="${ASSETS.img.box}"></video>`;
   else if (q.kind === "item" && q.img) mediaHtml = `<video src="${ASSETS.video.item}" autoplay muted loop playsinline poster="${ASSETS.img[q.img]}"></video>`;
   else if (q.kind === "letter") mediaHtml = `<img src="${ASSETS.img.letter}" alt="">`;
-  if (mediaHtml) { if (media.dataset.k !== q.kind + q.id) { media.innerHTML = mediaHtml; media.dataset.k = q.kind + q.id; } media.classList.remove("hidden"); $("qcard").classList.remove("noimg"); }
+  if (mediaHtml && (view.phase === "reveal" || view.phase === "table")) { if (media.dataset.k !== q.kind + q.id) { media.innerHTML = mediaHtml; media.dataset.k = q.kind + q.id; } media.classList.remove("hidden"); $("qcard").classList.remove("noimg"); }
   else { media.classList.add("hidden"); media.innerHTML = ""; media.dataset.k = ""; $("qcard").classList.add("noimg"); }
 
   const n = Object.keys(view.players).length;
   $("answeredn").textContent = String(view.answeredCount);
   $("answeredt").textContent = String(n);
   $("answered").classList.toggle("hidden", view.phase !== "think" && view.phase !== "closed");
-  $("statusline").textContent = { question: "Ведущий читает вопрос…", think: q.kind === "blitz" ? "Двадцать секунд. Отвечайте на телефонах!" : "Минута обсуждения. Ответ — на телефоне.", closed: "Ответы приняты.", reveal: "", table: "" }[view.phase] || "";
+  $("statusline").textContent = { question: "Телезрители задают вопрос…", think: q.kind === "blitz" ? "Двадцать секунд. Отвечайте на телефонах!" : "Минута обсуждения. Ответ — на телефоне.", closed: "Ответы приняты.", reveal: "", table: "" }[view.phase] || "";
 
   const ac = $("answercard");
   if (view.phase === "reveal" || view.phase === "table") {
@@ -1429,7 +1475,7 @@ function onStateScreen(msg) {
     }
     case "wheel":
       showOnly("wheelwrap");
-      if (changed) { tvIdle(null); setBgVideo(null); if (A.host && A.host.turn && view.spinner) { stopVoice(); say(A.host.turn); } stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); $("sectorcall").classList.remove("on"); }
+      if (changed) { setBgVideo(null); if (A.host && A.host.turn && view.spinner) { stopVoice(); say(A.host.turn); } stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); $("sectorcall").classList.remove("on"); }
       for (let i = 0; i < 16; i++) { const e = $(`env${i}`); e.classList.toggle("asked", view.asked.includes(i)); e.classList.remove("picked"); }
       break;
     case "spun":
@@ -1438,6 +1484,7 @@ function onStateScreen(msg) {
         $("sectorcall").classList.remove("on");
         for (let i = 0; i < 16; i++) { $(`env${i}`).classList.toggle("asked", view.asked.includes(i) && i !== view.cur); $(`env${i}`).classList.remove("picked"); }
         spinTo(view.cur);
+        if (A.video.spin) { setBgVideo(A.video.spin, false); $("wheelwrap").classList.add("hidden"); }
         startBgm(); stopVoice();
         { const sp = view.spinBy && view.players[view.spinBy]; const line = SPIN_LINES[(view.spinPower || 0) % SPIN_LINES.length]; say(AUDIO.wheel); if (A.host && A.host[line]) setTimeout(() => say(A.host[line]), 2600); if (sp) toast([el("b", "", `Волчок крутит ${sp.name}!`)]); const ch = sp && chairRect(view.spinBy); if (ch) { ch.el.classList.remove("hero"); void ch.el.offsetWidth; ch.el.classList.add("hero"); } }
         setTimeout(playWheelMusic, 900);
@@ -1446,7 +1493,7 @@ function onStateScreen(msg) {
           $("sectortitle").textContent = `Сектор ${view.cur + 1}`;
           $("sectorsub").textContent = q.kind === "plain" ? "Против знатоков играет телезритель" : q.title;
           $("sectorcall").classList.add("on");
-        }, 4300);
+        }, A.video.spin ? 6200 : 4300);
       }
       break;
     case "question":
@@ -1455,17 +1502,27 @@ function onStateScreen(msg) {
         stopTimer(); stopBubbles(); $("cheer").classList.remove("on");
         const pre = { box: AUDIO.box, item: AUDIO.item, letter: AUDIO.letter, blitz: AUDIO.blitz }[q.kind];
         stopVoice();
-        const askOnTv = () => { if (!tvAsk(q)) { if (q.kind === "blitz") say(AUDIO.blitz); else if (q.kind === "item" || q.kind === "box") say(qAudio(q.id)); else if (pre) say(pre, qAudio(q.id)); else say(qAudio(q.id)); } };
-        if (q.kind === "box" && A.video.boxin) { say(AUDIO.box); playStage(A.video.boxin, "Внимание, чёрный ящик!", () => askOnTv(), 8000); }
-        else if (q.kind === "item") { say(AUDIO.item); setTimeout(askOnTv, 2500); }
-        else if (q.kind === "letter") { say(AUDIO.letter); setTimeout(askOnTv, 2500); }
-        else askOnTv();
+        setBgVideo(null);
+        const photo = A.viewers && A.viewers[q.id];
+        const anim = A.anim && A.anim[q.id], narr = A.narr && A.narr[q.id];
+        const ask = () => {
+          if (anim) { if (narr) playNarr(narr); playStage(anim, "", () => stopNarr(), 32000, !narr); }
+          else if (narr && photo) { playNarr(narr, () => { stageBusy = false; $("stagevideo").classList.remove("on"); $("screen").classList.remove("stageon"); }); showStageImage(photo, "", 60000); }
+          else { if (q.kind === "blitz") say(AUDIO.blitz); else if (q.kind === "item" || q.kind === "box") say(qAudio(q.id)); else if (pre) say(pre, qAudio(q.id)); else say(qAudio(q.id)); }
+        };
+        const intro = () => { if (photo) showStageImage(photo, VIEWER_NAMES[q.id] || q.title, 5500, ask); else ask(); };
+        stopVoice();
+        if (q.kind === "box") { say(AUDIO.box); if (A.video.boxin) playStage(A.video.boxin, "Внимание, чёрный ящик!", intro, 8000); else intro(); }
+        else if (q.kind === "item") { say(AUDIO.item); setTimeout(intro, 1500); }
+        else if (q.kind === "letter") { say(AUDIO.letter); setTimeout(intro, 1500); }
+        else if (q.kind === "blitz") { say(AUDIO.blitz); setTimeout(intro, 1500); }
+        else intro();
       }
       break;
     case "think":
       renderQuestion(view);
       if (changed || subChanged) {
-        tvIdle(q);
+        stopNarr(); skipStage();
         stopVoice();
         if (q.kind === "blitz") { say(bAudio(q.sub.i)); startTimer(20); }
         else { say(AUDIO.minute); startTimer(60); }
@@ -1505,8 +1562,8 @@ function onStateScreen(msg) {
     case "final": {
       showOnly("final");
       const st = standings(view);
-      if (changed) { setBgVideo(ASSETS.video.final); stopVoice(); stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); tvIdle(null);
-        if (A.video.dedmoroz) { if (A.host && A.host.dm) say(A.host.dm); playStage(A.video.dedmoroz, "Дед Мороз в студии!", () => say(AUDIO.final), 10000); } else say(AUDIO.final); }
+      if (changed) { setBgVideo(ASSETS.video.final); stopVoice(); stopBubbles(); stopTimer(); $("cheer").classList.remove("on");
+        if (A.video.dedmoroz) { if (A.host && A.host.dm) say(A.host.dm); playStage(A.video.dedmoroz, "Дед Мороз в студии!", () => say(AUDIO.final), 10000, true); } else say(AUDIO.final); }
       const w = $("winner"); w.innerHTML = "";
       if (st.length) {
         const top = st[0];
@@ -1521,37 +1578,8 @@ function onStateScreen(msg) {
   prev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 };
 }
 
-let tvTimer = 0;
-function tvIdle(q) {
-  clearTimeout(tvTimer);
-  $("screen").classList.remove("tvbig");
-  const v = $("tvvideo");
-  const pr = q ? Q_PRESENTER[q.id] : null;
-  const still = pr && A.tv[pr];
-  v.pause(); v.removeAttribute("src"); v.load(); v.classList.add("hidden");
-  const im = $("tvimg"); if (still) { if (im.getAttribute("src") !== still) im.src = still; im.classList.remove("off"); } else im.classList.add("off");
-  $("tvname").textContent = pr ? PRESENTERS[pr] : "";
-}
-function tvAsk(q) {
-  const pr = Q_PRESENTER[q.id]; if (!pr) return false;
-  const clip = A.tvq[q.id], audio = A.qa[q.id];
-  if (!clip && !audio) return false;
-  const v = $("tvvideo");
-  $("tvname").textContent = PRESENTERS[pr];
-  const im = $("tvimg"); if (A.tv[pr]) { if (im.getAttribute("src") !== A.tv[pr]) im.src = A.tv[pr]; im.classList.remove("off"); }
-  $("screen").classList.add("tvbig");
-  const done = () => { clearTimeout(tvTimer); tvTimer = setTimeout(() => { $("screen").classList.remove("tvbig"); }, 600); };
-  if (clip) {
-    v.muted = false; v.volume = 1; v.loop = false; v.src = clip; v.load(); v.classList.remove("hidden");
-    duck(true);
-    v.onended = () => { duck(false); done(); }; v.onerror = () => { duck(false); done(); say(audio || qAudio(q.id)); };
-    setTimeout(() => { v.play().catch(() => { v.muted = true; v.play().catch(() => {}); say(audio || qAudio(q.id)); }); }, 1100);
-  } else {
-    setTimeout(() => say(audio), 1100);
-    const chk = setInterval(() => { if (!playing && queue.length === 0) { clearInterval(chk); done(); } }, 500);
-  }
-  return true;
-}
+function playNarr(src, onDone) { const n = $("narr"); n.src = src; n.volume = 1; duck(true); n.onended = () => { duck(false); onDone && onDone(); }; n.onerror = () => { duck(false); onDone && onDone(); }; n.play().catch(() => { duck(false); onDone && onDone(); }); }
+function stopNarr() { const n = $("narr"); try { n.pause(); n.removeAttribute("src"); } catch {} duck(false); }
 function startSnow() {
   const c = $("snow"), ctx = c.getContext("2d");
   let flakes = [];
@@ -1584,6 +1612,7 @@ function phoneInit() {
     setConn("введите код комнаты"); return;
   }
   $("screenlink").href = `?room=${encodeURIComponent(room)}&role=screen`;
+  $("ppult").classList.add("hidden");
   $("pname").value = localStorage.getItem("chgk:name") || "";
   $("pname").addEventListener("input", updateJoinBtn);
   $("pjoinbtn").addEventListener("click", () => {
@@ -1616,29 +1645,32 @@ function phoneTimer(seconds, node) {
   loop();
 }
 
-let fxCool = 0, snowPick = false;
+let fxCool = 0;
 function renderFxButtons(view, pid) {
   const box = $("pfx"); box.innerHTML = "";
   const p = view.players[pid]; if (!p || view.phase === "final") { box.classList.add("hidden"); return; }
   box.classList.remove("hidden");
-  const costs = view.fxCosts || { boom: 1, crown: 2, snow: 1 };
+  const costs = view.fxCosts || { pillow: 2, goose: 1, pig: 1 };
   const row = el("div", "fxrow");
   const cooling = Date.now() < fxCool;
   const mk = (kind, icon, label) => { const b = el("button"); b.append(document.createTextNode(`${icon} ${label}`), el("small", "", `−${costs[kind]} очк.`)); b.disabled = cooling || p.score < costs[kind]; return b; };
-  const bBoom = mk("boom", "💥", "Бум"), bCrown = mk("crown", "👑", "Корона"), bSnow = mk("snow", "❄️", "Снежок");
-  const fire = (a) => { act(a); fxCool = Date.now() + 4000; renderFxButtons(view, pid); setTimeout(() => { if (lastMsg) renderFxButtons(lastMsg.view, pid); }, 4100); };
-  bBoom.onclick = () => fire({ t: "fx", kind: "boom" });
-  bCrown.onclick = () => fire({ t: "fx", kind: "crown" });
-  bSnow.onclick = () => { snowPick = !snowPick; renderFxButtons(view, pid); };
-  row.append(bBoom, bCrown, bSnow); box.append(row);
-  const others = view.order.filter((id) => id !== pid && view.players[id]);
-  if (snowPick && !bSnow.disabled) {
-    const tg = el("div", "targets");
-    if (!others.length) tg.append(el("div", "fxhint", "Пока не в кого бросать — вы одни за столом."));
-    for (const id of others) { const o = view.players[id]; const b = el("button"); const im = el("img"); im.src = charImg(o.char); b.append(im, document.createTextNode(`Бросить в: ${o.name}`)); b.onclick = () => { snowPick = false; fire({ t: "fx", kind: "snow", target: id }); }; tg.append(b); }
-    box.append(tg);
+  const bP = mk("pillow", "🛏️", "Подушки"), bG = mk("goose", "🪿", "Гусь"), bS = mk("pig", "🐷", "Свинья");
+  const fire = (a) => { act(a); fxCool = Date.now() + 6000; renderFxButtons(view, pid); setTimeout(() => { if (lastMsg) renderFxButtons(lastMsg.view, pid); }, 6100); };
+  bP.onclick = () => fire({ t: "fx", kind: "pillow" });
+  bG.onclick = () => fire({ t: "fx", kind: "goose" });
+  bS.onclick = () => fire({ t: "fx", kind: "pig" });
+  row.append(bP, bG, bS); box.append(row);
+  box.append(el("div", "fxhint", "Подушки — вся студия дерётся с Дедом Морозом · Гусь — из-за кулис высовывают гуся · Свинья — с другой стороны свинью. Так знатоки подначивают друг друга. Каждое нажатие стоит очки."));
+}
+function renderPult(view) {
+  const row = $("pultrow"); row.innerHTML = "";
+  const acts = hostActions(view);
+  $("ppult").classList.toggle("hidden", !acts.length);
+  for (const h of acts) {
+    const b = el("button", h.secondary ? "secondary" : "", h.label); b.disabled = h.disabled;
+    b.onclick = () => { if (h.action.t === "finish" && !confirm("Закончить игру и показать победителя?")) return; act(h.action); };
+    row.append(b);
   }
-  box.append(el("div", "fxhint", "Бум — ваш герой пляшет на столе с фейерверком · Корона — бой с Дедом Морозом за корону · Снежок — в соседа. Каждое нажатие стоит очки."));
 }
 
 function onStatePhone(msg) {
@@ -1662,6 +1694,7 @@ function onStatePhone(msg) {
   const d = el("div"); d.append(el("b", "", p.name), el("span", "", CHARS[p.char]?.name || "")); meEl.append(d);
   const sc = el("div", "sc"); sc.append(el("b", "", String(p.score)), el("span", "", mine ? `${mine.rank}-е место` : "")); meEl.append(sc);
   renderFxButtons(view, pid);
+  renderPult(view);
 
   const main = $("pmain");
   const q = view.question;
@@ -1680,11 +1713,11 @@ function onStatePhone(msg) {
       break;
     }
     case "spun": set(el("h2", "", `Сектор ${view.cur + 1}`), el("div", "pphase", q.kind === "plain" ? "Против знатоков играет телезритель." : q.title)); break;
-    case "question": set(el("h2", "", q.kind === "blitz" ? "Блиц" : q.title), el("div", "pq", q.kind === "blitz" ? "Три загадки, по 20 секунд. Отвечайте быстро — бонус самому быстрому." : q.text), el("div", "pphase", "Слушайте ведущего. Поле для ответа появится, когда пойдёт время.")); break;
+    case "question": set(el("h2", "", q.kind === "blitz" ? "Блиц" : q.title), el("div", "pphase", q.kind === "blitz" ? "Три загадки, по 20 секунд. Отвечайте быстро — бонус самому быстрому." : "Смотрите и слушайте вопрос на экране — текста не будет, запоминайте! Поле для ответа появится, когда пойдёт время.")); break;
     case "think": {
       if (changed) {
         const t = el("div", "ptimer", "60"); phoneTimer(q.kind === "blitz" ? 20 : 60, t);
-        const text = q.kind === "blitz" ? `${q.sub.i + 1}. ${q.sub.text}` : q.text;
+        const text = q.kind === "blitz" ? `${q.sub.i + 1}. ${q.sub.text}` : (q.kind === "box" ? "Что в чёрном ящике?" : "Вопрос прозвучал с экрана. Ваш ответ:");
         const nodes = [t, el("div", "pq", text)];
         if (q.hint) nodes.push(el("div", "mini", `Подсказка: ${q.hint}`));
         if (me.answered) nodes.push(el("div", "result ok", `Ответ принят: ${me.myText}`), el("div", "mini", "Изменить нельзя — ждём остальных."));
