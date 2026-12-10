@@ -1155,6 +1155,7 @@ let stageBusy = false;
 function playStage(src, cap, onDone, maxMs, sound) {
   const box = $("stagevideo"), v = $("stagev");
   if (!src) { onDone && onDone(false); return false; }
+  stageSeq++; clearTimeout(stageTimer);
   stageBusy = true;
   $("screen").classList.add("stageon");
   [...box.querySelectorAll("img")].forEach((i) => i.remove());
@@ -1169,15 +1170,25 @@ function playStage(src, cap, onDone, maxMs, sound) {
   v.play().then(() => { box.classList.add("on"); }).catch(() => { clearTimeout(kill); end(false); });
   return true;
 }
+let stageSeq = 0, stageTimer = 0;
+function hideStage() {
+  stageSeq++; clearTimeout(stageTimer);
+  const box = $("stagevideo"), v = $("stagev");
+  stageBusy = false; box.classList.remove("on"); $("screen").classList.remove("stageon");
+  [...box.querySelectorAll("img")].forEach((i) => i.remove());
+  try { v.pause(); v.removeAttribute("src"); } catch {}
+  v.classList.remove("hidden"); duck(false);
+}
 function showStageImage(src, cap, ms, onDone) {
   const box = $("stagevideo"), v = $("stagev");
+  const my = ++stageSeq;
   stageBusy = true; $("screen").classList.add("stageon");
   [...box.querySelectorAll("img")].forEach((i) => i.remove());
   v.classList.add("hidden");
   const im = el("img"); im.src = src; box.insertBefore(im, $("stagecap"));
   const capEl = $("stagecap"); capEl.textContent = cap || ""; capEl.classList.toggle("small", Boolean(cap && cap.length > 24));
   box.classList.add("on");
-  setTimeout(() => { stageBusy = false; box.classList.remove("on"); $("screen").classList.remove("stageon"); im.remove(); v.classList.remove("hidden"); onDone && onDone(); }, ms);
+  stageTimer = setTimeout(() => { if (my !== stageSeq) return; stageBusy = false; box.classList.remove("on"); $("screen").classList.remove("stageon"); im.remove(); v.classList.remove("hidden"); onDone && onDone(); }, ms);
 }
 function playFx(fx, view) {
   const from = view.players[fx.from]; if (!from) return;
@@ -1287,7 +1298,7 @@ function hostButtons(view) {
   if (view.phase === "final") { const b = el("button", "secondary", "🔄 Новая игра"); b.onclick = () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }; bar.append(b); }
   const m = el("button", "mute", musicOn ? "🔈 музыка" : "🔇 музыка"); m.onclick = toggleMusic; bar.append(m);
 }
-function skipStage() { const v = $("stagev"); try { v.currentTime = Math.max(0, (v.duration || 1) - 0.05); } catch {} const n = $("narr"); try { n.pause(); n.onended && n.onended(); } catch {} }
+function skipStage() { stopNarr(); hideStage(); }
 
 function seatPos(i, n) {
   // позиции по дальней дуге стола: от левого края (200°) к правому (340°); экран 16:9
@@ -1525,7 +1536,7 @@ function onStateScreen(msg) {
     case "think":
       renderQuestion(view);
       if (changed || subChanged) {
-        stopNarr(); skipStage();
+        stopNarr(); hideStage();
         stopVoice();
         if (q.kind === "blitz") { say(bAudio(q.sub.i)); startTimer(20); }
         else { say(AUDIO.minute); startTimer(60); }
