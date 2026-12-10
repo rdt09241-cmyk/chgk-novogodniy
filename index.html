@@ -173,7 +173,10 @@
       /* characters row */
       #chairs { position: absolute; inset: 0; z-index: 4; pointer-events: none; -webkit-mask-image: radial-gradient(ellipse 32vw 14.5vh at 49.5vw 65.5vh, transparent 0 98%, #000 100%); mask-image: radial-gradient(ellipse 32vw 14.5vh at 49.5vw 65.5vh, transparent 0 98%, #000 100%); }
       #screen.lobbyview #chairs, #screen.stageon #chairs { display: none; }
-      .chair { position: absolute; transform: translate(-50%, -100%); transition: transform 0.4s, left 0.8s, top 0.8s; }
+      .chair { position: absolute; translate: -50% -100%; transition: transform 0.4s, left 0.8s, top 0.8s; }
+      #wheel { display: none; }
+      #wheelwrap { width: 1px; height: 1px; filter: none; }
+      #sectorcall { white-space: normal; min-width: 40vh; }
       .chair img { height: var(--h, 30vh); width: auto; display: block; filter: drop-shadow(0 1.6vh 2.2vh rgba(0,0,0,0.75)); transform-origin: bottom center; animation: idle 3.2s ease-in-out infinite; }
       .chair:nth-child(2n) img { animation-duration: 3.9s; animation-delay: -1.3s; } .chair:nth-child(3n) img { animation-duration: 4.4s; animation-delay: -2.1s; }
       @keyframes idle { 0%,100% { transform: scaleY(1) rotate(0deg); } 50% { transform: scaleY(1.025) rotate(-1deg); } }
