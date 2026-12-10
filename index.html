@@ -1,0 +1,1630 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Что? Где? Когда? Новогодний стол</title>
+    <meta property="og:title" content="Что? Где? Когда? Новогодний стол" />
+    <meta property="og:description" content="Семейная предновогодняя игра: волчок, чёрный ящик, письма зрителей и телефоны вместо кнопок." />
+    <meta property="og:image" content="https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174804_7855b38e-a06d-47f4-9f08-5a90c123ae8b.png" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 64 64%27%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%2730%27 fill=%27%230d0608%27 stroke=%27%23e8c46a%27 stroke-width=%273%27/%3E%3Cpath d=%27M32 8 L29 30 L35 30 Z%27 fill=%27%23e8c46a%27/%3E%3Ccircle cx=%2732%27 cy=%2732%27 r=%277%27 fill=%27%23a8172f%27 stroke=%27%23e8c46a%27 stroke-width=%272%27/%3E%3C/svg%3E" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,800;1,600&family=Manrope:wght@400;600;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0d0608;
+        --panel: rgba(18, 8, 10, 0.78);
+        --panel2: rgba(30, 12, 14, 0.9);
+        --gold: #e8c46a;
+        --gold2: #b8902e;
+        --red: #a8172f;
+        --red2: #6d0c1f;
+        --cream: #fff4dc;
+        --dim: #c9b48e;
+        --green: #4fcf7a;
+        --err: #ff6b6b;
+        --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+        --sans: Manrope, ui-sans-serif, system-ui, -apple-system, sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; height: 100%; background: var(--bg); color: var(--cream); font: 16px/1.45 var(--sans); }
+      button { font: inherit; cursor: pointer; }
+      .hidden { display: none !important; }
+      [hidden] { display: none !important; }
+
+      /* ───────────── SCREEN (TV) ───────────── */
+      #screen { position: fixed; inset: 0; overflow: hidden; background: var(--bg); }
+      #bg { position: absolute; inset: 0; background: url(https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174804_7855b38e-a06d-47f4-9f08-5a90c123ae8b.png) center/cover no-repeat; transform: scale(1.02); }
+      #bgvideo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 1.2s; }
+      #bgvideo.on { opacity: 1; }
+      #vignette { position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 40%, rgba(0,0,0,0) 30%, rgba(0,0,0,0.55) 75%, rgba(0,0,0,0.85) 100%); pointer-events: none; }
+      #snow { position: absolute; inset: 0; pointer-events: none; }
+
+      #top { position: absolute; top: 2.2vh; left: 2.4vw; right: 2.4vw; display: flex; justify-content: space-between; align-items: flex-start; z-index: 5; }
+      .logo { font-family: var(--serif); font-weight: 800; font-size: 3.1vh; letter-spacing: 0.02em; color: var(--gold); text-shadow: 0 2px 18px rgba(0,0,0,0.7); line-height: 1.05; }
+      .logo small { display: block; font-family: var(--sans); font-weight: 600; font-size: 1.6vh; color: var(--cream); letter-spacing: 0.25em; text-transform: uppercase; margin-top: 0.6vh; opacity: 0.85; }
+      .counter { font-size: 1.8vh; color: var(--dim); margin-top: 1vh; }
+      #qrcard { background: var(--cream); color: #2a1208; border-radius: 1.4vh; padding: 1.2vh; display: flex; gap: 1.2vh; align-items: center; box-shadow: 0 10px 40px rgba(0,0,0,0.5); transition: transform 0.6s, opacity 0.6s; }
+      #qrcard #qr { width: 11vh; height: 11vh; } #qrcard #qr img, #qrcard #qr canvas { width: 11vh !important; height: 11vh !important; display: block; border-radius: 0.6vh; }
+      #qrcard .qrtext { font-size: 1.6vh; line-height: 1.3; max-width: 18vh; }
+      #qrcard .qrtext b { display: block; font-size: 1.9vh; margin-bottom: 0.4vh; }
+      #qrcard .qrurl { font-family: ui-monospace, Menlo, monospace; font-size: 1.3vh; word-break: break-all; opacity: 0.8; }
+      #screen.compactqr #qrcard { transform: scale(0.62); transform-origin: top right; opacity: 0.9; }
+
+      #stage { position: absolute; inset: 0; display: grid; place-items: center; z-index: 3; }
+      #screen.qmode #stage { place-items: start center; padding-top: 10vh; }
+      #screen.lobbyview #chairs { display: none; }
+      #screen.qmode #chairs { transform: scale(0.72); transform-origin: bottom center; bottom: 5.5vh; }
+
+      /* lobby */
+      #lobby { text-align: center; width: 70vw; }
+      #lobby h1 { font-family: var(--serif); font-size: 7.5vh; margin: 0; color: var(--gold); text-shadow: 0 4px 30px rgba(0,0,0,0.8); line-height: 1; }
+      #lobby h1 span { display: block; font-size: 3.6vh; color: var(--cream); font-weight: 600; font-style: italic; margin-top: 1.2vh; }
+      #lobby p { font-size: 2.2vh; color: var(--dim); margin: 2vh 0 1vh; }
+      #seated { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh; margin-top: 2.4vh; min-height: 18vh; }
+      .seat { width: 12vh; text-align: center; animation: pop 0.5s cubic-bezier(.2,1.4,.4,1); }
+      .seat img { width: 12vh; height: 15vh; object-fit: cover; border-radius: 1.2vh; border: 0.35vh solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
+      .seat div { font-size: 1.8vh; font-weight: 700; margin-top: 0.6vh; }
+      @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+      /* wheel */
+      #wheelwrap { position: relative; width: 62vh; height: 62vh; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.7)); }
+      #wheel { width: 100%; height: 100%; }
+      #arrow { transform-origin: 500px 500px; transition: transform 4.2s cubic-bezier(0.12, 0.8, 0.12, 1); }
+      .sector-env { fill: #f6ead0; stroke: #8a6a2a; stroke-width: 3; }
+      .sector-env.asked { fill: #4a3a2a; stroke: #2d2217; opacity: 0.55; }
+      .sector-num { font: 700 30px var(--sans); fill: #3a2410; text-anchor: middle; }
+      .sector-env.asked + .sector-num { fill: #9a8a70; }
+      .sector-env.picked { fill: var(--gold); stroke: #fff; animation: glow 1s infinite alternate; }
+      @keyframes glow { from { filter: drop-shadow(0 0 4px #ffd36b); } to { filter: drop-shadow(0 0 22px #ffd36b); } }
+      #sectorcall { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) scale(0); background: var(--panel2); border: 0.4vh solid var(--gold); border-radius: 2vh; padding: 2.4vh 4vh; text-align: center; transition: transform 0.6s cubic-bezier(.2,1.4,.4,1); white-space: nowrap; }
+      #sectorcall.on { transform: translate(-50%, -50%) scale(1); }
+      #sectorcall b { display: block; font-family: var(--serif); font-size: 4.4vh; color: var(--gold); }
+      #sectorcall span { font-size: 2.2vh; color: var(--cream); }
+
+      /* question */
+      #qcard { width: 82vw; max-width: 175vh; max-height: 66vh; overflow: auto; background: var(--panel); backdrop-filter: blur(14px); border: 0.3vh solid rgba(232,196,106,0.5); border-radius: 2.4vh; padding: 3vh 4vh 3vh; box-shadow: 0 30px 80px rgba(0,0,0,0.6); display: grid; grid-template-columns: 1fr auto; gap: 3vh; align-items: center; animation: rise 0.7s cubic-bezier(.2,1.2,.4,1); }
+      @keyframes rise { from { transform: translateY(6vh); opacity: 0; } to { transform: none; opacity: 1; } }
+      #qcard.noimg { grid-template-columns: 1fr; }
+      .badge { display: inline-block; font-size: 1.7vh; letter-spacing: 0.22em; text-transform: uppercase; font-weight: 800; color: #2a1208; background: var(--gold); padding: 0.5vh 1.4vh; border-radius: 999px; margin-bottom: 1.6vh; }
+      .badge.letter { background: #f0d9a8; }
+      .badge.box { background: #222; color: var(--gold); border: 1px solid var(--gold); }
+      .badge.blitz { background: var(--red); color: #fff; }
+      #qtext { font-family: var(--serif); font-size: 3.1vh; line-height: 1.35; font-weight: 600; }
+      #qtext.small { font-size: 2.5vh; }
+      #qsub { margin-top: 1.6vh; font-size: 2vh; color: var(--dim); }
+      #qoptions { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2vh; margin-top: 2.2vh; }
+      #qoptions div { background: rgba(255,244,220,0.08); border: 1px solid rgba(232,196,106,0.4); border-radius: 1.2vh; padding: 1.2vh 1.8vh; font-size: 2.3vh; font-weight: 700; }
+      #qoptions div.right { background: rgba(79,207,122,0.25); border-color: var(--green); }
+      #qoptions div span { color: var(--gold); margin-right: 1vh; }
+      #qhint { margin-top: 1.8vh; background: rgba(232,196,106,0.14); border-left: 0.5vh solid var(--gold); padding: 1vh 1.6vh; font-size: 2.1vh; border-radius: 0 1vh 1vh 0; animation: rise 0.5s; }
+      #qmedia { width: 34vh; height: 34vh; border-radius: 1.8vh; overflow: hidden; border: 0.3vh solid rgba(232,196,106,0.5); background: #000; position: relative; }
+      #qmedia img, #qmedia video { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #qmeta { display: flex; gap: 2vh; align-items: center; margin-top: 2.2vh; }
+      #timer { width: 11vh; height: 11vh; position: relative; flex: none; }
+      #timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+      #timer circle { fill: none; stroke-width: 9; }
+      #timer .track { stroke: rgba(255,255,255,0.12); }
+      #timer .bar { stroke: var(--gold); stroke-linecap: round; transition: stroke 0.3s; }
+      #timer .bar.hot { stroke: var(--err); }
+      #timer b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 3vh; font-weight: 800; }
+      #answered { font-size: 2.1vh; color: var(--dim); }
+      #answered b { color: var(--cream); font-size: 2.6vh; }
+      #statusline { font-size: 2.2vh; color: var(--gold); font-weight: 700; }
+
+      /* reveal */
+      #answercard { margin-top: 2vh; border-top: 1px solid rgba(232,196,106,0.3); padding-top: 2vh; animation: rise 0.6s; }
+      #answercard .ans { font-family: var(--serif); font-size: 3.4vh; color: var(--green); font-weight: 800; }
+      #answercard .after { font-size: 2vh; color: var(--dim); margin-top: 0.8vh; max-width: 110vh; }
+      #replies { display: flex; flex-wrap: wrap; gap: 1vh; margin-top: 1.6vh; }
+      .reply { display: flex; align-items: center; gap: 0.8vh; background: rgba(255,255,255,0.06); border-radius: 1.2vh; padding: 0.7vh 1.2vh 0.7vh 0.7vh; font-size: 1.9vh; cursor: pointer; border: 1px solid transparent; user-select: none; }
+      .reply:hover { border-color: var(--gold); }
+      .reply img { width: 3.6vh; height: 3.6vh; border-radius: 50%; object-fit: cover; }
+      .reply .ok { color: var(--green); font-weight: 800; }
+      .reply .no { color: var(--err); font-weight: 800; }
+      .reply .txt { color: var(--cream); max-width: 28vh; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .reply .nm { color: var(--dim); }
+      .reply .bonus { color: var(--gold); font-weight: 800; }
+
+      /* table */
+      #table { width: 64vw; max-height: 62vh; overflow: auto; background: var(--panel); backdrop-filter: blur(14px); border: 0.3vh solid rgba(232,196,106,0.5); border-radius: 2.4vh; padding: 2.6vh 3.6vh; box-shadow: 0 30px 80px rgba(0,0,0,0.6); animation: rise 0.6s; }
+      #table h2 { font-family: var(--serif); color: var(--gold); margin: 0 0 1.4vh; font-size: 3.6vh; }
+      .row { display: grid; grid-template-columns: 5vh 7vh 1fr auto auto; align-items: center; gap: 1.6vh; padding: 0.9vh 0.4vh; border-bottom: 1px solid rgba(255,255,255,0.07); font-size: 2.5vh; animation: rise 0.5s both; }
+      .row .rank { font-family: var(--serif); font-weight: 800; color: var(--gold); font-size: 3vh; text-align: center; }
+      .row img { width: 6vh; height: 6vh; border-radius: 50%; object-fit: cover; border: 0.25vh solid var(--gold2); }
+      .row .name { font-weight: 700; }
+      .row .delta { font-weight: 800; min-width: 7vh; text-align: right; }
+      .row .delta.up { color: var(--green); }
+      .row .delta.down { color: var(--err); }
+      .row .score { font-family: var(--serif); font-weight: 800; font-size: 3.2vh; min-width: 7vh; text-align: right; }
+      .row.leader .rank { color: #fff; text-shadow: 0 0 12px var(--gold); }
+
+      /* final */
+      #final { text-align: center; width: 80vw; }
+      #final h1 { font-family: var(--serif); font-size: 6vh; color: var(--gold); margin: 0; text-shadow: 0 4px 30px rgba(0,0,0,0.8); }
+      #final .winner { display: inline-flex; align-items: center; gap: 2.4vh; background: var(--panel); border: 0.35vh solid var(--gold); border-radius: 2.4vh; padding: 2vh 3.4vh; margin: 2vh 0; animation: pop 0.8s cubic-bezier(.2,1.4,.4,1); }
+      #final .winner img { width: 16vh; height: 20vh; object-fit: cover; border-radius: 1.4vh; border: 0.3vh solid var(--gold); }
+      #final .winner b { font-family: var(--serif); font-size: 4.6vh; display: block; }
+      #final .winner span { font-size: 2.4vh; color: var(--dim); }
+      #finaltable { width: 56vw; margin: 0 auto; }
+
+      /* characters row */
+      #chairs { position: absolute; left: 0; right: 0; bottom: 7.5vh; display: flex; justify-content: center; align-items: flex-end; gap: 1.4vw; z-index: 4; pointer-events: none; }
+      .chair { position: relative; width: 9.5vw; max-width: 17vh; transition: transform 0.4s; }
+      .chair img { width: 100%; aspect-ratio: 4/5; object-fit: cover; border-radius: 1.4vh 1.4vh 0.6vh 0.6vh; border: 0.3vh solid var(--gold2); box-shadow: 0 14px 30px rgba(0,0,0,0.7); display: block; }
+      .chair .tag { position: absolute; left: 50%; bottom: -1.1vh; transform: translateX(-50%); background: var(--red); color: #fff; font-weight: 800; font-size: 1.6vh; padding: 0.3vh 1.2vh; border-radius: 999px; white-space: nowrap; border: 0.2vh solid var(--gold); }
+      .chair .tag.done { background: #1f6b3a; }
+      .chair .bubble { position: absolute; left: 50%; bottom: 104%; transform: translate(-50%, 1vh) scale(0.8); opacity: 0; background: var(--cream); color: #2a1208; border-radius: 1.4vh; padding: 0.9vh 1.3vh; font-size: 1.65vh; font-weight: 600; width: max-content; max-width: 24vh; text-align: center; transition: all 0.35s cubic-bezier(.2,1.3,.4,1); pointer-events: none; }
+      .chair .bubble::after { content: ""; position: absolute; left: 50%; top: 100%; transform: translateX(-50%); border: 0.9vh solid transparent; border-top-color: var(--cream); }
+      .chair .bubble.on { opacity: 1; transform: translate(-50%, 0) scale(1); }
+      .chair.jump { animation: jump 0.9s cubic-bezier(.3,1.5,.5,1) 2; }
+      .chair.sad { animation: sad 1.2s ease-in-out 1; filter: saturate(0.6) brightness(0.8); }
+      @keyframes jump { 0%,100% { transform: translateY(0); } 40% { transform: translateY(-4vh) rotate(-3deg); } 70% { transform: translateY(-1vh) rotate(2deg); } }
+      @keyframes sad { 0%,100% { transform: translateY(0); } 50% { transform: translateY(1.4vh) rotate(-2deg); } }
+      #screen.tableview #chairs, #screen.finalview #chairs { opacity: 0.35; transform: scale(0.8); transform-origin: bottom center; }
+
+      /* host bar */
+      #hostbar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; display: flex; gap: 1vh; justify-content: center; align-items: center; padding: 1.2vh 2vw; background: linear-gradient(to top, rgba(0,0,0,0.85), rgba(0,0,0,0)); transition: opacity 0.4s; }
+      #hostbar button { background: var(--gold); color: #2a1208; border: 0; border-radius: 999px; padding: 1.3vh 2.6vh; font-weight: 800; font-size: 1.9vh; box-shadow: 0 6px 20px rgba(0,0,0,0.5); }
+      #hostbar button.secondary { background: rgba(255,244,220,0.14); color: var(--cream); border: 1px solid rgba(232,196,106,0.5); }
+      #hostbar button:disabled { opacity: 0.35; cursor: default; }
+      #hostbar .hint { font-size: 1.5vh; color: var(--dim); margin-left: 1vh; }
+      #screen.idle #hostbar { opacity: 0.15; }
+      #screen.idle:hover #hostbar { opacity: 1; }
+      #conn { position: absolute; left: 1vw; bottom: 0.6vh; font-size: 1.3vh; color: rgba(255,255,255,0.35); z-index: 10; }
+      #conn.error { color: var(--err); }
+      #cheer { position: absolute; right: 2vw; bottom: 10vh; width: 30vh; aspect-ratio: 16/9; border-radius: 1.4vh; overflow: hidden; border: 0.3vh solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,0.7); z-index: 6; display: none; }
+      #cheer.on { display: block; animation: pop 0.6s; }
+      #cheer video, #cheer img { width: 100%; height: 100%; object-fit: cover; display: block; }
+      #cheer img.kb { animation: kb 6.5s ease-in-out forwards; }
+      #cheer img.cheerful { filter: saturate(1.25) brightness(1.08); }
+      @keyframes kb { from { transform: scale(1); } to { transform: scale(1.18) translateY(-3%); } }
+
+      /* fx */
+      #fxcanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 7; }
+      #fxlayer { position: absolute; inset: 0; pointer-events: none; z-index: 8; overflow: hidden; }
+      .fxchar { position: absolute; width: 14vh; aspect-ratio: 4/5; object-fit: cover; border-radius: 1.4vh; border: 0.3vh solid var(--gold); box-shadow: 0 20px 50px rgba(0,0,0,0.7); transition: left 0.9s cubic-bezier(.3,1.3,.4,1), top 0.9s cubic-bezier(.3,1.3,.4,1), transform 0.9s; }
+      .fxchar.dance { animation: dance 0.5s ease-in-out infinite alternate; }
+      @keyframes dance { from { transform: scale(1.6) rotate(-10deg) translateY(0); } to { transform: scale(1.6) rotate(10deg) translateY(-2vh); } }
+      .fxword { position: absolute; font-family: var(--serif); font-weight: 800; font-size: 7vh; color: #fff; -webkit-text-stroke: 0.3vh var(--red); text-shadow: 0 0 20px var(--gold), 0 6px 0 var(--red2); transform: translate(-50%, -50%) scale(0); animation: pow 0.9s cubic-bezier(.2,1.6,.4,1) forwards; }
+      @keyframes pow { 0% { transform: translate(-50%, -50%) scale(0) rotate(-20deg); } 60% { transform: translate(-50%, -50%) scale(1.3) rotate(6deg); } 100% { transform: translate(-50%, -50%) scale(1) rotate(-3deg); } }
+      .dedmoroz { position: absolute; height: 46vh; bottom: 18vh; right: -40vh; transition: right 0.8s cubic-bezier(.3,1.2,.4,1), transform 0.5s; filter: drop-shadow(0 20px 40px rgba(0,0,0,0.7)); }
+      .dedmoroz.fly { transition: right 1.1s ease-in, transform 1.1s ease-in, bottom 1.1s ease-in; }
+      .dust { position: absolute; width: 22vh; height: 16vh; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,0.9), rgba(255,255,255,0) 70%); transform: translate(-50%, -50%); animation: dust 0.6s ease-out forwards; }
+      @keyframes dust { from { opacity: 1; transform: translate(-50%, -50%) scale(0.3); } to { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+      .snowball { position: absolute; width: 4vh; height: 4vh; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #fff, #cfe3f5 70%, #9fc0dc); box-shadow: 0 4px 14px rgba(0,0,0,0.5); transition: left 0.7s cubic-bezier(.3,0,.7,1), top 0.7s cubic-bezier(.1,-0.6,.8,1); z-index: 9; }
+      .splat { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(255,255,255,0.95) 0 28%, rgba(255,255,255,0.55) 40%, rgba(255,255,255,0) 62%); border-radius: inherit; animation: splat 3s ease-out forwards; pointer-events: none; }
+      @keyframes splat { 0% { opacity: 0; transform: scale(0.2); } 10% { opacity: 1; transform: scale(1.05); } 70% { opacity: 1; } 100% { opacity: 0; transform: scale(1); } }
+      .chair.shake { animation: shake 0.6s ease-in-out 2; }
+      @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.5vh) rotate(-3deg); } 75% { transform: translateX(1.5vh) rotate(3deg); } }
+      .chair.hero { animation: hero 0.6s ease-in-out 3; }
+      @keyframes hero { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12) translateY(-1.5vh); } }
+      #toast { position: absolute; top: 16vh; left: 50%; transform: translate(-50%, -2vh); background: var(--panel2); border: 0.3vh solid var(--gold); border-radius: 999px; padding: 1vh 2.6vh; font-size: 2.3vh; font-weight: 800; color: var(--cream); opacity: 0; transition: all 0.4s; z-index: 11; white-space: nowrap; }
+      #toast.on { opacity: 1; transform: translate(-50%, 0); }
+      #toast b { color: var(--gold); }
+      #filebanner { position: absolute; top: 15vh; right: 2.4vw; width: 40vh; background: #3a0f18; border: 0.3vh solid var(--err); border-radius: 1.6vh; padding: 1.6vh 2vh; font-size: 1.8vh; z-index: 12; }
+      #filebanner b { display: block; color: var(--err); margin-bottom: 0.6vh; }
+      #filebanner code { background: rgba(0,0,0,0.4); padding: 0.1vh 0.6vh; border-radius: 0.5vh; font-size: 1.6vh; }
+      #hostbar button.mute { background: rgba(255,244,220,0.14); color: var(--cream); border: 1px solid rgba(232,196,106,0.5); padding: 1.3vh 1.6vh; }
+
+      /* ───────────── PHONE ───────────── */
+      #phone { min-height: 100dvh; background: radial-gradient(ellipse at top, #3a0f18, var(--bg) 60%); padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); max-width: 520px; margin: 0 auto; }
+      #phone .plogo { font-family: var(--serif); color: var(--gold); font-weight: 800; font-size: 22px; line-height: 1.1; }
+      #phone .plogo small { display: block; font-family: var(--sans); font-size: 11px; letter-spacing: 0.25em; text-transform: uppercase; color: var(--dim); margin-top: 4px; }
+      #pstatus { font-size: 12px; color: rgba(255,255,255,0.4); margin: 6px 0 14px; }
+      #pstatus.error { color: var(--err); }
+      .pcard { background: var(--panel2); border: 1px solid rgba(232,196,106,0.35); border-radius: 18px; padding: 18px; margin-bottom: 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.5); }
+      .pcard h2 { font-family: var(--serif); color: var(--gold); margin: 0 0 10px; font-size: 20px; }
+      .pcard label { display: block; font-size: 13px; color: var(--dim); margin: 10px 0 6px; }
+      .pcard input { width: 100%; font: 600 18px var(--sans); padding: 12px 14px; border-radius: 12px; border: 1px solid rgba(232,196,106,0.4); background: rgba(255,255,255,0.06); color: var(--cream); outline: none; }
+      .pcard input:focus { border-color: var(--gold); }
+      .charpick { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 8px; }
+      .charpick button { padding: 0; border: 2px solid transparent; border-radius: 12px; background: transparent; overflow: hidden; position: relative; }
+      .charpick button img { width: 100%; aspect-ratio: 4/5; object-fit: cover; display: block; }
+      .charpick button span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; font-weight: 700; background: rgba(0,0,0,0.6); padding: 3px; }
+      .charpick button.sel { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(232,196,106,0.4); }
+      .charpick button.taken { opacity: 0.3; filter: grayscale(1); }
+      .big { width: 100%; margin-top: 14px; background: var(--gold); color: #2a1208; border: 0; border-radius: 14px; padding: 15px; font-weight: 800; font-size: 18px; }
+      .big:disabled { opacity: 0.4; }
+      .big.alt { background: rgba(255,244,220,0.12); color: var(--cream); border: 1px solid rgba(232,196,106,0.4); }
+      #me { display: flex; align-items: center; gap: 12px; }
+      #me img { width: 56px; height: 70px; object-fit: cover; border-radius: 12px; border: 2px solid var(--gold); }
+      #me b { font-size: 18px; display: block; }
+      #me span { color: var(--dim); font-size: 13px; }
+      #me .sc { margin-left: auto; text-align: right; }
+      #me .sc b { font-family: var(--serif); font-size: 28px; color: var(--gold); }
+      .pphase { font-size: 15px; color: var(--dim); }
+      .pq { font-family: var(--serif); font-size: 17px; line-height: 1.4; margin: 6px 0 10px; }
+      .popts { display: grid; gap: 8px; }
+      .popts button { text-align: left; padding: 14px; border-radius: 12px; border: 1px solid rgba(232,196,106,0.4); background: rgba(255,255,255,0.05); color: var(--cream); font-weight: 700; font-size: 16px; }
+      .popts button.sel { background: rgba(232,196,106,0.25); border-color: var(--gold); }
+      .popts button.right { background: rgba(79,207,122,0.25); border-color: var(--green); }
+      .ptimer { font-family: var(--serif); font-size: 44px; font-weight: 800; color: var(--gold); text-align: center; line-height: 1; margin: 4px 0 8px; }
+      .result { text-align: center; font-size: 22px; font-weight: 800; padding: 10px; border-radius: 12px; margin-top: 10px; }
+      .result.ok { background: rgba(79,207,122,0.18); color: var(--green); }
+      .result.no { background: rgba(255,107,107,0.14); color: var(--err); }
+      .mini { font-size: 13px; color: var(--dim); }
+      .ptable .row { grid-template-columns: 28px 36px 1fr auto auto; font-size: 15px; gap: 10px; padding: 6px 0; animation: none; }
+      .ptable .row img { width: 36px; height: 36px; }
+      .ptable .row .rank { font-size: 18px; }
+      .ptable .row .score { font-size: 20px; min-width: 32px; }
+      .ptable .row .delta { min-width: 32px; }
+      .ptable .row.me { background: rgba(232,196,106,0.12); border-radius: 8px; }
+      .fxrow { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
+      .fxrow button { border: 1px solid rgba(232,196,106,0.5); background: linear-gradient(180deg, rgba(232,196,106,0.22), rgba(232,196,106,0.08)); color: var(--cream); border-radius: 14px; padding: 10px 6px; font-weight: 800; font-size: 14px; line-height: 1.2; }
+      .fxrow button small { display: block; font-weight: 600; font-size: 11px; color: var(--gold); margin-top: 3px; }
+      .fxrow button:disabled { opacity: 0.35; }
+      .fxhint { font-size: 12px; color: var(--dim); margin-top: 8px; text-align: center; }
+      .targets { display: grid; gap: 6px; margin-top: 10px; }
+      .targets button { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 12px; border: 1px solid rgba(232,196,106,0.4); background: rgba(255,255,255,0.05); color: var(--cream); font-weight: 700; font-size: 15px; }
+      .targets button img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+      .screenlink { margin-top: 20px; text-align: center; font-size: 12px; color: rgba(255,255,255,0.35); }
+      .screenlink a { color: var(--dim); }
+    </style>
+  </head>
+  <body>
+    <!-- ═══════════ SCREEN ═══════════ -->
+    <div id="screen" class="hidden">
+      <div id="bg"></div>
+      <video id="bgvideo" muted loop playsinline preload="none"></video>
+      <div id="vignette"></div>
+      <canvas id="snow"></canvas>
+
+      <div id="top">
+        <div>
+          <div class="logo">Что? Где? Когда?<small>Новогодний стол</small></div>
+          <div class="counter" id="counter"></div>
+        </div>
+        <div id="qrcard">
+          <div id="qr"></div>
+          <div class="qrtext"><b>Сканируй — и ты за столом</b><span>Телефон станет пультом знатока</span><div class="qrurl" id="qrurl"></div></div>
+        </div>
+      </div>
+
+      <div id="stage">
+        <div id="lobby" class="hidden">
+          <h1>Что? Где? Когда?<span>Новогодний стол</span></h1>
+          <p>Против семьи знатоков играет Дед Мороз и его телезрители.<br />Подключайте телефоны и выбирайте, кто сядет за вашим креслом.</p>
+          <div id="seated"></div>
+        </div>
+
+        <div id="wheelwrap" class="hidden">
+          <svg id="wheel" viewBox="0 0 1000 1000"></svg>
+          <div id="sectorcall"><b id="sectortitle"></b><span id="sectorsub"></span></div>
+        </div>
+
+        <div id="qcard" class="hidden">
+          <div>
+            <span class="badge" id="qbadge"></span>
+            <div id="qtext"></div>
+            <div id="qsub" class="hidden"></div>
+            <div id="qoptions" class="hidden"></div>
+            <div id="qhint" class="hidden"></div>
+            <div id="qmeta">
+              <div id="timer" class="hidden"><svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="42"></circle><circle class="bar" cx="50" cy="50" r="42"></circle></svg><b id="timernum">60</b></div>
+              <div id="answered" class="hidden">Ответили <b id="answeredn">0</b> из <span id="answeredt">0</span></div>
+              <div id="statusline"></div>
+            </div>
+            <div id="answercard" class="hidden">
+              <div class="ans" id="ans"></div>
+              <div class="after" id="after"></div>
+              <div id="replies"></div>
+            </div>
+          </div>
+          <div id="qmedia" class="hidden"></div>
+        </div>
+
+        <div id="table" class="hidden">
+          <h2 id="tabletitle">Счёт</h2>
+          <div id="rows"></div>
+        </div>
+
+        <div id="final" class="hidden">
+          <h1>Игра окончена!</h1>
+          <div class="winner" id="winner"></div>
+          <div id="finaltable" class="hidden"></div>
+        </div>
+      </div>
+
+      <div id="cheer"><video id="cheervideo" muted playsinline preload="auto"></video></div>
+      <canvas id="fxcanvas"></canvas>
+      <div id="fxlayer"></div>
+      <div id="toast"></div>
+      <div id="filebanner" class="hidden"><b>Файл открыт с диска — телефоны так не подключатся.</b><span>Запустите в папке с файлом <code>python3 -m http.server 8000</code> и откройте на телевизоре <code>http://IP-компьютера:8000/…html?role=screen</code>. Или выложите файл на любой хостинг. Код комнаты: <code id="roomcode"></code></span></div>
+      <audio id="bgm" loop preload="auto"></audio>
+      <audio id="sfx" preload="auto"></audio>
+      <div id="chairs"></div>
+      <div id="hostbar"></div>
+      <div id="conn">подключение…</div>
+      <audio id="voice" preload="auto"></audio>
+    </div>
+
+    <!-- ═══════════ PHONE ═══════════ -->
+    <div id="phone" class="hidden">
+      <div class="plogo">Что? Где? Когда?<small>Новогодний стол · пульт знатока</small></div>
+      <div id="pstatus">подключение…</div>
+
+      <div id="proom" class="pcard hidden">
+        <h2>Код комнаты</h2>
+        <label>Шесть символов из угла экрана студии (под QR-кодом)</label>
+        <input id="proomcode" maxlength="16" placeholder="например, k3x9ab" autocomplete="off" autocapitalize="none" />
+        <button class="big" id="proombtn">Войти</button>
+      </div>
+
+      <div id="pjoin" class="pcard hidden">
+        <h2>Кто вы за столом?</h2>
+        <label>Как вас объявлять</label>
+        <input id="pname" maxlength="20" placeholder="Имя" autocomplete="off" />
+        <label>Кто сядет за вашим креслом (любой, кто ещё свободен)</label>
+        <div class="charpick" id="charpick"></div>
+        <button class="big" id="pjoinbtn" disabled>Сесть за стол</button>
+      </div>
+
+      <div id="pgame" class="hidden">
+        <div class="pcard" id="me"></div>
+        <div class="pcard" id="pmain"></div>
+        <div class="pcard" id="pfx"></div>
+      </div>
+      <div class="screenlink">Экран студии: <a id="screenlink" href="#">открыть на телевизоре</a></div>
+    </div>
+
+    <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <script>
+const ASSETS = {"img": {"studio": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174804_7855b38e-a06d-47f4-9f08-5a90c123ae8b.png", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174807_547c4b1f-aef6-48d6-b4ef-98ddf0b6092a.png", "champagne": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_78b39ac3-f8b1-4772-a1eb-437d6ceeb8af.png", "tree": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180228_5e1d667f-9a7a-4ad0-ba9b-1b42b93c59a7.png", "letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180230_4e7bf65c-f40a-46a3-9649-29d039c9810f.png", "group": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_3f6742c7-4160-44db-b6a6-4cffd70e2c08.png", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191254_fea934df-2579-4e06-82a2-7142f9a8edf7.3576960e059bf68c1028cd976d156d5992141b5646b9cecd9b6dacb988aabc63.png"}, "char": {"snowman": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174806_741f646e-1707-4643-8b1c-958eac4027f1.png", "fox": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174800_7bc0b667-8550-49be-929e-bff7c73b65f2.png", "corgi": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174759_4e38d360-1772-4333-b53d-d8f1e0159ee6.png", "owl": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174754_290c45c1-430c-4bee-9e32-6e1757ec3475.png", "penguin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174758_98805018-8273-4801-ad1a-0ad47662b36a.png", "cat": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174801_0aed765b-33ba-4f55-8377-95e1a96b1a9e.png", "robot": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174753_bb1df8a9-140d-4120-925b-70496d1627dc.png", "bear": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174801_08a59efa-fdb2-4353-be25-fdb3261820dc.png"}, "audio": {"a_intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174750_8ebce374-7c57-43b8-9016-061698dee631.mp3", "a_wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_7a5f86d1-833d-4912-b0fa-f12c4b391fc2.mp3", "a_minute": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_168ad132-3f5c-4d17-b291-4f1881af20a8.mp3", "a_time": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_164150d2-1a2c-4377-8960-f4371f08cbd8.mp3", "a_box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175105_b8009e10-432b-474b-bc39-24b18beb5fe6.mp3", "a_item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175110_c996bd00-8d1c-461b-bb7b-56da8a16263b.mp3", "a_letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_48bb9be4-53d1-44a6-8ec9-b0bd4f6c05dc.mp3", "a_blitz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_06783708-89f9-45a8-8b6c-1be9a38fc8ac.mp3", "a_right": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_267f105b-0b29-4fdf-ad27-a8457ca9ea6a.mp3", "a_alas": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_86ac5cf4-2bb8-4d50-8f3a-a3e5578098c0.mp3", "a_score": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_003acf14-c2f9-4bcc-a711-e0ed3bb68fbb.mp3", "a_final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_e7bf922e-8658-4cd7-89b6-40bf61996edb.mp3", "q1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_66cbef8c-f84f-40ea-a27b-df21d590e1dd.mp3", "q2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_56fc08cd-4e84-40e4-aa75-de718e0cd0ea.mp3", "q3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_5af6e92f-3640-4e61-896c-5c9b25786a8f.mp3", "q4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_da543b68-3f9b-44bf-b7a9-81500f4d3bac.mp3", "q5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_b550a234-1015-47b5-85f7-6dc4de54eaad.mp3", "q6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_e88ff3c5-90b5-4c8b-8a11-9aff2164c2fa.mp3", "q7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_7075f3fb-517d-4c93-9ef5-81fd9d0e28d0.mp3", "q8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_67e9eab4-7789-4fa9-a229-18411eb02540.mp3", "q9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_00d8b5e1-4459-4675-94b2-e7b01ab76990.mp3", "q10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_9f23eeb5-36f9-445c-b59b-d552b2065cb1.mp3", "q11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_c489ef53-2baa-4d05-aa4b-38d0045038cc.mp3", "q12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_e4f84914-e17a-42f2-9a4f-c9d2dff37f5d.mp3", "q13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_3d90f96a-cf74-4f2b-b22c-e261c3f8ff9e.mp3", "q14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175554_f5c354fc-fb8d-4457-8a40-5bb35502f2ca.mp3", "q15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_df50eb6e-a508-47e4-b5ef-b314993947c4.mp3", "b1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_0cd99bba-9ee5-449d-b7ba-5e7337d7cdbd.mp3", "b2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_699ca722-716a-48ff-8501-728fe82abb9f.mp3", "b3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_426bfcb1-81cc-4fe1-a301-8989a9eb0ede.mp3"}, "music": {"bg": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191249_3c2ec4e5-065a-4be5-9fd9-221c0eff917b.mp3", "wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_32cdfe8b-c3b5-4c54-853c-337a23049b48.mp3"}, "sfx": {"boom": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_03af7aa4-993a-4afa-9f9c-c847c8204480.mp3", "fight": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_db2d739e-2d6e-41b4-8d2b-5095d1512174.mp3", "snow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_37e0b8a6-18b2-4ad3-abe6-cd29f3b5c183.mp3"}, "video": {"intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_f2c50dcd-aada-4a02-8a47-5b40a3a401cc.mp4", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_b629ed65-5d87-4bb9-b175-d68c38329c62.mp4", "item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_181111_773b2218-a455-49e9-aadb-55e3e2b1bbc5.mp4", "final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_73e04ae3-ad4b-4152-912d-ab1dec509cd0.mp4"}};
+/**
+ * «Что? Где? Когда? — Новогодний стол» — правила игры.
+ * Шесть чистых функций. Без таймеров и случайностей: волчок крутится от seed.
+ */
+
+const meta = {
+  game: "Что? Где? Когда? Новогодний стол",
+  minPlayers: 1,
+  maxPlayers: 24,
+};
+
+const CHAR_LIST = ["snowman", "fox", "corgi", "owl", "penguin", "cat", "robot", "bear"];
+
+// kind: box | item | letter | plain | blitz
+// accept — нормализованные подстроки, любая из них = верно
+const QUESTIONS = [
+  {
+    id: 1, kind: "box", title: "Чёрный ящик",
+    text: "В ящике — плод. Голландские мастера XVII века писали его на натюрмортах полуочищенным, кожурой спиралью — как знак роскоши. Британским морякам XVIII века он спас жизнь от болезни, из-за которой их потом прозвали «лайми». А на нашем столе он лежит к чаю и к селёдке. Что в чёрном ящике?",
+    accept: ["лимон", "лайм", "цитрус"],
+    answer: "Лимон",
+    after: "Полуочищенный лимон — знак роскоши на голландских натюрмортах, а британских моряков сок цитрусовых спас от цинги. В ящике — настоящий лимон: он достаётся тому, кто ответил первым.",
+    hint: "Жёлтый, кислый, круглый.",
+  },
+  {
+    id: 2, kind: "letter", title: "Письмо из Хогвартса",
+    text: "Пишет вам Северус… нет, просто читатель из Хогвартса. На первом уроке зельеварения учитель спросил мальчика, где искать этот предмет. Европейские аптекари XVI века продавали его как универсальное противоядие по цене золота, пока хирург Амбруаз Паре не проверил его на приговорённом к смерти поваре: повар выпил яд, принял средство — и умер. Что это?",
+    accept: ["безоар", "бизоар", "безуар"],
+    answer: "Безоар",
+    after: "Безоар — камень из желудка козы. Снейп спросил о нём Гарри на первом уроке, а аптекари Ренессанса продавали его как противоядие от всего — пока Паре не проверил.",
+    hint: "Его находят в желудке козы.",
+  },
+  {
+    id: 3, kind: "item", title: "Предмет в студию",
+    text: "Проволочная уздечка на пробке шампанского называется мюзле. Чтобы её снять, нужно раскрутить петлю. Вопрос: сколько полуоборотов нужно сделать — на любой бутылке любого производителя в мире?",
+    options: ["4", "6", "8", "12"], answerIdx: 1,
+    answer: "6 полуоборотов",
+    after: "Шесть полуоборотов — мировой стандарт с XIX века. Можно проверить сегодня ночью.",
+    hint: "Больше четырёх, меньше восьми.",
+    img: "champagne",
+  },
+  {
+    id: 4, kind: "plain", title: "Вопрос",
+    text: "Биологи уверяют: все олени в упряжке Деда Мороза и Санта-Клауса на картинках — девочки. На рисунках у них есть одна деталь, которая это выдаёт. Какая — и почему?",
+    accept: ["рог"],
+    answer: "Рога: самцы сбрасывают рога к началу зимы, а самки носят их до весны",
+    after: "У северных оленей рога есть у обоих полов, но самцы сбрасывают их в начале зимы. Олень с рогами в декабре — почти наверняка олениха.",
+    hint: "Посмотрите на голову.",
+  },
+  {
+    id: 5, kind: "plain", title: "Вопрос",
+    text: "В ночь на 1 января 2000 года банки, самолёты и лифты по всему миру ждали катастрофы. Причина — экономия: программисты 70-х решили сберечь в каждой записи ровно два символа. Какие два символа они не хранили?",
+    accept: ["цифр", "год", "19", "две", "2000", "y2k", "век", "столет"],
+    answer: "Первые две цифры года: год хранили двумя цифрами («99»), и после «99» шёл «00» — «проблема 2000»",
+    after: "Память стоила дорого, год писали двумя цифрами — и 1 января 2000-го компьютеры могли решить, что наступил 1900-й. Мир починил это заранее, и катастрофы не случилось.",
+    hint: "Что станет с годом «99», если прибавить единицу?",
+  },
+  {
+    id: 6, kind: "plain", title: "Вопрос",
+    text: "Этот француз в 1917 году выставил в качестве скульптуры обычный писсуар — и перевернул искусство. А через несколько лет почти бросил искусство ради другого занятия, и даже играл за сборную Франции на четырёх олимпиадах. Назовите человека и занятие.",
+    accept: ["дюшан", "шахмат"],
+    answer: "Марсель Дюшан, шахматы",
+    after: "Дюшан, автор «Фонтана», с 1923 года почти не делал искусства и играл за Францию на шахматных олимпиадах. Он говорил: «не все художники — шахматисты, но все шахматисты — художники».",
+    hint: "Олимпиады были не спортивные, а на 64 клетках.",
+  },
+  {
+    id: 7, kind: "plain", title: "Вопрос",
+    text: "Легенда гласит: изобретатель шахмат попросил у царя зерно — одно на первую клетку, два на вторую, четыре на третью, и так далее. Представьте, что Дед Мороз так раскладывает мандарины на нашей доске. Сколько мандаринов окажется на всей доске?",
+    options: ["около 4 тысяч", "около 18 миллионов", "около 18 миллиардов", "около 18 миллиардов миллиардов"], answerIdx: 3,
+    answer: "Около 18 миллиардов миллиардов (2⁶⁴ − 1 ≈ 1,8·10¹⁹)",
+    after: "18 446 744 073 709 551 615 мандаринов — больше, чем собрано за всю историю человечества. Царь, по легенде, так и не расплатился.",
+    hint: "Каждая клетка удваивает. Клеток 64.",
+  },
+  {
+    id: 8, kind: "letter", title: "Письмо от птицы",
+    text: "Пишет вам птица. Я — самое быстрое животное на планете: в пике разгоняюсь быстрее трёхсот километров в час. А ещё в Marvel есть лучник, который никогда не промахивается, и в его прозвище — мой родственник. Назовите меня и его.",
+    accept: ["сапсан", "сокол", "хоукай", "hawkeye", "соколин"],
+    answer: "Сапсан (сокол) и Соколиный глаз (Хоукай)",
+    after: "Сапсан в пике разгоняется до 320–390 км/ч — быстрее любого гепарда. А Клинт Бартон — Соколиный глаз — стреляет из лука и не промахивается.",
+    hint: "Птица — сокол. Лучник — из Мстителей.",
+  },
+  {
+    id: 9, kind: "plain", title: "Вопрос",
+    text: "Злодей из Marvel щёлкнул пальцами — и половина живых существ исчезла. Представим, что он щёлкает каждый Новый год. На Земле 8 миллиардов человек. Через сколько Новых годов нас останется меньше миллиона?",
+    options: ["8", "13", "40", "4000"], answerIdx: 1,
+    answer: "13 (8 000 000 000 / 2¹³ ≈ 977 тысяч)",
+    after: "Каждый щелчок делит пополам. 2¹³ = 8192, а 8 миллиардов / 8192 — уже меньше миллиона. Всего тринадцать Новых годов.",
+    hint: "Делите пополам и считайте щелчки.",
+  },
+  {
+    id: 10, kind: "plain", title: "Вопрос",
+    text: "Самую знаменитую картину этого художника крали дважды: в 1994-м — ровно в день открытия зимней Олимпиады в его стране, в 2004-м — средь бела дня из музея его имени. Оба раза вернули. На картине человек на мосту делает то, что обычно делают на горках. Назовите художника и столицу, куда ехать смотреть.",
+    accept: ["мунк", "осло"],
+    answer: "Эдвард Мунк, «Крик» — Осло",
+    after: "«Крик» украли 12 февраля 1994-го, в день открытия Олимпиады в Лиллехаммере, и ещё раз в 2004-м из музея Мунка. Обе версии вернулись в Осло.",
+    hint: "Олимпиада в Лиллехаммере.",
+  },
+  {
+    id: 11, kind: "letter", title: "Письмо из Тель-Авива",
+    text: "У нас 1 января — обычный рабочий день, но новогоднюю ночь всё равно празднуют, и называют её именем. Это имя римского папы, который умер 31 декабря 335 года. Так же эту ночь называют в Германии и Польше. Как называют эту ночь в Израиле?",
+    accept: ["сильвестр", "силвестр", "сильвест"],
+    answer: "Сильвестр",
+    after: "31 декабря — день памяти папы Сильвестра I, поэтому в Германии, Польше, Израиле и ещё десятке стран новогодняя ночь называется «Сильвестр».",
+    hint: "Имя звучит как у кота из мультфильма.",
+  },
+  {
+    id: 12, kind: "plain", title: "Вопрос",
+    text: "Из этого израильского города, стоя на пляже, можно увидеть сразу четыре страны: Израиль, Иорданию, Египет и Саудовскую Аравию. Зимой здесь +22 и купаются. Что это за город?",
+    options: ["Хайфа", "Эйлат", "Ашдод", "Тверия"], answerIdx: 1,
+    answer: "Эйлат",
+    after: "Эйлат стоит на краю залива Акаба: напротив — иорданская Акаба, слева — египетская Таба, а на горизонте — горы Саудовской Аравии.",
+    hint: "Самый южный город Израиля.",
+  },
+  {
+    id: 13, kind: "plain", title: "Вопрос",
+    text: "Старый Новый год в России — 14 января. А вот в 2101 году его будут отмечать 15 января. Объясните, откуда взялась эта дата — и почему она сдвинется.",
+    accept: ["календар", "юлиан", "григориан", "високос", "14 дн", "четырнадцать"],
+    answer: "Разница между юлианским и григорианским календарями: сейчас 13 дней, а с 2100 года — 14",
+    after: "Юлианский календарь отстаёт от григорианского: сейчас на 13 дней. 2100 год по григорианскому не високосный (делится на 100, но не на 400), а по юлианскому — високосный, и разница вырастет до 14 дней.",
+    hint: "2100 год — високосный?",
+  },
+  {
+    id: 14, kind: "plain", title: "Вопрос",
+    text: "Кору этого дерева от боли и жара жевали ещё во времена Гиппократа. В 1897 году химик Феликс Хоффман в немецкой фирме получил из её действующего вещества лекарство, которое сегодня — самая продаваемая таблетка в мире. Назовите дерево и лекарство.",
+    accept: ["ива", "аспирин", "ив ", "ивы"],
+    answer: "Ива и аспирин",
+    after: "Из коры ивы (Salix) — салициловая кислота, из неё в Bayer сделали ацетилсалициловую: аспирин. Отсюда и название: «а» — ацетил, «спир» — от спиреи, из которой тоже получали салицилаты.",
+    hint: "Дерево плакучее.",
+  },
+  {
+    id: 15, kind: "letter", title: "Письмо из Нюрнберга",
+    text: "Пишет пекарь из Нюрнберга. В Средние века наше рождественское лакомство пекли монахи, а главную его пряность продавали в аптеках — от простуды и от морской болезни. Пряность привозили из Индии, и в Европе она была дороже перца. Назовите лакомство.",
+    accept: ["пряник", "лебкухен", "имбирн", "gingerbread"],
+    answer: "Имбирный пряник (лебкухен)",
+    after: "Нюрнбергские лебкухены пекли монахи францисканцы, а имбирь продавали аптекари как лекарство. Из этих пряников потом стали строить домики.",
+    hint: "Из него строят домики.",
+  },
+  {
+    id: 16, kind: "blitz", title: "Блиц",
+    text: "Три загадки, по двадцать секунд каждая. Бонус — самому быстрому.",
+    sub: [
+      { text: "Белая морковка растёт зимой — вниз головой.", accept: ["сосул"], answer: "Сосулька" },
+      { text: "Какое число становится больше, если перевернуть его вверх ногами?", accept: ["6", "шест", "9"], answer: "6 (становится 9)" },
+      { text: "В каком месяце 28 дней?", accept: ["во всех", "в каждом", "все", "кажд", "любо"], answer: "Во всех" },
+    ],
+    answer: "Сосулька · 6 · Во всех",
+    after: "Сосулька, шестёрка и — во всех месяцах есть 28 дней.",
+    hint: "",
+  },
+];
+
+const FX = { boom: { cost: 1 }, crown: { cost: 2 }, snow: { cost: 1 } };
+const START_BANK = 3;
+
+const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby"]);
+
+function hashStr(s) {
+  let h = 2166136261;
+  for (let i = 0; i < s.length; i++) {
+    h ^= s.charCodeAt(i);
+    h = Math.imul(h, 16777619) >>> 0;
+  }
+  return h & 0x7fffffff;
+}
+function nextSeed(seed) {
+  return (Math.imul(seed, 1103515245) + 12345) & 0x7fffffff;
+}
+
+function normalize(s) {
+  return String(s || "")
+    .toLowerCase()
+    .replace(/ё/g, "е")
+    .replace(/[^a-zа-я0-9 ]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function keyOf(state) {
+  const q = QUESTIONS[state.cur];
+  return q && q.kind === "blitz" ? `${state.cur}.${state.sub}` : `${state.cur}`;
+}
+
+function setup(players) {
+  return {
+    seed: hashStr(players.join("|") + "snow"),
+    host: null,
+    phase: "lobby",
+    players: {},
+    order: [],
+    asked: [],
+    cur: null,
+    sub: 0,
+    hint: false,
+    n: 0,
+    subs: {},
+    lastDelta: {},
+  };
+}
+
+function validateAction(state, playerId, action) {
+  if (!action || typeof action !== "object" || typeof action.t !== "string") return { ok: false, error: "bad action" };
+  const t = action.t;
+  const p = state.players[playerId];
+  const q = state.cur === null ? null : QUESTIONS[state.cur];
+
+  if (t === "host") return { ok: true };
+
+  if (t === "register") {
+    if (state.phase === "final") return { ok: false, error: "игра окончена" };
+    const name = typeof action.name === "string" ? action.name.trim() : "";
+    if (!name || name.length > 20) return { ok: false, error: "имя 1–20 символов" };
+    if (!CHAR_LIST.includes(action.char)) return { ok: false, error: "нет такого персонажа" };
+    const taken = Object.entries(state.players).find(([id, pl]) => pl.char === action.char && id !== playerId);
+    if (taken) return { ok: false, error: "персонаж уже занят" };
+    return { ok: true };
+  }
+
+  if (t === "fx") {
+    if (!p) return { ok: false, error: "сначала представьтесь" };
+    if (state.phase === "final") return { ok: false, error: "игра окончена" };
+    const fx = FX[action.kind];
+    if (!fx) return { ok: false, error: "нет такой кнопки" };
+    if (p.score < fx.cost) return { ok: false, error: `нужно ${fx.cost} очк.` };
+    if (action.kind === "snow") {
+      if (!state.players[action.target] || action.target === playerId) return { ok: false, error: "выберите, в кого бросить" };
+    }
+    return { ok: true };
+  }
+
+  if (t === "answer") {
+    if (state.phase !== "think") return { ok: false, error: "сейчас нельзя отвечать" };
+    if (!p) return { ok: false, error: "сначала представьтесь" };
+    const key = keyOf(state);
+    if (state.subs[key] && state.subs[key][playerId]) return { ok: false, error: "ответ уже принят" };
+    if (q.options) {
+      if (!Number.isInteger(action.choice) || action.choice < 0 || action.choice >= q.options.length) return { ok: false, error: "выберите вариант" };
+    } else {
+      const text = typeof action.text === "string" ? action.text.trim() : "";
+      if (!text || text.length > 80) return { ok: false, error: "ответ 1–80 символов" };
+    }
+    return { ok: true };
+  }
+
+  if (HOST_ACTIONS.has(t)) {
+    if (state.host !== playerId) return { ok: false, error: "только ведущий" };
+    const ph = state.phase;
+    switch (t) {
+      case "lobby": return { ok: true };
+      case "start": return ph === "lobby" ? { ok: true } : { ok: false, error: "уже начали" };
+      case "spin":
+        if (ph !== "wheel" && ph !== "table") return { ok: false, error: "не время крутить" };
+        if (state.asked.length >= QUESTIONS.length) return { ok: false, error: "вопросы кончились" };
+        return { ok: true };
+      case "read": return ph === "spun" ? { ok: true } : { ok: false, error: "сначала волчок" };
+      case "think":
+        if (ph === "question") return { ok: true };
+        if (ph === "closed" && q && q.kind === "blitz" && state.sub < q.sub.length - 1) return { ok: true };
+        return { ok: false, error: "минуту нельзя запустить" };
+      case "hint": return ph === "think" || ph === "question" ? { ok: true } : { ok: false, error: "подсказка только во время обсуждения" };
+      case "close": return ph === "think" ? { ok: true } : { ok: false, error: "время не идёт" };
+      case "reveal":
+        if (ph !== "closed") return { ok: false, error: "сначала закройте ответы" };
+        if (q.kind === "blitz" && state.sub < q.sub.length - 1) return { ok: false, error: "блиц не закончен" };
+        return { ok: true };
+      case "override": {
+        if (ph !== "reveal" && ph !== "table") return { ok: false, error: "засчитывать можно после ответа" };
+        if (!state.players[action.pid]) return { ok: false, error: "нет игрока" };
+        const key = typeof action.key === "string" ? action.key : keyOf(state);
+        if (!(key === `${state.cur}` || key.startsWith(`${state.cur}.`))) return { ok: false, error: "не тот вопрос" };
+        if (typeof action.ok !== "boolean") return { ok: false, error: "ok?" };
+        return { ok: true };
+      }
+      case "table": return ph === "reveal" ? { ok: true } : { ok: false, error: "сначала ответ" };
+      case "next": return ph === "table" ? { ok: true } : { ok: false, error: "сначала таблица" };
+      case "finish": return ph !== "lobby" ? { ok: true } : { ok: false, error: "игра не началась" };
+    }
+  }
+  return { ok: false, error: "неизвестное действие" };
+}
+
+function isCorrect(q, subIdx, sub) {
+  if (q.kind === "blitz") {
+    const s = q.sub[subIdx];
+    const n = normalize(sub.text);
+    return s.accept.some((a) => n.includes(normalize(a)));
+  }
+  if (q.options) return sub.choice === q.answerIdx;
+  const n = normalize(sub.text);
+  return q.accept.some((a) => n.includes(normalize(a)));
+}
+
+function applyAction(state, playerId, action) {
+  const t = action.t;
+  const s = { ...state, players: { ...state.players }, subs: { ...state.subs }, asked: [...state.asked], order: [...state.order], lastDelta: { ...state.lastDelta } };
+  const q = s.cur === null ? null : QUESTIONS[s.cur];
+
+  if (t === "host") {
+    if (s.host === null || action.force === true) s.host = playerId;
+    return s;
+  }
+  if (t === "register") {
+    const prev = s.players[playerId];
+    s.players[playerId] = { name: action.name.trim(), char: action.char, score: prev ? prev.score : START_BANK, firsts: prev ? prev.firsts : 0, fxUsed: prev ? prev.fxUsed || 0 : 0 };
+    if (!s.order.includes(playerId)) s.order.push(playerId);
+    return s;
+  }
+  if (t === "fx") {
+    const fx = FX[action.kind];
+    const pl = s.players[playerId];
+    s.players[playerId] = { ...pl, score: pl.score - fx.cost, fxUsed: (pl.fxUsed || 0) + 1 };
+    s.fxN = (s.fxN || 0) + 1;
+    s.fx = { n: s.fxN, kind: action.kind, from: playerId, target: action.kind === "snow" ? action.target : null, cost: fx.cost };
+    if (action.kind === "crown") s.crown = playerId;
+    return s;
+  }
+  if (t === "answer") {
+    const key = keyOf(s);
+    const bucket = { ...(s.subs[key] || {}) };
+    s.n += 1;
+    bucket[playerId] = q.options ? { choice: action.choice, n: s.n, ok: null } : { text: action.text.trim(), n: s.n, ok: null };
+    s.subs[key] = bucket;
+    return s;
+  }
+  switch (t) {
+    case "lobby":
+      s.phase = "lobby";
+      return s;
+    case "start":
+      s.phase = "wheel";
+      return s;
+    case "spin": {
+      const left = QUESTIONS.map((_, i) => i).filter((i) => !s.asked.includes(i));
+      s.seed = nextSeed(s.seed);
+      const pick = left[s.seed % left.length];
+      s.cur = pick;
+      s.asked.push(pick);
+      s.sub = 0;
+      s.hint = false;
+      s.lastDelta = {};
+      s.phase = "spun";
+      return s;
+    }
+    case "read":
+      s.phase = "question";
+      return s;
+    case "think":
+      if (s.phase === "closed") s.sub += 1;
+      s.phase = "think";
+      return s;
+    case "hint":
+      s.hint = true;
+      return s;
+    case "close":
+      s.phase = "closed";
+      return s;
+    case "reveal": {
+      const keys = q.kind === "blitz" ? q.sub.map((_, i) => `${s.cur}.${i}`) : [`${s.cur}`];
+      const delta = {};
+      keys.forEach((key, si) => {
+        const bucket = { ...(s.subs[key] || {}) };
+        let fastest = null;
+        for (const pid of Object.keys(bucket)) {
+          const sub = { ...bucket[pid] };
+          sub.ok = isCorrect(q, si, sub);
+          bucket[pid] = sub;
+          if (sub.ok) {
+            delta[pid] = (delta[pid] || 0) + 1;
+            if (fastest === null || sub.n < bucket[fastest].n) fastest = pid;
+          }
+        }
+        if (fastest !== null) {
+          s.players[fastest] = { ...s.players[fastest], firsts: (s.players[fastest].firsts || 0) + 1 };
+          if (q.kind === "blitz") {
+            delta[fastest] = (delta[fastest] || 0) + 1;
+            bucket[fastest] = { ...bucket[fastest], bonus: true };
+          }
+        }
+        s.subs[key] = bucket;
+      });
+      for (const pid of Object.keys(delta)) {
+        if (s.players[pid]) s.players[pid] = { ...s.players[pid], score: s.players[pid].score + delta[pid] };
+      }
+      s.lastDelta = delta;
+      s.phase = "reveal";
+      return s;
+    }
+    case "override": {
+      const key = typeof action.key === "string" ? action.key : keyOf(s);
+      const bucket = { ...(s.subs[key] || {}) };
+      const prev = bucket[action.pid] || { text: "—", n: 0, ok: false, manual: true };
+      if (prev.ok === action.ok) return s;
+      bucket[action.pid] = { ...prev, ok: action.ok, manual: true };
+      s.subs[key] = bucket;
+      const d = action.ok ? 1 : -1;
+      s.players[action.pid] = { ...s.players[action.pid], score: s.players[action.pid].score + d };
+      s.lastDelta[action.pid] = (s.lastDelta[action.pid] || 0) + d;
+      return s;
+    }
+    case "table":
+      s.phase = "table";
+      return s;
+    case "next":
+      s.phase = s.asked.length >= QUESTIONS.length ? "final" : "wheel";
+      return s;
+    case "finish":
+      s.phase = "final";
+      return s;
+  }
+  return s;
+}
+
+function isGameOver(state) {
+  // Игра «заканчивается» только явно — финальный экран остаётся интерактивным,
+  // поэтому движку мы всегда говорим «ещё играем».
+  return { over: false };
+}
+
+function viewFor(state, playerId) {
+  const q = state.cur === null ? null : QUESTIONS[state.cur];
+  const key = q ? keyOf(state) : null;
+  const revealed = state.phase === "reveal" || state.phase === "table" || state.phase === "final";
+  const players = {};
+  for (const pid of Object.keys(state.players)) {
+    const p = state.players[pid];
+    players[pid] = {
+      name: p.name, char: p.char, score: p.score, firsts: p.firsts || 0, fxUsed: p.fxUsed || 0,
+      answered: Boolean(key && state.subs[key] && state.subs[key][pid]),
+    };
+  }
+  let question = null;
+  if (q) {
+    question = { id: q.id, kind: q.kind, title: q.title, text: q.text, options: q.options || null, img: q.img || null, hint: state.hint ? q.hint : null };
+    if (q.kind === "blitz") question.sub = { i: state.sub, total: q.sub.length, text: q.sub[state.sub].text };
+    if (revealed) {
+      question.answer = q.answer;
+      question.after = q.after;
+      if (q.kind === "blitz") question.subAnswers = q.sub.map((s) => s.answer);
+    }
+  }
+  let subs = null;
+  if (revealed && q) {
+    subs = {};
+    const keys = q.kind === "blitz" ? q.sub.map((_, i) => `${state.cur}.${i}`) : [`${state.cur}`];
+    for (const k of keys) {
+      const bucket = state.subs[k] || {};
+      subs[k] = {};
+      for (const pid of Object.keys(bucket)) {
+        const b = bucket[pid];
+        subs[k][pid] = { text: b.text !== undefined ? b.text : (q.options ? q.options[b.choice] : ""), ok: b.ok, bonus: Boolean(b.bonus), n: b.n };
+      }
+    }
+  }
+  const mine = key && state.subs[key] && state.subs[key][playerId];
+  return {
+    phase: state.phase,
+    isHost: state.host === playerId,
+    hasHost: state.host !== null,
+    players,
+    order: state.order,
+    asked: state.asked,
+    cur: state.cur,
+    total: QUESTIONS.length,
+    question,
+    subs,
+    lastDelta: state.lastDelta,
+    answeredCount: key && state.subs[key] ? Object.keys(state.subs[key]).length : 0,
+    me: { registered: Boolean(state.players[playerId]), answered: Boolean(mine), myText: mine ? (mine.text !== undefined ? mine.text : (q && q.options ? q.options[mine.choice] : "")) : null },
+    chars: CHAR_LIST,
+    taken: Object.values(state.players).map((p) => p.char),
+    fx: state.fx || null,
+    crown: state.crown || null,
+    fxCosts: { boom: FX.boom.cost, crown: FX.crown.cost, snow: FX.snow.cost },
+  };
+}
+
+/* «Что? Где? Когда? Новогодний стол» — клиент: экран студии (?role=screen) и телефон знатока. */
+
+const params = new URLSearchParams(location.search);
+const ROLE = params.get("role") === "screen" ? "screen" : "phone";
+
+const CHARS = {
+  snowman: { name: "Снеговик Семёныч", lines: ["Да любой ответ хорош, главное — праздник!", "У нас получится. Или нет. Но получится!", "Я в вас верю. Я вообще во всех верю.", "Если что — я никому не скажу, что мы не знали.", "Ой, как интересно! А что было в вопросе?", "Пусть ответ будет тёплым. Хотя мне лучше холодный.", "Главное — не таять от волнения!", "Угадаем — пляшем. Не угадаем — всё равно пляшем."] },
+  fox: { name: "Лиса Алиска", lines: ["А подсмотреть у соседа можно? Нельзя? Я просто спросила.", "Я уже знаю ответ. Нет, не скажу.", "Так-так-так… тут явно подвох. Я бы сама так сделала.", "У ведущего такой голос, будто он знает ответ. Подозрительно.", "Ставлю мандарин, что это не то, что вы думаете.", "Давайте ответим красиво. Неправильно, но красиво.", "Хитрость — это тоже знание.", "Кто первый ответит, тому мой хвост на счастье."] },
+  corgi: { name: "Корги Бублик", lines: ["Я знаю! Я знаю! …Забыл.", "А можно я отвечу первым? Я быстрый!", "Гав! Это было «да». Или «нет». Короче, гав.", "Я бы ответил, но у меня лапки.", "Ещё двадцать секунд? Это же целая вечность!", "Кто сказал «пряник»? Где пряник?", "Я уже три раза обежал стол, а вы всё думаете!", "Бублик одобряет любой ответ с едой."] },
+  owl: { name: "Сова Серафима", lines: ["Тише. Подумаем. У нас ещё целых… двенадцать секунд.", "Мудрость приходит с опытом. Опыт — с ошибками.", "Ух. Вопрос хороший. Ответ будет ещё лучше.", "Не торопитесь. Торопятся только мыши.", "Я могу повернуть голову на 270 градусов, а ответ — нет.", "Вечер только начинается, знатоки.", "Пусть говорит тот, кто молчал.", "Угу. Значит, думаем вместе."] },
+  penguin: { name: "Пингвин Пафнутий", lines: ["Я спасу положение! Какой был вопрос?", "Не бойтесь, я прикрою!", "Плащ на месте, ответ — почти.", "Супергерои не сдаются. Они просто берут подсказку.", "Если ответ — «Антарктида», я уже победил.", "Держитесь, знатоки, я лечу! Ну, иду.", "Это задание для настоящего героя. Кто-нибудь?", "Пафнутий на связи. Ответа нет, но храбрость есть."] },
+  cat: { name: "Кот Мурлыка", lines: ["Слишком просто. Подвох. Я бы ответил наоборот.", "Разбудите, когда будет чёрный ящик.", "Мяу. Это был сарказм.", "Я уже всё понял, но мне лень объяснять.", "Этот вопрос мне не нравится. Как и все остальные.", "Если не знаете — подождите, ведущий сам скажет.", "Я бы и сам ответил, но зачем?", "Так, стоп. А это точно не загадка про кота?"] },
+  robot: { name: "Робот Ёлкин", lines: ["Вероятность правильного ответа — пятьдесят процентов. Или нет.", "Загрузка ответа… 99%… ошибка.", "Бип. Пересчитываю. Бип. Всё равно не знаю.", "Гирлянда мешает думать. Но без неё не празднично.", "Обнаружен подвох в вопросе. Нейтрализую. Не вышло.", "Мои схемы говорят «да». Мои провода говорят «нет».", "Запрос к базе знаний… база знаний ушла за мандаринами.", "Вычислено: ответ надо писать на телефоне. Это я точно знаю."] },
+  bear: { name: "Медведь Потапыч", lines: ["Отвечайте что хотите, а я пока конфету.", "После вопроса — чай. Это не обсуждается.", "Я бы поспал, но тут интересно.", "Мёд подсказывает: ответ сладкий.", "Не спешите. Зима длинная.", "Угу. Угу. А вопрос-то про что?", "Кто проиграет — тот моет чашки.", "Потапыч одобряет. Всё одобряет. Особенно пряники."] },
+};
+const CHAR_ORDER = ["snowman", "fox", "corgi", "owl", "penguin", "cat", "robot", "bear"];
+const CHAR_COLORS = { snowman: ["#ffffff", "#9fd8ff", "#ff5a5a"], fox: ["#ff8a2a", "#ffd36b", "#ffffff"], corgi: ["#ffb36b", "#fff1d6", "#ff4d4d"], owl: ["#b48cff", "#e6d8ff", "#ffd36b"], penguin: ["#ff3b3b", "#4da3ff", "#ffffff"], cat: ["#c9c9c9", "#ff9ad5", "#fff1d6"], robot: ["#4dff9a", "#4de3ff", "#ffe34d"], bear: ["#c47a3a", "#ffd36b", "#fff1d6"] };
+const FX_LABEL = { boom: "Бум!", crown: "Корона!", snow: "Снежок!" };
+const A = typeof ASSETS !== "undefined" ? ASSETS : { music: { bg: "/audio/bg.mp3", wheel: "/audio/wheel.mp3" }, sfx: { boom: "/audio/sfx_boom.mp3", fight: "/audio/sfx_fight.mp3", snow: "/audio/sfx_snow.mp3" }, img: { dedmoroz: "/img/dedmoroz.png" } };
+
+const AUDIO = { intro: ASSETS.audio.a_intro, wheel: ASSETS.audio.a_wheel, minute: ASSETS.audio.a_minute, time: ASSETS.audio.a_time, box: ASSETS.audio.a_box, item: ASSETS.audio.a_item, letter: ASSETS.audio.a_letter, blitz: ASSETS.audio.a_blitz, right: ASSETS.audio.a_right, alas: ASSETS.audio.a_alas, score: ASSETS.audio.a_score, final: ASSETS.audio.a_final };
+const qAudio = (id) => ASSETS.audio["q" + id];
+const bAudio = (i) => ASSETS.audio["b" + (i + 1)];
+
+// ── net: экран держит комнату; телефоны и экран обмениваются сообщениями через публичный MQTT-брокер (без логина, без WebRTC) ──
+let ROOM = (params.get("room") || "").replace(/[^a-z0-9]/gi, "").slice(0, 16).toLowerCase();
+if (ROLE === "screen" && !ROOM) {
+  try { ROOM = localStorage.getItem("chgk:room") || ""; } catch {}
+  if (!ROOM) ROOM = Math.random().toString(36).slice(2, 8);
+  try { localStorage.setItem("chgk:room", ROOM); history.replaceState(null, "", `?room=${ROOM}&role=screen`); } catch {}
+}
+const room = ROOM || "main";
+const BASE_T = "chgk-nt/" + room;
+const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt", "wss://test.mosquitto.org:8081"];
+function playerId() {
+  const key = "chgk:playerId";
+  let id = null;
+  try { id = localStorage.getItem(key); } catch {}
+  if (!id) { id = "p-" + Math.random().toString(36).slice(2, 10); try { localStorage.setItem(key, id); } catch {} }
+  return ROLE === "screen" ? "screen" : id;
+}
+let lastMsg = null, mq = null, brokerIdx = 0, lastStateAt = 0;
+const G = { seats: [], status: "waiting", state: null };
+const knownPids = new Set();
+
+function stateMsg(pid) { return { type: "state", status: G.status, seats: G.seats, you: pid, connected: knownPids.size + 1, view: G.state ? viewFor(G.state, pid) : null, result: null, meta }; }
+function persist() { try { localStorage.setItem("chgk:game:" + room, JSON.stringify(G)); } catch {} }
+function pub(topic, obj, retain) { if (mq && mq.connected) { try { mq.publish(topic, JSON.stringify(obj), { qos: 1, retain: Boolean(retain) }); } catch {} } }
+function broadcast() {
+  persist();
+  for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, stateMsg(pid), true);
+  const m = stateMsg("screen"); lastMsg = m; onState(m);
+}
+function handle(pid, msg, remote) {
+  if (!msg || typeof msg !== "object") return;
+  if (msg.type === "join") {
+    const id = String(msg.playerId || "").slice(0, 64); if (!id) return;
+    if (remote) knownPids.add(id);
+    if (!G.seats.includes(id)) G.seats.push(id);
+    if (G.status === "waiting") { G.state = setup(G.seats); G.status = "playing"; }
+    return broadcast();
+  }
+  if (!pid || !G.state) return;
+  if (msg.type === "action") {
+    const v = validateAction(G.state, pid, msg.action);
+    if (!v.ok) { if (remote) pub(`${BASE_T}/down/${pid}`, { type: "error", error: v.error, t: Date.now() }, false); else setConn(v.error, true); return; }
+    G.state = applyAction(G.state, pid, msg.action);
+    return broadcast();
+  }
+  if (msg.type === "reset") { G.state = setup(G.seats); return broadcast(); }
+}
+function mqConnect(onReady) {
+  const url = BROKERS[brokerIdx % BROKERS.length];
+  setConn("подключаюсь к " + url.replace(/^wss:\/\//, "").split(":")[0] + "…");
+  let ok = false;
+  const opts = { clientId: "chgk_" + ROLE + "_" + Math.random().toString(16).slice(2, 10), keepalive: 30, reconnectPeriod: 2000, connectTimeout: 8000, clean: true };
+  if (ROLE === "screen") opts.will = { topic: `${BASE_T}/screen`, payload: JSON.stringify("off"), qos: 1, retain: true };
+  try { mq = mqtt.connect(url, opts); } catch (e) { brokerIdx++; return setTimeout(() => mqConnect(onReady), 1500); }
+  mq.on("connect", () => { ok = true; onReady(); });
+  mq.on("error", () => {});
+  mq.on("offline", () => setConn("нет связи с брокером — переподключаюсь…", true));
+  mq.on("message", (topic, payload) => { let m; try { m = JSON.parse(payload.toString()); } catch { return; } onMq(topic, m); });
+  setTimeout(() => { if (!ok) { try { mq.end(true); } catch {} brokerIdx++; mqConnect(onReady); } }, 9000);
+}
+let onMq = () => {};
+function hostStart() {
+  try { const saved = JSON.parse(localStorage.getItem("chgk:game:" + room) || "null"); if (saved && saved.state) { Object.assign(G, saved); for (const s of G.seats) if (s !== "screen") knownPids.add(s); } } catch {}
+  onMq = (topic, m) => { if (topic === `${BASE_T}/up` && m && m.from) handle(String(m.from).slice(0, 64), m.msg, true); };
+  mqConnect(() => {
+    setConn("в эфире · комната " + room);
+    mq.subscribe(`${BASE_T}/up`, { qos: 1 });
+    pub(`${BASE_T}/screen`, "on", true);
+    handle("screen", { type: "join", playerId: "screen" }, false);
+  });
+  if (G.state) { const m = stateMsg("screen"); lastMsg = m; onState(m); }
+}
+function phoneStart() {
+  const pid = playerId();
+  onMq = (topic, m) => {
+    if (topic === `${BASE_T}/screen`) { if (m === "off") setConn("экран студии закрыт — жду…", true); return; }
+    if (!m) return;
+    if (m.type === "state") { lastStateAt = Date.now(); setConn("в эфире"); lastMsg = m; onState(m); }
+    else if (m.type === "error") { setConn(m.error, true); setTimeout(() => setConn("в эфире"), 2500); }
+  };
+  mqConnect(() => {
+    setConn("ищу экран студии…");
+    mq.subscribe([`${BASE_T}/down/${pid}`, `${BASE_T}/screen`], { qos: 1 });
+    pub(`${BASE_T}/up`, { from: pid, msg: { type: "join", playerId: pid } }, false);
+  });
+  setInterval(() => { if (mq && mq.connected && Date.now() - lastStateAt > 12000) pub(`${BASE_T}/up`, { from: pid, msg: { type: "join", playerId: pid } }, false); }, 5000);
+}
+function send(msg) {
+  if (ROLE === "screen") return handle("screen", msg, false);
+  if (mq && mq.connected) pub(`${BASE_T}/up`, { from: playerId(), msg }, false); else setConn("нет связи — жду брокера", true);
+}
+const act = (a) => send({ type: "action", action: a });
+
+function setConn(text, isError = false) {
+  const el = document.getElementById(ROLE === "screen" ? "conn" : "pstatus");
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle("error", isError);
+}
+const $ = (id) => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; };
+const charImg = (c) => ASSETS.char[c];
+
+function standings(view) {
+  const list = Object.entries(view.players).map(([pid, p]) => ({ pid, ...p, delta: view.lastDelta?.[pid] || 0 }));
+  list.sort((a, b) => b.score - a.score || b.firsts - a.firsts || view.order.indexOf(a.pid) - view.order.indexOf(b.pid));
+  let rank = 0, prev = null;
+  list.forEach((p, i) => { if (p.score !== prev) { rank = i + 1; prev = p.score; } p.rank = rank; });
+  return list;
+}
+function renderRows(container, view, showDelta, mePid) {
+  container.innerHTML = "";
+  standings(view).forEach((p, i) => {
+    const r = el("div", "row" + (p.rank === 1 ? " leader" : "") + (p.pid === mePid ? " me" : ""));
+    r.style.animationDelay = `${i * 60}ms`;
+    r.append(el("div", "rank", String(p.rank)));
+    const img = el("img"); img.src = charImg(p.char); img.alt = ""; r.append(img);
+    r.append(el("div", "name", p.name));
+    const d = el("div", "delta" + (p.delta > 0 ? " up" : p.delta < 0 ? " down" : ""), showDelta && p.delta ? (p.delta > 0 ? `+${p.delta}` : `${p.delta}`) : "");
+    r.append(d);
+    r.append(el("div", "score", String(p.score)));
+    container.append(r);
+  });
+}
+
+// ═══════════════════════════ SCREEN ═══════════════════════════
+let prev = { phase: null, cur: null, sub: -1 };
+let timerT0 = 0, timerLen = 60, timerRaf = 0, closedSent = false;
+let bubbleTimer = 0;
+
+function screenInit() {
+  $("screen").classList.remove("hidden");
+  const joinUrl = `${location.origin}/?room=${encodeURIComponent(room)}`;
+  $("qrurl").textContent = joinUrl.replace(/^https?:\/\//, "");
+  const drawQr = () => { if (window.QRCode) { $("qr").innerHTML = ""; new QRCode($("qr"), { text: joinUrl, width: 220, height: 220, colorDark: "#2a1208", colorLight: "#fff4dc", correctLevel: QRCode.CorrectLevel.M }); } else setTimeout(drawQr, 500); };
+  drawQr();
+  buildWheel();
+  startSnow();
+  if (location.protocol === "file:") { $("filebanner").classList.remove("hidden"); $("roomcode").textContent = room; }
+}
+
+function buildWheel() {
+  const svg = $("wheel");
+  const N = 16, R = 470, cx = 500, cy = 500;
+  let s = `<defs><radialGradient id="g" cx="50%" cy="50%"><stop offset="0" stop-color="#2a1a12"/><stop offset="0.8" stop-color="#0e0806"/><stop offset="1" stop-color="#050302"/></radialGradient></defs>`;
+  s += `<circle cx="${cx}" cy="${cy}" r="${R + 18}" fill="#b8902e"/><circle cx="${cx}" cy="${cy}" r="${R}" fill="url(#g)" stroke="#e8c46a" stroke-width="4"/>`;
+  for (let i = 0; i < N; i++) {
+    const a = (i * 360) / N - 90;
+    const x = cx + R * Math.cos((a * Math.PI) / 180), y = cy + R * Math.sin((a * Math.PI) / 180);
+    s += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(232,196,106,0.45)" stroke-width="2"/>`;
+  }
+  for (let i = 0; i < N; i++) {
+    const a = ((i + 0.5) * 360) / N - 90;
+    const r = 365;
+    const x = cx + r * Math.cos((a * Math.PI) / 180), y = cy + r * Math.sin((a * Math.PI) / 180);
+    s += `<g transform="translate(${x} ${y}) rotate(${a + 90})"><rect id="env${i}" class="sector-env" x="-46" y="-32" width="92" height="64" rx="6"/><text class="sector-num" y="12">${i + 1}</text><path d="M-46 -32 L0 4 L46 -32" fill="none" stroke="#8a6a2a" stroke-width="3"/></g>`;
+  }
+  s += `<circle cx="${cx}" cy="${cy}" r="150" fill="rgba(0,0,0,0.35)"/>`;
+  s += `<g id="arrow"><path d="M${cx} ${cy - 300} L${cx - 22} ${cy - 40} L${cx + 22} ${cy - 40} Z" fill="#e8c46a" stroke="#fff4dc" stroke-width="3"/><circle cx="${cx}" cy="${cy}" r="48" fill="#e8c46a" stroke="#fff" stroke-width="4"/><circle cx="${cx}" cy="${cy}" r="18" fill="#a8172f"/></g>`;
+  svg.innerHTML = s;
+}
+let wheelTurn = 0;
+function spinTo(idx) {
+  const target = (idx + 0.5) * 22.5;
+  wheelTurn += 5 * 360 + ((target - (wheelTurn % 360)) + 360) % 360;
+  $("arrow").style.transform = `rotate(${wheelTurn}deg)`;
+}
+
+// voice queue
+const voice = () => $("voice");
+let queue = [], playing = false;
+function say(...files) {
+  queue.push(...files);
+  if (!playing) nextVoice();
+}
+function stopVoice() { queue = []; playing = false; try { voice().pause(); } catch {} duck(false); }
+function nextVoice() {
+  const f = queue.shift();
+  if (!f) { playing = false; return; }
+  playing = true;
+  const v = voice();
+  v.src = f;
+  duck(true);
+  v.onended = () => { duck(false); nextVoice(); };
+  v.onerror = () => { duck(false); nextVoice(); };
+  v.play().catch(() => { duck(false); nextVoice(); });
+}
+
+// ── музыка и звуки экрана ──
+let musicOn = true, bgmStarted = false, wheelMusicUntil = 0;
+function bgm() { return $("bgm"); }
+function startBgm() { if (bgmStarted || !musicOn) return; const b = bgm(); if (!b.getAttribute("src")) b.src = A.music.bg; b.volume = 0.22; b.play().then(() => { bgmStarted = true; }).catch(() => {}); }
+function duck(on) { const b = bgm(); if (!b) return; b.volume = on ? 0.07 : (Date.now() < wheelMusicUntil ? 0.05 : 0.22); }
+function toggleMusic() { musicOn = !musicOn; const b = bgm(); if (!musicOn) { b.pause(); } else { bgmStarted = false; startBgm(); } if (lastMsg) hostButtons(lastMsg.view); }
+function playWheelMusic() { if (!musicOn) return; const s = $("sfx"); s.src = A.music.wheel; s.volume = 0.8; wheelMusicUntil = Date.now() + 12000; duck(false); s.play().catch(() => {}); s.onended = () => { wheelMusicUntil = 0; duck(false); }; }
+function playSfx(url) { if (!musicOn) return; const s = $("sfx"); s.src = url; s.volume = 0.9; s.play().catch(() => {}); }
+function toast(html) { const t = $("toast"); t.innerHTML = ""; t.append(...html); t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 3500); }
+
+// ── фан-кнопки: Бум / Корона / Снежок ──
+let lastFxN = 0, fxBusy = false;
+function chairRect(pid) { const c = [...$("chairs").children].find((x) => x.dataset.pid === pid); if (!c) return null; const r = c.querySelector("img").getBoundingClientRect(); return { el: c, x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+function fireworks(colors, x, y, bursts = 3) {
+  const c = $("fxcanvas"), ctx = c.getContext("2d");
+  c.width = innerWidth; c.height = innerHeight;
+  const parts = [];
+  const burst = (bx, by) => { for (let i = 0; i < 90; i++) { const a = Math.random() * 6.283, v = 2 + Math.random() * 7; parts.push({ x: bx, y: by, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2, life: 60 + Math.random() * 40, col: colors[i % colors.length], r: 2 + Math.random() * 2.5 }); } };
+  for (let b = 0; b < bursts; b++) setTimeout(() => burst(x + (Math.random() - 0.5) * innerWidth * 0.35, y - innerHeight * (0.15 + Math.random() * 0.3)), b * 450);
+  let frames = 0;
+  const loop = () => {
+    ctx.clearRect(0, 0, c.width, c.height);
+    for (const p of parts) { if (p.life <= 0) continue; p.x += p.vx; p.y += p.vy; p.vy += 0.12; p.vx *= 0.98; p.life -= 1; ctx.globalAlpha = Math.max(0, Math.min(1, p.life / 40)); ctx.fillStyle = p.col; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    if (++frames < 200) requestAnimationFrame(loop); else ctx.clearRect(0, 0, c.width, c.height);
+  };
+  loop();
+}
+function word(text, x, y, color) { const w = el("div", "fxword", text); w.style.left = x + "px"; w.style.top = y + "px"; if (color) w.style.webkitTextStroke = `0.3vh ${color}`; $("fxlayer").append(w); setTimeout(() => w.remove(), 1600); return w; }
+function playFx(fx, view) {
+  const from = view.players[fx.from]; if (!from) return;
+  const nameFrom = from.name;
+  const t = el("span"); t.append(el("b", "", nameFrom + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t]);
+  const layer = $("fxlayer");
+  const src = chairRect(fx.from);
+  if (fx.kind === "boom") {
+    playSfx(A.sfx.boom);
+    const img = el("img", "fxchar"); img.src = charImg(from.char);
+    const sx = src ? src.x : innerWidth / 2, sy = src ? src.y : innerHeight * 0.8;
+    img.style.left = sx - innerHeight * 0.07 + "px"; img.style.top = sy - innerHeight * 0.0875 + "px";
+    layer.append(img);
+    requestAnimationFrame(() => { img.style.left = innerWidth / 2 - innerHeight * 0.07 + "px"; img.style.top = innerHeight * 0.5 - innerHeight * 0.0875 + "px"; img.style.transform = "scale(1.6)"; });
+    setTimeout(() => { img.classList.add("dance"); word("БУМ!", innerWidth / 2, innerHeight * 0.32); fireworks(CHAR_COLORS[from.char] || ["#fff"], innerWidth / 2, innerHeight * 0.5, 4); }, 900);
+    setTimeout(() => { img.classList.remove("dance"); img.style.left = sx - innerHeight * 0.07 + "px"; img.style.top = sy - innerHeight * 0.0875 + "px"; img.style.transform = "scale(1)"; }, 4600);
+    setTimeout(() => img.remove(), 5600);
+  } else if (fx.kind === "crown") {
+    playSfx(A.sfx.fight);
+    const dm = el("img", "dedmoroz"); dm.src = A.img.dedmoroz; layer.append(dm);
+    const img = el("img", "fxchar"); img.src = charImg(from.char);
+    const sx = src ? src.x : innerWidth / 2, sy = src ? src.y : innerHeight * 0.8;
+    img.style.left = sx - innerHeight * 0.07 + "px"; img.style.top = sy - innerHeight * 0.0875 + "px"; layer.append(img);
+    const cx = innerWidth * 0.5, cy = innerHeight * 0.52;
+    requestAnimationFrame(() => { dm.style.right = innerWidth * 0.5 - innerHeight * 0.26 + "px"; img.style.left = cx - innerHeight * 0.28 + "px"; img.style.top = cy - innerHeight * 0.0875 + "px"; img.style.transform = "scale(1.5)"; });
+    const words = ["БАМ!", "ХЛОП!", "ОЙ!", "ТРАХ!", "ХА!"];
+    let k = 0;
+    const hit = setInterval(() => {
+      const d = el("div", "dust"); d.style.left = cx + "px"; d.style.top = cy + "px"; layer.append(d); setTimeout(() => d.remove(), 700);
+      word(words[k % words.length], cx + (Math.random() - 0.5) * 160, cy - 120 - Math.random() * 80, k % 2 ? "#1e4fa3" : "#a8172f");
+      img.style.transform = `scale(1.5) rotate(${k % 2 ? -14 : 12}deg) translateX(${k % 2 ? 3 : -3}vh)`;
+      dm.style.transform = `rotate(${k % 2 ? 10 : -12}deg) translateX(${k % 2 ? -3 : 3}vh)`;
+      k++;
+    }, 550);
+    setTimeout(() => { clearInterval(hit); dm.classList.add("fly"); dm.style.transform = "rotate(720deg) scale(0.5)"; dm.style.right = "-60vh"; dm.style.bottom = "70vh"; word("👑 " + nameFrom + "!", cx, cy - 200, "#b8902e"); img.style.transform = "scale(1.7)"; fireworks(["#ffd36b", "#fff", "#e8c46a"], cx, cy, 2); }, 3400);
+    setTimeout(() => { img.style.left = sx - innerHeight * 0.07 + "px"; img.style.top = sy - innerHeight * 0.0875 + "px"; img.style.transform = "scale(1)"; }, 5200);
+    setTimeout(() => { img.remove(); dm.remove(); }, 6400);
+  } else if (fx.kind === "snow") {
+    const dst = chairRect(fx.target); if (!dst) return;
+    playSfx(A.sfx.snow);
+    const ball = el("div", "snowball"); const sx = src ? src.x : innerWidth / 2, sy = src ? src.y - innerHeight * 0.1 : innerHeight * 0.7;
+    ball.style.left = sx + "px"; ball.style.top = sy + "px"; layer.append(ball);
+    requestAnimationFrame(() => { ball.style.left = dst.x + "px"; ball.style.top = dst.y + "px"; });
+    setTimeout(() => {
+      ball.remove();
+      const sp = el("div", "splat"); dst.el.querySelector("img").insertAdjacentElement("afterend", sp); setTimeout(() => sp.remove(), 3100);
+      dst.el.classList.remove("shake"); void dst.el.offsetWidth; dst.el.classList.add("shake");
+      const b = dst.el.querySelector(".bubble"); b.textContent = ["Ой!", "Эй!", "Ну погоди!", "Холодно!"][Math.floor(Math.random() * 4)]; b.classList.add("on"); setTimeout(() => b.classList.remove("on"), 2500);
+      const tp = view.players[fx.target]; word("ХЛОП!", dst.x, dst.y - dst.h * 0.7, "#1e4fa3");
+    }, 720);
+  }
+}
+
+function hostButtons(view) {
+  const bar = $("hostbar");
+  bar.innerHTML = "";
+  const btn = (label, fn, secondary) => { const b = el("button", secondary ? "secondary" : "", label); b.onclick = fn; bar.append(b); return b; };
+  const q = view.question;
+  switch (view.phase) {
+    case "lobby":
+      btn("▶ Начать игру", () => { startBgm(); say(AUDIO.intro); act({ t: "start" }); });
+      bar.append(el("span", "hint", `за столом: ${Object.keys(view.players).length}`));
+      break;
+    case "wheel":
+      btn("🎯 Крутить волчок", () => { startBgm(); say(AUDIO.wheel); setTimeout(playWheelMusic, 900); act({ t: "spin" }); });
+      btn("Закончить игру", () => { if (confirm("Закончить игру и показать победителя?")) act({ t: "finish" }); }, true);
+      break;
+    case "spun":
+      btn("📜 Читать вопрос", () => act({ t: "read" }));
+      break;
+    case "question":
+      btn("⏱ Минута!", () => act({ t: "think" }));
+      btn("Пропустить чтение", () => { stopVoice(); }, true);
+      break;
+    case "think":
+      btn("⏹ Время!", () => act({ t: "close" }));
+      if (q && q.kind !== "blitz") btn(q.hint ? "Подсказка показана" : "💡 Подсказка", () => act({ t: "hint" }), true).disabled = Boolean(q.hint);
+      break;
+    case "closed":
+      if (q && q.kind === "blitz" && q.sub.i < q.sub.total - 1) btn("➡ Следующая загадка", () => act({ t: "think" }));
+      else btn("✅ Показать ответ", () => act({ t: "reveal" }));
+      break;
+    case "reveal":
+      btn("📊 Таблица", () => act({ t: "table" }));
+      bar.append(el("span", "hint", "нажмите на ответ игрока, чтобы засчитать или снять"));
+      break;
+    case "table":
+      if (view.asked.length >= view.total) btn("🎄 Финал", () => act({ t: "next" }));
+      else btn("🎯 Следующий вопрос", () => act({ t: "next" }));
+      btn("Закончить игру", () => { if (confirm("Закончить игру и показать победителя?")) act({ t: "finish" }); }, true);
+      break;
+    case "final":
+      btn("🔄 Новая игра", () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }, true);
+      break;
+  }
+  const m = el("button", "mute", musicOn ? "🔈 музыка" : "🔇 музыка"); m.onclick = toggleMusic; bar.append(m);
+}
+
+function renderChairs(view) {
+  const wrap = $("chairs");
+  const want = view.order.filter((pid) => view.players[pid]);
+  const have = [...wrap.children].map((c) => c.dataset.pid);
+  if (want.join() !== have.join()) {
+    wrap.innerHTML = "";
+    for (const pid of want) {
+      const p = view.players[pid];
+      const c = el("div", "chair"); c.dataset.pid = pid;
+      const img = el("img"); img.src = charImg(p.char); img.alt = ""; c.append(img);
+      c.append(el("div", "bubble"));
+      c.append(el("div", "tag", p.name));
+      wrap.append(c);
+    }
+  }
+  for (const c of wrap.children) {
+    const p = view.players[c.dataset.pid];
+    const img = c.querySelector("img"); if (img.getAttribute("src") !== charImg(p.char)) img.src = charImg(p.char);
+    const tag = c.querySelector(".tag");
+    const answered = view.phase === "think" && p.answered;
+    tag.textContent = (view.crown === c.dataset.pid ? "👑 " : "") + (answered ? `${p.name} ✓` : p.name);
+    tag.classList.toggle("done", answered);
+  }
+}
+function startBubbles() {
+  stopBubbles();
+  const tick = () => {
+    const chairs = [...$("chairs").children];
+    if (!chairs.length) return;
+    const c = chairs[Math.floor(Math.random() * chairs.length)];
+    const p = lastMsg?.view?.players?.[c.dataset.pid];
+    if (!p) return;
+    const lines = CHARS[p.char]?.lines || [];
+    const b = c.querySelector(".bubble");
+    b.textContent = lines[Math.floor(Math.random() * lines.length)] || "…";
+    b.classList.add("on");
+    setTimeout(() => b.classList.remove("on"), 5200);
+  };
+  setTimeout(tick, 1500);
+  bubbleTimer = setInterval(tick, 8000);
+}
+function stopBubbles() { clearInterval(bubbleTimer); bubbleTimer = 0; [...document.querySelectorAll(".bubble")].forEach((b) => b.classList.remove("on")); }
+
+function startTimer(seconds) {
+  timerLen = seconds; timerT0 = performance.now(); closedSent = false;
+  $("timer").classList.remove("hidden");
+  const circ = 2 * Math.PI * 42;
+  const bar = document.querySelector("#timer .bar");
+  bar.style.strokeDasharray = `${circ}`;
+  cancelAnimationFrame(timerRaf);
+  const loop = () => {
+    const left = Math.max(0, timerLen - (performance.now() - timerT0) / 1000);
+    $("timernum").textContent = String(Math.ceil(left));
+    bar.style.strokeDashoffset = `${circ * (1 - left / timerLen)}`;
+    bar.classList.toggle("hot", left <= 10);
+    if (left <= 0) {
+      if (!closedSent && lastMsg?.view?.phase === "think") { closedSent = true; act({ t: "close" }); }
+      return;
+    }
+    timerRaf = requestAnimationFrame(loop);
+  };
+  loop();
+}
+function stopTimer() { cancelAnimationFrame(timerRaf); $("timer").classList.add("hidden"); }
+
+function showOnly(id) {
+  for (const s of ["lobby", "wheelwrap", "qcard", "table", "final"]) $(s).classList.toggle("hidden", s !== id);
+}
+function setBgVideo(src, loop = true) {
+  const v = $("bgvideo");
+  if (!src) { v.classList.remove("on"); v.pause(); v.removeAttribute("src"); return; }
+  if (v.getAttribute("src") !== src) { v.src = src; v.loop = loop; v.load(); }
+  v.play().then(() => v.classList.add("on")).catch(() => v.classList.remove("on"));
+}
+
+function renderQuestion(view) {
+  const q = view.question;
+  showOnly("qcard");
+  const badge = $("qbadge");
+  const kindName = { box: "Чёрный ящик", item: "Предмет в студию", letter: "Письмо телезрителя", plain: `Вопрос ${q.id}`, blitz: "Блиц" }[q.kind];
+  badge.textContent = q.kind === "plain" ? kindName : `${kindName} · сектор ${q.id}`;
+  badge.className = `badge ${q.kind}`;
+  const qt = $("qtext");
+  if (q.kind === "blitz" && (view.phase === "think" || view.phase === "closed")) {
+    qt.textContent = q.sub.text; qt.classList.remove("small");
+    $("qsub").textContent = `Загадка ${q.sub.i + 1} из ${q.sub.total}`; $("qsub").classList.remove("hidden");
+  } else if (q.kind === "blitz" && (view.phase === "reveal" || view.phase === "table")) {
+    qt.textContent = "Блиц: три загадки"; qt.classList.remove("small");
+    $("qsub").classList.add("hidden");
+  } else {
+    qt.textContent = q.text; qt.classList.toggle("small", q.text.length > 260);
+    if (q.kind === "letter") { $("qsub").textContent = q.title; $("qsub").classList.remove("hidden"); } else $("qsub").classList.add("hidden");
+  }
+  const opts = $("qoptions");
+  if (q.options) {
+    opts.innerHTML = "";
+    q.options.forEach((o, i) => { const d = el("div"); const s = el("span", "", "АБВГ"[i]); d.append(s, document.createTextNode(o)); if (q.answer && view.subs && q.answer.startsWith(o)) d.classList.add("right"); opts.append(d); });
+    opts.classList.remove("hidden");
+  } else opts.classList.add("hidden");
+  const hint = $("qhint");
+  if (q.hint && (view.phase === "think" || view.phase === "question" || view.phase === "closed")) { hint.textContent = `Подсказка: ${q.hint}`; hint.classList.remove("hidden"); } else hint.classList.add("hidden");
+
+  const media = $("qmedia");
+  let mediaHtml = "";
+  if (q.kind === "box") mediaHtml = `<video src="${ASSETS.video.box}" autoplay muted loop playsinline poster="${ASSETS.img.box}"></video>`;
+  else if (q.kind === "item" && q.img) mediaHtml = `<video src="${ASSETS.video.item}" autoplay muted loop playsinline poster="${ASSETS.img[q.img]}"></video>`;
+  else if (q.kind === "letter") mediaHtml = `<img src="${ASSETS.img.letter}" alt="">`;
+  if (mediaHtml) { if (media.dataset.k !== q.kind + q.id) { media.innerHTML = mediaHtml; media.dataset.k = q.kind + q.id; } media.classList.remove("hidden"); $("qcard").classList.remove("noimg"); }
+  else { media.classList.add("hidden"); media.innerHTML = ""; media.dataset.k = ""; $("qcard").classList.add("noimg"); }
+
+  const n = Object.keys(view.players).length;
+  $("answeredn").textContent = String(view.answeredCount);
+  $("answeredt").textContent = String(n);
+  $("answered").classList.toggle("hidden", view.phase !== "think" && view.phase !== "closed");
+  $("statusline").textContent = { question: "Ведущий читает вопрос…", think: q.kind === "blitz" ? "Двадцать секунд. Отвечайте на телефонах!" : "Минута обсуждения. Ответ — на телефоне.", closed: "Ответы приняты.", reveal: "", table: "" }[view.phase] || "";
+
+  const ac = $("answercard");
+  if (view.phase === "reveal" || view.phase === "table") {
+    ac.classList.remove("hidden");
+    $("ans").textContent = q.answer || "";
+    $("after").textContent = q.after || "";
+    const rep = $("replies"); rep.innerHTML = "";
+    const keys = Object.keys(view.subs || {});
+    for (const pid of view.order) {
+      const p = view.players[pid]; if (!p) continue;
+      for (const k of keys) {
+        const s = view.subs[k][pid];
+        const r = el("div", "reply");
+        const img = el("img"); img.src = charImg(p.char); r.append(img);
+        r.append(el("span", s?.ok ? "ok" : "no", s?.ok ? "✓" : "✗"));
+        if (keys.length > 1) r.append(el("span", "nm", `${Number(k.split(".")[1]) + 1}.`));
+        r.append(el("span", "nm", p.name + ":"));
+        r.append(el("span", "txt", s ? s.text : "—"));
+        if (s?.bonus) r.append(el("span", "bonus", "+1 скорость"));
+        r.title = "Нажмите, чтобы засчитать или снять";
+        r.onclick = () => act({ t: "override", pid, key: k, ok: !(s && s.ok) });
+        rep.append(r);
+      }
+    }
+  } else ac.classList.add("hidden");
+}
+
+function onStateScreen(msg) {
+  const view = msg.view;
+  if (!view) return;
+  if (!view.isHost) handle("screen", { type: "action", action: { t: "host", force: true } }, false);
+  const scr = $("screen");
+  scr.classList.toggle("compactqr", view.phase !== "lobby");
+  scr.classList.toggle("tableview", view.phase === "table");
+  scr.classList.toggle("finalview", view.phase === "final");
+  scr.classList.toggle("lobbyview", view.phase === "lobby");
+  scr.classList.toggle("qmode", ["question", "think", "closed", "reveal", "table"].includes(view.phase));
+  $("counter").textContent = view.phase === "lobby" ? "" : `Вопрос ${Math.min(view.asked.length, view.total)} из ${view.total}`;
+  renderChairs(view);
+  hostButtons(view);
+  if (view.fx && view.fx.n !== lastFxN) { const first = lastFxN === 0 && prev.phase === null; lastFxN = view.fx.n; if (!first) playFx(view.fx, view); }
+
+  const changed = view.phase !== prev.phase || view.cur !== prev.cur;
+  const subChanged = view.question?.kind === "blitz" && view.question.sub && view.question.sub.i !== prev.sub;
+  const q = view.question;
+
+  switch (view.phase) {
+    case "lobby": {
+      showOnly("lobby");
+      if (changed) { setBgVideo(ASSETS.video.intro); stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); }
+      const seated = $("seated");
+      const want = view.order.filter((pid) => view.players[pid]);
+      if ([...seated.children].map((c) => c.dataset.pid + view.players[c.dataset.pid]?.char).join() !== want.map((pid) => pid + view.players[pid].char).join()) {
+        seated.innerHTML = "";
+        for (const pid of want) { const p = view.players[pid]; const s = el("div", "seat"); s.dataset.pid = pid; const i = el("img"); i.src = charImg(p.char); s.append(i, el("div", "", p.name)); seated.append(s); }
+      }
+      break;
+    }
+    case "wheel":
+      showOnly("wheelwrap");
+      if (changed) { setBgVideo(null); stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); $("sectorcall").classList.remove("on"); }
+      for (let i = 0; i < 16; i++) { const e = $(`env${i}`); e.classList.toggle("asked", view.asked.includes(i)); e.classList.remove("picked"); }
+      break;
+    case "spun":
+      showOnly("wheelwrap");
+      if (changed) {
+        $("sectorcall").classList.remove("on");
+        for (let i = 0; i < 16; i++) { $(`env${i}`).classList.toggle("asked", view.asked.includes(i) && i !== view.cur); $(`env${i}`).classList.remove("picked"); }
+        spinTo(view.cur);
+        setTimeout(() => {
+          $(`env${view.cur}`).classList.add("picked");
+          $("sectortitle").textContent = `Сектор ${view.cur + 1}`;
+          $("sectorsub").textContent = q.kind === "plain" ? "Против знатоков играет телезритель" : q.title;
+          $("sectorcall").classList.add("on");
+        }, 4300);
+      }
+      break;
+    case "question":
+      renderQuestion(view);
+      if (changed) {
+        stopTimer(); stopBubbles(); $("cheer").classList.remove("on");
+        const pre = { box: AUDIO.box, item: AUDIO.item, letter: AUDIO.letter, blitz: AUDIO.blitz }[q.kind];
+        stopVoice();
+        if (q.kind === "blitz") say(AUDIO.blitz);
+        else if (q.kind === "item" || q.kind === "box") say(qAudio(q.id));
+        else if (pre) say(pre, qAudio(q.id));
+        else say(qAudio(q.id));
+      }
+      break;
+    case "think":
+      renderQuestion(view);
+      if (changed || subChanged) {
+        stopVoice();
+        if (q.kind === "blitz") { say(bAudio(q.sub.i)); startTimer(20); }
+        else { say(AUDIO.minute); startTimer(60); }
+        startBubbles();
+      }
+      break;
+    case "closed":
+      renderQuestion(view);
+      if (changed || subChanged) { stopTimer(); stopBubbles(); stopVoice(); say(AUDIO.time); }
+      break;
+    case "reveal": {
+      renderQuestion(view);
+      if (changed) {
+        stopTimer(); stopBubbles(); stopVoice();
+        const anyRight = Object.values(view.lastDelta || {}).some((d) => d > 0);
+        say(anyRight ? AUDIO.right : AUDIO.alas);
+        for (const c of $("chairs").children) {
+          const d = view.lastDelta?.[c.dataset.pid] || 0;
+          c.classList.remove("jump", "sad"); void c.offsetWidth;
+          c.classList.add(d > 0 ? "jump" : "sad");
+          setTimeout(() => c.classList.remove("jump", "sad"), 2600);
+        }
+        const ch = $("cheer");
+        ch.innerHTML = "";
+        const gi = el("img"); gi.src = ASSETS.img.group; gi.alt = ""; gi.className = anyRight ? "kb cheerful" : "kb";
+        ch.append(gi); ch.classList.add("on");
+        clearTimeout(ch._t); ch._t = setTimeout(() => ch.classList.remove("on"), 6500);
+      }
+      break;
+    }
+    case "table":
+      showOnly("table");
+      $("tabletitle").textContent = view.asked.length >= view.total ? "Итоговый счёт" : `Счёт после вопроса ${view.asked.length}`;
+      if (changed) { $("cheer").classList.remove("on"); stopVoice(); say(AUDIO.score); renderRows($("rows"), view, true); }
+      else renderRows($("rows"), view, true);
+      break;
+    case "final": {
+      showOnly("final");
+      const st = standings(view);
+      if (changed) { setBgVideo(ASSETS.video.final); stopVoice(); say(AUDIO.final); stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); }
+      const w = $("winner"); w.innerHTML = "";
+      if (st.length) {
+        const top = st[0];
+        const img = el("img"); img.src = charImg(top.char); w.append(img);
+        const d = el("div"); d.append(el("b", "", top.name), el("span", "", `${top.score} очк. · Хрустальная ёлка · ${CHARS[top.char]?.name || ""}`)); w.append(d);
+      }
+      $("finaltable").classList.remove("hidden");
+      renderRows($("finaltable"), view, false);
+      break;
+    }
+  }
+  prev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 };
+}
+
+function startSnow() {
+  const c = $("snow"), ctx = c.getContext("2d");
+  let flakes = [];
+  const resize = () => { c.width = innerWidth; c.height = innerHeight; flakes = Array.from({ length: Math.floor(innerWidth / 14) }, () => ({ x: Math.random() * c.width, y: Math.random() * c.height, r: 1 + Math.random() * 2.2, s: 0.3 + Math.random() * 0.8, w: Math.random() * 6.28 })); };
+  resize(); addEventListener("resize", resize);
+  const loop = () => {
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.fillStyle = "rgba(255,255,255,0.75)";
+    for (const f of flakes) {
+      f.y += f.s; f.w += 0.01; f.x += Math.sin(f.w) * 0.3;
+      if (f.y > c.height) { f.y = -5; f.x = Math.random() * c.width; }
+      ctx.beginPath(); ctx.arc(f.x, f.y, f.r, 0, 6.28); ctx.fill();
+    }
+    requestAnimationFrame(loop);
+  };
+  loop();
+}
+
+// ═══════════════════════════ PHONE ═══════════════════════════
+let pick = localStorage.getItem("chgk:char") || "";
+let pprev = { phase: null, cur: null, sub: -1 };
+let pT0 = 0, pLen = 60, pRaf = 0, autoRegistered = false;
+
+function phoneInit() {
+  $("phone").classList.remove("hidden");
+  if (!params.get("room")) {
+    $("proom").classList.remove("hidden");
+    const go = () => { const code = $("proomcode").value.trim().toLowerCase().replace(/[^a-z0-9]/g, ""); if (code) location.search = `?room=${code}`; };
+    $("proombtn").onclick = go; $("proomcode").addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+    setConn("введите код комнаты"); return;
+  }
+  $("screenlink").href = `?room=${encodeURIComponent(room)}&role=screen`;
+  $("pname").value = localStorage.getItem("chgk:name") || "";
+  $("pname").addEventListener("input", updateJoinBtn);
+  $("pjoinbtn").addEventListener("click", () => {
+    const name = $("pname").value.trim();
+    if (!name || !pick) return;
+    localStorage.setItem("chgk:name", name); localStorage.setItem("chgk:char", pick);
+    act({ t: "register", name, char: pick });
+  });
+}
+function updateJoinBtn() { $("pjoinbtn").disabled = !$("pname").value.trim() || !pick; }
+function renderCharPick(view) {
+  const wrap = $("charpick");
+  const taken = new Set(view.taken || []);
+  if (pick && taken.has(pick) && !view.me.registered) pick = "";
+  wrap.innerHTML = "";
+  for (const c of CHAR_ORDER) {
+    const b = el("button");
+    const isTaken = taken.has(c);
+    b.className = (c === pick ? "sel " : "") + (isTaken ? "taken" : "");
+    const img = el("img"); img.src = charImg(c); img.alt = ""; b.append(img, el("span", "", CHARS[c].name));
+    b.disabled = isTaken;
+    b.onclick = () => { pick = c; renderCharPick(view); updateJoinBtn(); };
+    wrap.append(b);
+  }
+  updateJoinBtn();
+}
+function phoneTimer(seconds, node) {
+  cancelAnimationFrame(pRaf); pLen = seconds; pT0 = performance.now();
+  const loop = () => { const left = Math.max(0, pLen - (performance.now() - pT0) / 1000); node.textContent = String(Math.ceil(left)); if (left > 0) pRaf = requestAnimationFrame(loop); };
+  loop();
+}
+
+let fxCool = 0, snowPick = false;
+function renderFxButtons(view, pid) {
+  const box = $("pfx"); box.innerHTML = "";
+  const p = view.players[pid]; if (!p || view.phase === "final") { box.classList.add("hidden"); return; }
+  box.classList.remove("hidden");
+  const costs = view.fxCosts || { boom: 1, crown: 2, snow: 1 };
+  const row = el("div", "fxrow");
+  const cooling = Date.now() < fxCool;
+  const mk = (kind, icon, label) => { const b = el("button"); b.append(document.createTextNode(`${icon} ${label}`), el("small", "", `−${costs[kind]} очк.`)); b.disabled = cooling || p.score < costs[kind]; return b; };
+  const bBoom = mk("boom", "💥", "Бум"), bCrown = mk("crown", "👑", "Корона"), bSnow = mk("snow", "❄️", "Снежок");
+  const fire = (a) => { act(a); fxCool = Date.now() + 4000; renderFxButtons(view, pid); setTimeout(() => { if (lastMsg) renderFxButtons(lastMsg.view, pid); }, 4100); };
+  bBoom.onclick = () => fire({ t: "fx", kind: "boom" });
+  bCrown.onclick = () => fire({ t: "fx", kind: "crown" });
+  bSnow.onclick = () => { snowPick = !snowPick; renderFxButtons(view, pid); };
+  row.append(bBoom, bCrown, bSnow); box.append(row);
+  const others = view.order.filter((id) => id !== pid && view.players[id]);
+  if (snowPick && !bSnow.disabled) {
+    const tg = el("div", "targets");
+    if (!others.length) tg.append(el("div", "fxhint", "Пока не в кого бросать — вы одни за столом."));
+    for (const id of others) { const o = view.players[id]; const b = el("button"); const im = el("img"); im.src = charImg(o.char); b.append(im, document.createTextNode(`Бросить в: ${o.name}`)); b.onclick = () => { snowPick = false; fire({ t: "fx", kind: "snow", target: id }); }; tg.append(b); }
+    box.append(tg);
+  }
+  box.append(el("div", "fxhint", "Бум — ваш герой пляшет на столе с фейерверком · Корона — бой с Дедом Морозом за корону · Снежок — в соседа. Каждое нажатие стоит очки."));
+}
+
+function onStatePhone(msg) {
+  const view = msg.view; if (!view) return;
+  const me = view.me;
+  const pid = playerId();
+  if (!me.registered) {
+    $("pgame").classList.add("hidden"); $("pjoin").classList.remove("hidden");
+    renderCharPick(view);
+    const savedName = localStorage.getItem("chgk:name"), savedChar = localStorage.getItem("chgk:char");
+    if (!autoRegistered && savedName && savedChar && !(view.taken || []).includes(savedChar) && view.phase !== "final") { autoRegistered = true; act({ t: "register", name: savedName, char: savedChar }); }
+    return;
+  }
+  autoRegistered = false;
+  $("pjoin").classList.add("hidden"); $("pgame").classList.remove("hidden");
+  const p = view.players[pid];
+  const st = standings(view); const mine = st.find((x) => x.pid === pid);
+  const meEl = $("me");
+  meEl.innerHTML = "";
+  const img = el("img"); img.src = charImg(p.char); meEl.append(img);
+  const d = el("div"); d.append(el("b", "", p.name), el("span", "", CHARS[p.char]?.name || "")); meEl.append(d);
+  const sc = el("div", "sc"); sc.append(el("b", "", String(p.score)), el("span", "", mine ? `${mine.rank}-е место` : "")); meEl.append(sc);
+  renderFxButtons(view, pid);
+
+  const main = $("pmain");
+  const q = view.question;
+  const changed = view.phase !== pprev.phase || view.cur !== pprev.cur || (q?.sub?.i ?? -1) !== pprev.sub;
+  if (!changed && view.phase !== "think" && view.phase !== "table" && view.phase !== "reveal") { pprev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 }; return; }
+  if (changed) { main.innerHTML = ""; cancelAnimationFrame(pRaf); }
+
+  const set = (...nodes) => { main.innerHTML = ""; main.append(...nodes); };
+  switch (view.phase) {
+    case "lobby": set(el("h2", "", "Вы за столом!"), el("div", "pphase", "Ждём, пока все подключатся. Смотрите на экран — ведущий скоро начнёт.")); break;
+    case "wheel": set(el("h2", "", "Волчок"), el("div", "pphase", "Сейчас ведущий крутит волчок. Смотрите на экран.")); break;
+    case "spun": set(el("h2", "", `Сектор ${view.cur + 1}`), el("div", "pphase", q.kind === "plain" ? "Против знатоков играет телезритель." : q.title)); break;
+    case "question": set(el("h2", "", q.kind === "blitz" ? "Блиц" : q.title), el("div", "pq", q.kind === "blitz" ? "Три загадки, по 20 секунд. Отвечайте быстро — бонус самому быстрому." : q.text), el("div", "pphase", "Слушайте ведущего. Поле для ответа появится, когда пойдёт время.")); break;
+    case "think": {
+      if (changed) {
+        const t = el("div", "ptimer", "60"); phoneTimer(q.kind === "blitz" ? 20 : 60, t);
+        const text = q.kind === "blitz" ? `${q.sub.i + 1}. ${q.sub.text}` : q.text;
+        const nodes = [t, el("div", "pq", text)];
+        if (q.hint) nodes.push(el("div", "mini", `Подсказка: ${q.hint}`));
+        if (me.answered) nodes.push(el("div", "result ok", `Ответ принят: ${me.myText}`), el("div", "mini", "Изменить нельзя — ждём остальных."));
+        else if (q.options) {
+          const box = el("div", "popts"); let chosen = -1;
+          q.options.forEach((o, i) => { const b = el("button", "", `${"АБВГ"[i]}. ${o}`); b.onclick = () => { chosen = i; [...box.children].forEach((x, j) => x.classList.toggle("sel", j === i)); sendBtn.disabled = false; }; box.append(b); });
+          const sendBtn = el("button", "big", "Ответить"); sendBtn.disabled = true;
+          sendBtn.onclick = () => { if (chosen >= 0) { act({ t: "answer", choice: chosen }); sendBtn.disabled = true; } };
+          nodes.push(box, sendBtn);
+        } else {
+          const inp = el("input"); inp.maxLength = 80; inp.placeholder = "Ваш ответ"; inp.autocomplete = "off"; inp.enterKeyHint = "send";
+          const sendBtn = el("button", "big", "Ответить");
+          const go = () => { const v = inp.value.trim(); if (!v) return; act({ t: "answer", text: v }); sendBtn.disabled = true; };
+          sendBtn.onclick = go; inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
+          nodes.push(inp, sendBtn);
+          setTimeout(() => inp.focus(), 50);
+        }
+        set(...nodes);
+      } else if (me.answered && !main.querySelector(".result")) {
+        [...main.querySelectorAll("input, .popts, .big")].forEach((n) => n.remove());
+        main.append(el("div", "result ok", `Ответ принят: ${me.myText}`), el("div", "mini", "Изменить нельзя — ждём остальных."));
+      }
+      break;
+    }
+    case "closed": set(el("h2", "", "Ответы приняты"), el("div", "pphase", me.answered ? `Ваш ответ: ${me.myText}` : "Вы не успели ответить."), el("div", "mini", "Смотрите на экран — сейчас ведущий объявит правильный ответ.")); break;
+    case "reveal": {
+      const keys = Object.keys(view.subs || {});
+      const nodes = [el("h2", "", "Правильный ответ"), el("div", "pq", q.answer || "")];
+      let got = 0;
+      for (const k of keys) { const s = view.subs[k][pid]; if (s?.ok) got += 1 + (s.bonus ? 1 : 0); }
+      const delta = view.lastDelta?.[pid] || 0;
+      nodes.push(el("div", "result " + (delta > 0 ? "ok" : "no"), delta > 0 ? `Верно! +${delta}` : "Увы, в этот раз мимо"));
+      if (q.after) nodes.push(el("div", "mini", q.after));
+      set(...nodes);
+      break;
+    }
+    case "table": { const h = el("h2", "", "Счёт"); const rows = el("div", "ptable"); set(h, rows); renderRows(rows, view, true, pid); break; }
+    case "final": {
+      const w = st[0];
+      const nodes = [el("h2", "", "Игра окончена!")];
+      if (w) nodes.push(el("div", "result " + (w.pid === pid ? "ok" : ""), w.pid === pid ? "Вы — лучший знаток вечера! 🎄" : `Хрустальная ёлка — у ${w.name}`));
+      const rows = el("div", "ptable"); nodes.push(rows); set(...nodes); renderRows(rows, view, false, pid);
+      break;
+    }
+  }
+  pprev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 };
+}
+
+function onState(msg) { if (ROLE === "screen") onStateScreen(msg); else onStatePhone(msg); }
+
+if (ROLE === "screen") { screenInit(); hostStart(); } else { phoneInit(); phoneStart(); }
+
+    </script>
+  </body>
+</html>
