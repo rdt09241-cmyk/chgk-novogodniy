@@ -143,7 +143,7 @@ button { font-family: inherit; cursor: pointer; }
 #bigword span { font-size: 14em; font-weight: 900; color: var(--gold2); text-shadow: 0 .05em .3em #000, 0 0 .6em rgba(243,201,105,.7); animation: bigword 1.6s ease-out forwards; }
 #bigword span.bad { color: #ff5c70; text-shadow: 0 .05em .3em #000, 0 0 .6em rgba(255,92,112,.7); }
 @keyframes bigword { 0% { transform: scale(.3); opacity: 0; } 15% { transform: scale(1.1); opacity: 1; } 80% { opacity: 1; } 100% { transform: scale(1.3); opacity: 0; } }
-#gate { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(2,5,25,.85); }
+#gate, .gatewrap { position: absolute; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; background: rgba(2,5,25,.85); }
 .gcard { background: #fff; color: #10163a; border-radius: 1.2em; padding: 2em 2.4em; width: 44em; max-width: 92%; box-shadow: 0 1em 3em rgba(0,0,0,.6); }
 .gcard h2 { margin: 0 0 .4em; font-size: 2.6em; } .gcard p { font-size: 1.5em; line-height: 1.35; margin: .3em 0; }
 .gcard input { width: 100%; font-size: 2.2em; padding: .35em .5em; border: .1em solid #99a; border-radius: .4em; margin: .4em 0; font-family: inherit; }
@@ -530,6 +530,15 @@ async function unseal(str) {
   const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: unb64(e.iv), additionalData: te.encode(room) }, KEY, unb64(e.ct));
   return { m: JSON.parse(td.decode(pt)) };
 }
+function setPassive(on) {
+  if (PASSIVE === on) return; PASSIVE = on;
+  let box = $("passive");
+  if (on) {
+    stopSpeech(); clearTimeout(pendingTimeout);
+    if (!box) { box = el("div"); box.id = "passive"; box.className = "gatewrap"; box.innerHTML = '<div class="gcard" style="text-align:center"><h2>Студия уже открыта на другом экране</h2><p>Игру ведёт экран, открытый раньше (например, на телевизоре). Этот экран пока только смотрит.</p><button id="claimbtn">Забрать игру на этот экран</button><p style="font-size:1.2em;opacity:.7">Если тот экран закроют, игра сама перейдёт сюда через 20 секунд.</p></div>'; $("frame").append(box); $("claimbtn").onclick = () => { EP = (otherLead ? otherLead.ep : EP) - 1; otherLead = null; setPassive(false); pub(`${BASE_T}/screen`, { on: true, inst: INST, ep: EP, t: Date.now() }, true); setTimeout(() => broadcast(), 600); }; }
+    box.classList.remove("hidden"); setConn("смотрю · игру ведёт другой экран", true);
+  } else { if (box) box.classList.add("hidden"); setConn("в эфире · комната " + room + " · 🔒 по коду"); if (lastMsg) onState(lastMsg); }
+}
 function tapToStart() {
   return new Promise((resolve) => { const g = $("gate"); g.innerHTML = '<div class="gcard" style="text-align:center"><h2>Своя игра</h2><p>Комната <b>' + room + '</b> · код сохранён на этом компьютере.</p><button id="tapbtn">🔊 Включить звук и открыть студию</button><p style="font-size:1.2em;opacity:.7">Сменить код можно под QR-кодом.</p></div>'; g.classList.remove("hidden"); $("tapbtn").onclick = () => { g.classList.add("hidden"); resolve(); }; });
 }
@@ -548,14 +557,17 @@ function playerId() {
   return ROLE === "screen" ? "screen" : id;
 }
 let lastMsg = null, mq = null, brokerIdx = 0, lastStateAt = 0, skew = 0;
+// два экрана в одной комнате (ноутбук + телевизор): ведёт тот, кто открылся раньше (меньший ep); второй ждёт или забирает игру
+const INST = Math.random().toString(36).slice(2, 10); let EP = Date.now(), PASSIVE = false, otherLead = null, otherSeen = 0;
 const G = { seats: [], state: null };
 const knownPids = new Set();
 function stateMsg(pid) { return { type: "state", you: pid, now: Date.now(), connected: knownPids.size, view: G.state ? viewFor(G.state, pid) : null }; }
 function persist() { try { localStorage.setItem("svoya:game:" + room, JSON.stringify(G)); } catch {} }
 function pub(topic, obj, retain) { if (!KEY) return; txq = txq.then(() => seal(obj)).then((p) => { if (mq && mq.connected) { try { mq.publish(topic, p, { qos: 1, retain: Boolean(retain) }); } catch {} } }).catch(() => {}); }
-function broadcast() { persist(); for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, stateMsg(pid), true); const m = stateMsg("screen"); lastMsg = m; onState(m); }
+function broadcast() { persist(); for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, stateMsg(pid), true); pub(`${BASE_T}/game`, { inst: INST, ep: EP, G: { seats: G.seats, state: G.state } }, true); const m = stateMsg("screen"); lastMsg = m; onState(m); }
 function handle(pid, msg, remote) {
   if (!msg || typeof msg !== "object") return;
+  if (PASSIVE && remote) return; // этот экран не ведёт игру
   if (!G.state) G.state = setup([]);
   if (msg.type === "join") {
     const id = String(msg.playerId || "").slice(0, 64); if (!id || id === "screen") return;
@@ -604,7 +616,7 @@ async function hostStart() {
   if (!code) code = await askCode(true); else await tapToStart();
   startAudio();
   setConn("ставлю замок на комнату…");
-  KEY = await deriveKey(code); WILL = await seal("off");
+  KEY = await deriveKey(code); WILL = await seal({ on: false, inst: INST });
   onMq = (topic, m) => { if (topic === `${BASE_T}/up` && m && m.from) handle(String(m.from).slice(0, 64), m.msg, true); };
   const badSent = {};
   onBadKey = (topic, str) => {
@@ -613,8 +625,25 @@ async function hostStart() {
     const now = Date.now(); if (badSent[f] && now - badSent[f] < 4000) return; badSent[f] = now;
     try { mq.publish(`${BASE_T}/down/${f}`, JSON.stringify({ badkey: 1 }), { qos: 1 }); } catch {}
   };
-  mqConnect(() => { setConn("в эфире · комната " + room + " · 🔒 по коду"); mq.subscribe(`${BASE_T}/up`, { qos: 1 }); pub(`${BASE_T}/screen`, "on", true); broadcast(); });
-  setInterval(() => pub(`${BASE_T}/screen`, "on", true), 20000);
+  const beat = () => pub(`${BASE_T}/screen`, { on: true, inst: INST, ep: EP, t: Date.now() }, true);
+  const prevOnMq = onMq;
+  onMq = (topic, m) => {
+    if (topic === `${BASE_T}/screen`) {
+      if (!m || typeof m !== "object" || m.inst === INST) return;
+      if (m.on === false) { if (otherLead && otherLead.inst === m.inst) { otherLead = null; otherSeen = 0; setPassive(false); } return; }
+      if (typeof m.ep !== "number") return;
+      if (m.ep < EP || (m.ep === EP && m.inst < INST)) { otherLead = m; otherSeen = Date.now(); setPassive(true); }
+      return;
+    }
+    if (topic === `${BASE_T}/game`) { // зеркало состояния от ведущего экрана — чтобы пассивный экран показывал то же и мог забрать игру без отката
+      if (!m || m.inst === INST || !m.G || !m.G.state) return;
+      if (PASSIVE || m.ep < EP) { G.seats = m.G.seats; G.state = m.G.state; knownPids.clear(); for (const sid of G.seats) knownPids.add(sid); persist(); if (PASSIVE) { lastMsg = stateMsg("screen"); onState(lastMsg); } }
+      return;
+    }
+    prevOnMq(topic, m);
+  };
+  mqConnect(() => { setConn("в эфире · комната " + room + " · 🔒 по коду"); mq.subscribe([`${BASE_T}/up`, `${BASE_T}/screen`, `${BASE_T}/game`], { qos: 1 }); beat(); setTimeout(() => { if (!PASSIVE) broadcast(); }, 1500); });
+  setInterval(() => { if (!PASSIVE) beat(); if (PASSIVE && otherLead && Date.now() - otherSeen > 20000) { otherLead = null; setPassive(false); toast("Другой экран пропал — игра продолжается здесь"); } }, 5000);
 }
 let myJoin = null;
 async function phoneStart() {
@@ -629,7 +658,7 @@ async function phoneStart() {
   onBadKey = (topic) => { if (topic === `${BASE_T}/screen` || topic === `${BASE_T}/down/${pid}`) setTimeout(wrongCode, 3000); };
   onMq = (topic, m) => {
     gotValid = true;
-    if (topic === `${BASE_T}/screen`) { if (m === "off") setConn("экран студии закрыт — жду…", true); return; }
+    if (topic === `${BASE_T}/screen`) { if (m === "off" || (m && m.on === false)) setConn("экран студии закрыт — жду…", true); return; }
     if (!m) return;
     if (m.type === "state") { lastStateAt = Date.now(); skew = (m.now || Date.now()) - Date.now(); setConn("в эфире"); lastMsg = m; onState(m); }
     else if (m.type === "error") { setConn(m.error, true); setTimeout(() => setConn("в эфире"), 2500); }
@@ -757,7 +786,7 @@ function statusText(v) {
       if (l.kind === "stealRight") return { t: `${name(l.pid)} перехватывает! +${l.delta}`, c: "good" };
       if (l.kind === "nobody") return { t: "Никто не рискнул", c: "" };
       if (l.kind === "timeout" && v.cat) return { t: `${name(l.pid)} — время вышло`, c: "" };
-      return { t: "Правильный ответ:", c: "" }; }
+      return { t: "", c: "" }; }
   }
   return { t: "", c: "" };
 }
@@ -898,6 +927,7 @@ function onStateScreen(m) {
   if (v.phase === "final") { const r = finalResult(v); const w = $("winner"); w.textContent = r.kind === "win" ? `🏆 Побеждает ${r.winners[0].avatar} ${r.winners[0].name} — ${fmtScore(r.winners[0].score)}!` : r.kind === "tie" ? `🏆 Ничья! ${r.winners.map((p) => p.avatar + " " + p.name).join(" и ")}` : r.kind === "nowin" ? "Все в минусе — победила дружба. И ведущий." : "Никто не играл"; renderTable(v, true); $("board").style.display = "none"; }
   renderQuestion(v); $("board").style.display = ["lobby", "board"].includes(v.phase) ? "" : "none";
   renderPlayers(v); renderHostBtns(v); renderDispute(v); applyVolView(v);
+  if (PASSIVE) { $("hostbtns").innerHTML = ""; prevView = v; phaseKey = ""; return; }
   director(v);
 }
 // громкость музыки — общая
