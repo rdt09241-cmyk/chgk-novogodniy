@@ -238,6 +238,19 @@
       @keyframes shake { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-1.5vh) rotate(-3deg); } 75% { transform: translateX(1.5vh) rotate(3deg); } }
       .chair.hero { animation: hero 0.6s ease-in-out 3; }
       @keyframes hero { 0%,100% { transform: scale(1); } 50% { transform: scale(1.12) translateY(-1.5vh); } }
+      #dispute { position: absolute; inset: 0; display: grid; place-items: center; z-index: 12; background: rgba(10,4,2,0.45); pointer-events: none; }
+      #dispute .dcard { background: var(--panel2); border: 0.4vh solid var(--gold); border-radius: 2.4vh; padding: 3vh 4vh; min-width: 50vh; max-width: 80vw; text-align: center; box-shadow: 0 30px 80px rgba(0,0,0,0.7); animation: rise 0.5s cubic-bezier(.2,1.2,.4,1); }
+      #dispute .dhead { font-family: var(--serif); font-size: 3.6vh; color: var(--gold); }
+      #dispute .dtext { font-size: 2.8vh; color: var(--cream); margin: 1.4vh 0 2vh; }
+      #dispute .dtext span { display: block; font-size: 2vh; opacity: 0.8; margin-top: 0.6vh; }
+      #dispute .dvotes { display: flex; gap: 1.6vh; justify-content: center; flex-wrap: wrap; }
+      #dispute .dvotes .v { display: flex; flex-direction: column; align-items: center; gap: 0.5vh; font-size: 1.7vh; color: var(--cream); opacity: 0.55; transition: opacity 0.3s; }
+      #dispute .dvotes .v img { width: 7vh; height: 7vh; border-radius: 50%; object-fit: cover; object-position: top; border: 0.3vh solid var(--gold2); background: #2a1a12; }
+      #dispute .dvotes .v.yes, #dispute .dvotes .v.no { opacity: 1; }
+      #dispute .dvotes .v.yes img { border-color: #4fcf7a; box-shadow: 0 0 1.6vh #4fcf7a; } #dispute .dvotes .v.no img { border-color: #e05a4f; box-shadow: 0 0 1.6vh #e05a4f; }
+      #dispute .dvotes .v b { font-size: 2.4vh; min-height: 3vh; }
+      #dispute .dres { margin-top: 2vh; font-family: var(--serif); font-size: 3.4vh; min-height: 4vh; }
+      #dispute .dres.yes { color: #4fcf7a; } #dispute .dres.no { color: #e05a4f; }
       #toast { position: absolute; top: 16vh; left: 50%; transform: translate(-50%, -2vh); background: var(--panel2); border: 0.3vh solid var(--gold); border-radius: 999px; padding: 1vh 2.6vh; font-size: 2.3vh; font-weight: 800; color: var(--cream); opacity: 0; transition: all 0.4s; z-index: 11; white-space: nowrap; }
       #toast.on { opacity: 1; transform: translate(-50%, 0); }
       #toast b { color: var(--gold); }
@@ -376,6 +389,7 @@
       <canvas id="fxcanvas"></canvas>
       <div id="fxlayer"></div>
       <div id="toast"></div>
+      <div id="dispute" class="hidden"><div class="dcard"><div class="dhead">⚖️ Оспаривает <b id="dname"></b></div><div class="dtext" id="dtext"></div><div class="dvotes" id="dvotes"></div><div class="dres" id="dres"></div></div></div>
       <div id="filebanner" class="hidden"><b>Файл открыт с диска — телефоны так не подключатся.</b><span>Запустите в папке с файлом <code>python3 -m http.server 8000</code> и откройте на телевизоре <code>http://IP-компьютера:8000/…html?role=screen</code>. Или выложите файл на любой хостинг. Код комнаты: <code id="roomcode"></code></span></div>
       <audio id="bgm" loop preload="auto"></audio>
       <audio id="sfx" preload="auto"></audio>
@@ -572,7 +586,7 @@ const QUESTIONS = [
 const FX = { pillow: { cost: 2 }, goose: { cost: 1 }, pig: { cost: 1 } };
 const START_BANK = 3;
 
-const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby"]);
+const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby", "disputeEnd"]);
 
 function hashStr(s) {
   let h = 2166136261;
@@ -673,6 +687,29 @@ function validateAction(state, playerId, action) {
     return { ok: true };
   }
 
+  if (t === "dispute") {
+    if (!p) return { ok: false, error: "сначала представьтесь" };
+    if (state.phase !== "reveal" && state.phase !== "table") return { ok: false, error: "оспорить можно после ответа" };
+    if (state.dispute && !state.dispute.result) return { ok: false, error: "уже идёт голосование" };
+    const key = typeof action.key === "string" ? action.key : keyOf(state);
+    if (!(key === `${state.cur}` || key.startsWith(`${state.cur}.`))) return { ok: false, error: "не тот вопрос" };
+    const sub = state.subs[key] && state.subs[key][playerId];
+    if (!sub) return { ok: false, error: "вы не отвечали" };
+    if (sub.ok) return { ok: false, error: "ответ уже засчитан" };
+    if (sub.disputed) return { ok: false, error: "уже оспаривали" };
+    if (state.order.filter((id) => state.players[id] && id !== playerId).length === 0) return { ok: false, error: "некому голосовать" };
+    return { ok: true };
+  }
+  if (t === "vote") {
+    if (!p) return { ok: false, error: "сначала представьтесь" };
+    const d = state.dispute;
+    if (!d || d.result) return { ok: false, error: "голосования нет" };
+    if (d.pid === playerId) return { ok: false, error: "за себя голосовать нельзя" };
+    if (d.votes[playerId] !== undefined) return { ok: false, error: "вы уже проголосовали" };
+    if (typeof action.yes !== "boolean") return { ok: false, error: "да или нет?" };
+    return { ok: true };
+  }
+
   if (HOST_ACTIONS.has(t)) {
     if (state.host !== playerId && !p) return { ok: false, error: "сначала представьтесь" };
     const ph = state.phase;
@@ -702,6 +739,7 @@ function validateAction(state, playerId, action) {
         if (typeof action.ok !== "boolean") return { ok: false, error: "ok?" };
         return { ok: true };
       }
+      case "disputeEnd": return state.dispute && !state.dispute.result ? { ok: true } : { ok: false, error: "голосования нет" };
       case "table": return ph === "reveal" ? { ok: true } : { ok: false, error: "сначала ответ" };
       case "next": return ph === "table" ? { ok: true } : { ok: false, error: "сначала таблица" };
       case "finish": return ph !== "lobby" ? { ok: true } : { ok: false, error: "игра не началась" };
@@ -719,6 +757,33 @@ function isCorrect(q, subIdx, sub) {
   if (q.options) return sub.choice === q.answerIdx;
   const n = normalize(sub.text);
   return q.accept.some((a) => n.includes(normalize(a)));
+}
+
+// Спор: большинство или ровно половина «да» среди остальных игроков — ответ засчитывается.
+function resolveDispute(s, force) {
+  const d = s.dispute;
+  if (!d || d.result) return s;
+  const voters = s.order.filter((id) => s.players[id] && id !== d.pid);
+  const total = voters.length;
+  const yes = voters.filter((id) => d.votes[id] === true).length;
+  const no = voters.filter((id) => d.votes[id] === false).length;
+  let result = null;
+  if (yes * 2 >= total) result = "yes";
+  else if (no * 2 > total) result = "no";
+  else if (force || yes + no >= total) result = yes >= no ? "yes" : "no";
+  if (!result) return s;
+  s.dispute = { ...d, result, yes, no, total };
+  if (result === "yes") {
+    const bucket = { ...(s.subs[d.key] || {}) };
+    const prev = bucket[d.pid];
+    if (prev && !prev.ok) {
+      bucket[d.pid] = { ...prev, ok: true, byVote: true };
+      s.subs[d.key] = bucket;
+      s.players[d.pid] = { ...s.players[d.pid], score: s.players[d.pid].score + 1 };
+      s.lastDelta = { ...s.lastDelta, [d.pid]: (s.lastDelta[d.pid] || 0) + 1 };
+    }
+  }
+  return s;
 }
 
 function applyAction(state, playerId, action) {
@@ -756,6 +821,19 @@ function applyAction(state, playerId, action) {
   if (t === "pspin") {
     return applyAction(s, s.host, { t: "spin" });
   }
+  if (t === "dispute") {
+    const key = typeof action.key === "string" ? action.key : keyOf(s);
+    const bucket = { ...(s.subs[key] || {}) };
+    bucket[playerId] = { ...bucket[playerId], disputed: true };
+    s.subs[key] = bucket;
+    s.disputeN = (s.disputeN || 0) + 1;
+    s.dispute = { n: s.disputeN, pid: playerId, key, text: bucket[playerId].text !== undefined ? bucket[playerId].text : (q && q.options ? q.options[bucket[playerId].choice] : ""), votes: {}, result: null };
+    return s;
+  }
+  if (t === "vote") {
+    s.dispute = { ...s.dispute, votes: { ...s.dispute.votes, [playerId]: action.yes } };
+    return resolveDispute(s, false);
+  }
   switch (t) {
     case "lobby":
       s.phase = "lobby";
@@ -764,6 +842,7 @@ function applyAction(state, playerId, action) {
       s.phase = "wheel";
       return s;
     case "spin": {
+      s.dispute = null;
       const left = QUESTIONS.map((_, i) => i).filter((i) => !s.asked.includes(i));
       s.seed = nextSeed(s.seed);
       const pick = left[s.seed % left.length];
@@ -834,6 +913,8 @@ function applyAction(state, playerId, action) {
       s.lastDelta[action.pid] = (s.lastDelta[action.pid] || 0) + d;
       return s;
     }
+    case "disputeEnd":
+      return resolveDispute(s, true);
     case "table":
       s.phase = "table";
       return s;
@@ -884,7 +965,7 @@ function viewFor(state, playerId) {
       subs[k] = {};
       for (const pid of Object.keys(bucket)) {
         const b = bucket[pid];
-        subs[k][pid] = { text: b.text !== undefined ? b.text : (q.options ? q.options[b.choice] : ""), ok: b.ok, bonus: Boolean(b.bonus), n: b.n };
+        subs[k][pid] = { text: b.text !== undefined ? b.text : (q.options ? q.options[b.choice] : ""), ok: b.ok, bonus: Boolean(b.bonus), n: b.n, disputed: Boolean(b.disputed), byVote: Boolean(b.byVote) };
       }
     }
   }
@@ -911,6 +992,7 @@ function viewFor(state, playerId) {
     spinner: spinnerOf(state),
     spinBy: state.spinBy || null,
     spinPower: state.spinPower || 0,
+    dispute: state.dispute ? { ...state.dispute, voters: state.order.filter((id) => state.players[id] && id !== state.dispute.pid), myVote: state.dispute.votes[playerId] } : null,
   };
 }
 
@@ -1269,10 +1351,36 @@ function playFx(fx, view) {
   }
 }
 
+// ⚖️ Спор: панель на экране — кто оспаривает, какой ответ, как голосуют остальные
+let lastDisputeN = 0, disputeTimer = 0;
+function renderDispute(view) {
+  const box = $("dispute"), d = view.dispute;
+  if (!d) { box.classList.add("hidden"); return; }
+  const from = view.players[d.pid]; if (!from) { box.classList.add("hidden"); return; }
+  if (d.n !== lastDisputeN) { lastDisputeN = d.n; clearTimeout(disputeTimer); box.classList.remove("hidden"); playSfx(A.sfx.fight); toast([el("b", "", `${from.name} оспаривает ответ!`)]); }
+  if (box.classList.contains("hidden")) return;
+  $("dname").textContent = from.name;
+  const dt = $("dtext"); dt.textContent = `«${d.text}»`; dt.append(el("span", "", `правильный ответ: ${view.question?.answer || ""} · остальные знатоки голосуют на телефонах`));
+  const dv = $("dvotes"); dv.innerHTML = "";
+  for (const pid of d.voters) {
+    const p = view.players[pid]; if (!p) continue;
+    const v = d.votes[pid];
+    const w = el("div", "v" + (v === true ? " yes" : v === false ? " no" : ""));
+    const im = el("img"); im.src = charImg(p.char); im.alt = "";
+    w.append(im, el("b", "", v === true ? "ДА" : v === false ? "НЕТ" : "…"), el("span", "", p.name));
+    dv.append(w);
+  }
+  const dr = $("dres"); dr.className = "dres" + (d.result ? " " + d.result : "");
+  if (d.result) {
+    dr.textContent = d.result === "yes" ? `Засчитано! ${from.name} +1 (да ${d.yes} · нет ${d.no})` : `Не засчитано (да ${d.yes} · нет ${d.no})`;
+    if (!disputeTimer) { disputeTimer = setTimeout(() => { box.classList.add("hidden"); disputeTimer = 0; }, 6000); if (d.result === "yes") { say(AUDIO.right); const ch = chairRect(d.pid); if (ch) { ch.el.classList.remove("jump"); void ch.el.offsetWidth; ch.el.classList.add("jump"); } } else say(AUDIO.alas); }
+  } else dr.textContent = `да ${Object.values(d.votes).filter((x) => x === true).length} · нет ${Object.values(d.votes).filter((x) => x === false).length} из ${d.voters.length}`;
+}
 function hostActions(view) {
   const q = view.question;
   const list = [];
   const add = (label, action, secondary, disabled) => list.push({ label, action, secondary: Boolean(secondary), disabled: Boolean(disabled) });
+  if (view.dispute && !view.dispute.result) { add("⚖️ Завершить голосование", { t: "disputeEnd" }); return list; }
   switch (view.phase) {
     case "lobby": add("▶ Начать игру", { t: "start" }); break;
     case "wheel": add("🎯 Крутить волчок", { t: "spin" }); add("Закончить игру", { t: "finish" }, true); break;
@@ -1489,6 +1597,7 @@ function onStateScreen(msg) {
   $("counter").textContent = view.phase === "lobby" ? "" : `Вопрос ${Math.min(view.asked.length, view.total)} из ${view.total}`;
   lastView = view; renderChairs(view);
   hostButtons(view);
+  renderDispute(view);
   if (view.fx && view.fx.n !== lastFxN) { const first = lastFxN === 0 && prev.phase === null; lastFxN = view.fx.n; if (!first) playFx(view.fx, view); }
 
   const changed = view.phase !== prev.phase || view.cur !== prev.cur;
@@ -1723,6 +1832,37 @@ function renderFxButtons(view, pid) {
   row.append(bP, bG, bS); box.append(row);
   box.append(el("div", "fxhint", "Подушки — вся студия дерётся с Дедом Морозом · Гусь — из-за кулис высовывают гуся · Свинья — с другой стороны свинью. Так знатоки подначивают друг друга. Каждое нажатие стоит очки."));
 }
+// ⚖️ Спор на телефоне: кнопка «Оспорить» у того, чей ответ не засчитан; «Да / Нет» — у остальных
+function disputeNodes(view, pid) {
+  const nodes = [], d = view.dispute, q = view.question;
+  if (d && !d.result) {
+    const from = view.players[d.pid];
+    if (d.pid === pid) nodes.push(el("div", "pcard dcard", `⚖️ Вы оспариваете ответ «${d.text}». Остальные голосуют: да ${Object.values(d.votes).filter((x) => x === true).length} · нет ${Object.values(d.votes).filter((x) => x === false).length} из ${d.voters.length}.`));
+    else if (d.voters.includes(pid) && d.myVote === undefined) {
+      const card = el("div", "pcard dcard");
+      card.append(el("h2", "", `⚖️ ${from?.name || "Игрок"} оспаривает`), el("div", "pq", `Ответ: «${d.text}»`), el("div", "mini", `Правильный ответ: ${q?.answer || ""}. Засчитать по смыслу?`));
+      const row = el("div", "fxrow");
+      const y = el("button", "big", "👍 Да, засчитать"), n = el("button", "big secondary", "👎 Нет");
+      y.onclick = () => { y.disabled = n.disabled = true; act({ t: "vote", yes: true }); };
+      n.onclick = () => { y.disabled = n.disabled = true; act({ t: "vote", yes: false }); };
+      row.append(y, n); card.append(row); nodes.push(card);
+    } else nodes.push(el("div", "mini", `⚖️ ${from?.name || "Игрок"} оспаривает ответ «${d.text}» — идёт голосование.`));
+    return nodes;
+  }
+  if (d && d.result && d.n !== pDisputeShown) { pDisputeShown = d.n; }
+  if (d && d.result) nodes.push(el("div", "mini", d.result === "yes" ? `⚖️ Спор ${view.players[d.pid]?.name || ""}: засчитано (да ${d.yes} · нет ${d.no}).` : `⚖️ Спор ${view.players[d.pid]?.name || ""}: не засчитано (да ${d.yes} · нет ${d.no}).`));
+  const keys = Object.keys(view.subs || {});
+  for (const k of keys) {
+    const s = view.subs[k][pid];
+    if (!s || s.ok || s.disputed) continue;
+    if (view.order.filter((id) => view.players[id] && id !== pid).length === 0) continue;
+    const b = el("button", "big secondary", keys.length > 1 ? `⚖️ Оспорить ответ ${Number(k.split(".")[1]) + 1}: «${s.text}»` : `⚖️ Оспорить: «${s.text}»`);
+    b.onclick = () => { if (!confirm("Вынести ваш ответ на голосование остальных знатоков?")) return; b.disabled = true; act({ t: "dispute", key: k }); };
+    nodes.push(b, el("div", "mini", "Если большинство (или ровно половина) остальных скажет «да» — очко засчитают."));
+  }
+  return nodes;
+}
+let pDisputeShown = 0;
 function renderPult(view) {
   const row = $("pultrow"); row.innerHTML = "";
   const acts = hostActions(view);
@@ -1812,10 +1952,11 @@ function onStatePhone(msg) {
       const delta = view.lastDelta?.[pid] || 0;
       nodes.push(el("div", "result " + (delta > 0 ? "ok" : "no"), delta > 0 ? `Верно! +${delta}` : "Увы, в этот раз мимо"));
       if (q.after) nodes.push(el("div", "mini", q.after));
+      nodes.push(...disputeNodes(view, pid));
       set(...nodes);
       break;
     }
-    case "table": { const h = el("h2", "", "Счёт"); const rows = el("div", "ptable"); set(h, rows); renderRows(rows, view, true, pid);
+    case "table": { const h = el("h2", "", "Счёт"); const rows = el("div", "ptable"); set(h, rows); renderRows(rows, view, true, pid); main.append(...disputeNodes(view, pid));
       if (view.spinner === pid && view.asked.length < view.total) { const b = el("button", "big spin", "🎯 Крутить волчок — ваша очередь!"); b.onclick = () => { b.disabled = true; b.textContent = "Крутится…"; act({ t: "pspin" }); }; main.append(b); }
       break; }
     case "final": {
