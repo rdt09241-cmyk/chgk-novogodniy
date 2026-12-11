@@ -190,6 +190,16 @@
       #final .winner.snow img { width: 28vh; height: 15.75vh; object-fit: cover; }
       #final .winner span { max-width: 60vh; display: block; }
       #finaltable { width: 56vw; margin: 0 auto; }
+      /* 6–8 игроков: компактные строки, чтобы таблица не уходила под нижнюю панель */
+      #rows.many .row, #finaltable.many .row { padding: 0.45vh 0.4vh; font-size: 2.3vh; gap: 1.4vh; }
+      #rows.many .row img, #finaltable.many .row img { width: 4.6vh; height: 4.6vh; }
+      #rows.many .row .rank, #finaltable.many .row .rank { font-size: 2.6vh; }
+      #rows.many .row .score, #finaltable.many .row .score { font-size: 2.8vh; }
+      #final.many h1 { font-size: 5vh; }
+      #final.many .winner { margin: 1.4vh 0; padding: 1.4vh 3vh; }
+      #final.many .winner img { width: 12vh; height: 15vh; }
+      #final.many .winner.tie .imgs img { width: 8vh; height: 10vh; }
+      #final.many .winner.snow img { width: 22vh; height: 12.4vh; }
 
       /* characters row */
       #chairs { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
@@ -2010,6 +2020,7 @@ function renderRows(container, view, showDelta, mePid) {
     r.append(el("div", "score", String(p.score)));
     container.append(r);
   });
+  container.classList.toggle("many", container.children.length > 5);
 }
 
 // ═══════════════════════════ SCREEN ═══════════════════════════
@@ -2765,6 +2776,7 @@ function onStateScreen(msg) {
         const img = el("img"); img.src = (A.viewers && A.viewers["99"]) || ""; img.alt = ""; w.append(img);
         const d = el("div"); d.append(el("b", "", "Победили телезрители!"), el("span", "", "Знатоки не дали ни одного верного ответа — Хрустальная ёлка уезжает к снеговикам в Дедморозовку ☃️")); w.append(d);
       }
+      $("final").classList.toggle("many", standings(view).length > 5);
       $("finaltable").classList.remove("hidden");
       renderRows($("finaltable"), view, false);
       break;
