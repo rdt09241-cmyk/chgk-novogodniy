@@ -3020,9 +3020,10 @@ function onStatePhone(msg) {
 
   const main = $("pmain");
   const q = view.question;
-  const changed = view.phase !== pprev.phase || view.cur !== pprev.cur || (q?.sub?.i ?? -1) !== pprev.sub;
+  const rulesKey = view.rules ? view.rules.n : 0;
+  const changed = view.phase !== pprev.phase || view.cur !== pprev.cur || (q?.sub?.i ?? -1) !== pprev.sub || rulesKey !== (pprev.rules || 0);
   if (!changed && view.phase === "wheel" && view.spinner === pid && !main.querySelector(".spin")) { /* очередь дошла до меня */ }
-  else if (!changed && view.phase !== "think" && view.phase !== "table" && view.phase !== "reveal") { pprev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 }; return; }
+  else if (!changed && view.phase !== "think" && view.phase !== "table" && view.phase !== "reveal") { pprev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1, rules: rulesKey }; return; }
   if (changed) { main.innerHTML = ""; cancelAnimationFrame(pRaf); }
 
   const set = (...nodes) => { main.innerHTML = ""; main.append(...nodes); };
@@ -3096,7 +3097,7 @@ function onStatePhone(msg) {
       break;
     }
   }
-  pprev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 };
+  pprev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1, rules: rulesKey };
 }
 
 function onState(msg) { if (ROLE === "screen") onStateScreen(msg); else onStatePhone(msg); }
