@@ -169,6 +169,10 @@
       #final .winner img { width: 16vh; height: 20vh; object-fit: cover; object-position: top; background: #2a1a12; border-radius: 1.4vh; border: 0.3vh solid var(--gold); }
       #final .winner b { font-family: var(--serif); font-size: 4.6vh; display: block; }
       #final .winner span { font-size: 2.4vh; color: var(--dim); }
+      #final .winner.tie .imgs { display: flex; gap: 1vh; }
+      #final .winner.tie .imgs img { width: 10vh; height: 12.5vh; }
+      #final .winner.snow img { width: 28vh; height: 15.75vh; object-fit: cover; }
+      #final .winner span { max-width: 60vh; display: block; }
       #finaltable { width: 56vw; margin: 0 auto; }
 
       /* characters row */
@@ -513,9 +517,9 @@ const QUESTIONS = [
     "text": "В 1886 году аптекарь из Атланты Джон Пембертон сварил сироп от головной боли, усталости и нервов и продавал его в аптеке по пять центов за стакан, разбавляя газированной водой. Сегодня ЭТО продают два миллиарда стаканов в день. Что принесли в студию?",
     "accept": [
       "кока",
-      "кола",
       "coca",
-      "cola"
+      "=кола",
+      "=cola"
     ],
     "answer": "Кока-кола",
     "after": "Первые годы кока-кола продавалась только в аптеках как «тоник для нервов». Пембертон умер в 1888-м, продав рецепт за гроши.",
@@ -556,10 +560,9 @@ const QUESTIONS = [
     "title": "Чёрный ящик",
     "text": "Один сайт перевёл английское словосочетание из двух слов так: «Дорожные рабочие — евреи». То, что это словосочетание означает на самом деле, лежит в чёрном ящике. Что в ящике?",
     "accept": [
-      "апельсинов",
-      "сок",
+      "апельсин",
       "orange",
-      "juice",
+      "=сок",
       "джус"
     ],
     "answer": "Апельсиновый сок",
@@ -945,6 +948,8 @@ const QUESTIONS = [
     "text": "Огромную глыбу каррарского мрамора начали обрабатывать в 1464 году, но два скульптора один за другим отказались от неё: слишком узкая и с трещинами. Почти сорок лет она лежала во дворе собора, пока 26-летний мастер не взялся за неё и за три года не сделал из неё пятиметрового юношу с пращой. Назовите мастера или юношу.",
     "accept": [
       "микеланджел",
+      "микельанджел",
+      "буонарроти",
       "давид",
       "michelangel",
       "david"
@@ -974,7 +979,9 @@ const QUESTIONS = [
     "accept": [
       "паук",
       "spider",
-      "паркер"
+      "паркер",
+      "спайдер",
+      "спайди"
     ],
     "answer": "Человек-паук",
     "after": "Amazing Fantasy № 15, август 1962-го. Номер разошёлся рекордно, и через полгода у героя появился собственный журнал.",
@@ -1004,7 +1011,8 @@ const QUESTIONS = [
       "железн",
       "старк",
       "iron",
-      "тони"
+      "тони",
+      "айрон"
     ],
     "answer": "Железный человек (Тони Старк)",
     "after": "Iron Man появился в 1963 году. Стэн Ли считал его своим самым рискованным героем — и одним из самых удачных.",
@@ -1068,6 +1076,7 @@ function normalize(s) {
   return String(s || "")
     .toLowerCase()
     .replace(/ё/g, "е")
+    .replace(/π/g, " пи ")
     .replace(/[\u0591-\u05c7]/g, "")
     .replace(/[^a-zа-я0-9\u05d0-\u05ea ]+/g, " ")
     .replace(/\s+/g, " ")
@@ -1271,7 +1280,7 @@ function resolveDispute(s, force) {
     if (prev && !prev.ok) {
       bucket[d.pid] = { ...prev, ok: true, byVote: true };
       s.subs[d.key] = bucket;
-      s.players[d.pid] = { ...s.players[d.pid], score: s.players[d.pid].score + 1 };
+      s.players[d.pid] = { ...s.players[d.pid], score: s.players[d.pid].score + 1, right: (s.players[d.pid].right || 0) + 1 };
       s.lastDelta = { ...s.lastDelta, [d.pid]: (s.lastDelta[d.pid] || 0) + 1 };
     }
   }
@@ -1413,6 +1422,9 @@ function applyAction(state, playerId, action) {
       for (const pid of Object.keys(delta)) {
         if (s.players[pid]) s.players[pid] = { ...s.players[pid], score: s.players[pid].score + delta[pid] };
       }
+      for (const key of keys) for (const pid of Object.keys(s.subs[key] || {})) {
+        if (s.subs[key][pid].ok && s.players[pid]) s.players[pid] = { ...s.players[pid], right: (s.players[pid].right || 0) + 1 };
+      }
       s.lastDelta = delta;
       s.phase = "reveal";
       return s;
@@ -1425,7 +1437,7 @@ function applyAction(state, playerId, action) {
       bucket[action.pid] = { ...prev, ok: action.ok, manual: true };
       s.subs[key] = bucket;
       const d = action.ok ? 1 : -1;
-      s.players[action.pid] = { ...s.players[action.pid], score: s.players[action.pid].score + d };
+      s.players[action.pid] = { ...s.players[action.pid], score: s.players[action.pid].score + d, right: Math.max(0, (s.players[action.pid].right || 0) + d) };
       s.lastDelta[action.pid] = (s.lastDelta[action.pid] || 0) + d;
       return s;
     }
@@ -1460,7 +1472,7 @@ function viewFor(state, playerId) {
   for (const pid of Object.keys(state.players)) {
     const p = state.players[pid];
     players[pid] = {
-      name: p.name, char: p.char, score: p.score, firsts: p.firsts || 0, fxUsed: p.fxUsed || 0,
+      name: p.name, char: p.char, score: p.score, firsts: p.firsts || 0, fxUsed: p.fxUsed || 0, right: p.right || 0,
       answered: Boolean(key && state.subs[key] && state.subs[key][pid]),
     };
   }
@@ -1738,6 +1750,15 @@ function standings(view) {
   list.forEach((p, i) => { if (p.score !== prev) { rank = i + 1; prev = p.score; } p.rank = rank; });
   return list;
 }
+// Итог игры: победитель, ничья (несколько с одинаковым лучшим счётом) или «никто не ответил» — ёлка уезжает к снеговикам
+function finalResult(view) {
+  const st = standings(view);
+  if (!st.length) return { st, kind: "empty", winners: [] };
+  if (st.every((p) => !p.right)) return { st, kind: "snowmen", winners: [] };
+  const winners = st.filter((p) => p.score === st[0].score);
+  return { st, kind: winners.length > 1 ? "tie" : "win", winners };
+}
+const namesList = (arr) => arr.length <= 1 ? (arr[0] || "") : arr.slice(0, -1).join(", ") + " и " + arr[arr.length - 1];
 function renderRows(container, view, showDelta, mePid) {
   container.innerHTML = "";
   standings(view).forEach((p, i) => {
@@ -2359,11 +2380,20 @@ function onStateScreen(msg) {
       const st = standings(view);
       if (changed) { setBgVideo(ASSETS.video.final); stopVoice(); stopBubbles(); stopTimer(); $("cheer").classList.remove("on");
         if (A.video.dedmoroz) { if (A.host && A.host.dm) say(A.host.dm); playStage(A.video.dedmoroz, "Дед Мороз в студии!", () => say(AUDIO.final), 10000, true); } else say(AUDIO.final); }
-      const w = $("winner"); w.innerHTML = "";
-      if (st.length) {
-        const top = st[0];
+      const w = $("winner"); w.innerHTML = ""; w.className = "winner";
+      const fr = finalResult(view);
+      if (fr.kind === "win") {
+        const top = fr.winners[0];
         const img = el("img"); img.src = charImg(top.char); w.append(img);
         const d = el("div"); d.append(el("b", "", top.name), el("span", "", `${top.score} очк. · Хрустальная ёлка · ${CHARS[top.char]?.name || ""}`)); w.append(d);
+      } else if (fr.kind === "tie") {
+        w.classList.add("tie");
+        const imgs = el("div", "imgs"); for (const p of fr.winners) { const im = el("img"); im.src = charImg(p.char); im.alt = ""; imgs.append(im); } w.append(imgs);
+        const d = el("div"); d.append(el("b", "", "Ничья!"), el("span", "", `${namesList(fr.winners.map((p) => p.name))} — по ${fr.winners[0].score} очк. Хрустальная ёлка — на всех!`)); w.append(d);
+      } else if (fr.kind === "snowmen") {
+        w.classList.add("snow");
+        const img = el("img"); img.src = (A.viewers && A.viewers["99"]) || ""; img.alt = ""; w.append(img);
+        const d = el("div"); d.append(el("b", "", "Победили телезрители!"), el("span", "", "Знатоки не ответили ни на один вопрос — Хрустальная ёлка уезжает к снеговикам в Дедморозовку ☃️")); w.append(d);
       }
       $("finaltable").classList.remove("hidden");
       renderRows($("finaltable"), view, false);
@@ -2601,9 +2631,12 @@ function onStatePhone(msg) {
       if (view.spinner === pid && !view.roundDone) { const b = el("button", "big spin", "🎯 Крутить волчок — ваша очередь!"); b.onclick = () => { b.disabled = true; b.textContent = "Крутится…"; act({ t: "pspin" }); }; main.append(b); }
       break; }
     case "final": {
-      const w = st[0];
+      const fr = finalResult(view);
       const nodes = [el("h2", "", "Игра окончена!")];
-      if (w) nodes.push(el("div", "result " + (w.pid === pid ? "ok" : ""), w.pid === pid ? "Вы — лучший знаток вечера! 🎄" : `Хрустальная ёлка — у ${w.name}`));
+      const mine = fr.winners.some((p) => p.pid === pid);
+      if (fr.kind === "win") nodes.push(el("div", "result " + (mine ? "ok" : ""), mine ? "Вы — лучший знаток вечера! 🎄" : `Хрустальная ёлка — у ${fr.winners[0].name}`));
+      else if (fr.kind === "tie") nodes.push(el("div", "result " + (mine ? "ok" : ""), mine ? `Ничья — и вы среди победителей! 🎄 (${namesList(fr.winners.map((p) => p.name))})` : `Ничья: ёлка у ${namesList(fr.winners.map((p) => p.name))}`));
+      else if (fr.kind === "snowmen") nodes.push(el("div", "result", "Победили телезрители: никто не ответил правильно — ёлка уехала к снеговикам ☃️"));
       const rows = el("div", "ptable"); nodes.push(rows); set(...nodes); renderRows(rows, view, false, pid);
       break;
     }
