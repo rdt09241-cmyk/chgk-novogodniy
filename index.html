@@ -2313,7 +2313,7 @@ function playFx(fx, view) {
 }
 
 // ⚖️ Спор: панель на экране — кто оспаривает, какой ответ, как голосуют остальные
-let lastDisputeN = 0, disputeTimer = 0, dispTurn = 0;
+let lastDisputeN = 0, disputeTimer = 0; const dispTurn = {};
 function renderDispute(view) {
   const box = $("dispute"), d = view.dispute;
   if (!d) { box.classList.add("hidden"); return; }
@@ -2334,7 +2334,7 @@ function renderDispute(view) {
   const dr = $("dres"); dr.className = "dres" + (d.result ? " " + d.result : "");
   if (d.result) {
     dr.textContent = d.result === "yes" ? `Засчитано! ${from.name} +1 (да ${d.yes} · нет ${d.no})` : `Не засчитано (да ${d.yes} · нет ${d.no})`;
-    if (!disputeTimer) { disputeTimer = setTimeout(() => { box.classList.add("hidden"); disputeTimer = 0; }, 6000); const DS = (A.host2 && A.host2.disp) || {}, dline = (arr) => (arr && arr.length ? arr[dispTurn++ % arr.length] : null); // итог спора — обращаемся к одному игроку
+    if (!disputeTimer) { disputeTimer = setTimeout(() => { box.classList.add("hidden"); disputeTimer = 0; }, 6000); const DS = (A.host2 && A.host2.disp) || {}, dline = (arr) => { if (!arr || !arr.length) return null; const k = arr === DS.yes ? "y" : "n"; dispTurn[k] = (dispTurn[k] || 0) + 1; return arr[(dispTurn[k] - 1) % arr.length]; }; // итог спора — обращаемся к одному игроку
       if (d.result === "yes") { say(dline(DS.yes) || AUDIO.right); const ch = chairRect(d.pid); if (ch) { ch.el.classList.remove("jump"); void ch.el.offsetWidth; ch.el.classList.add("jump"); } } else say(dline(DS.no) || AUDIO.alas); }
   } else dr.textContent = `да ${Object.values(d.votes).filter((x) => x === true).length} · нет ${Object.values(d.votes).filter((x) => x === false).length} из ${d.voters.length}`;
 }
