@@ -1309,6 +1309,8 @@ function applyAction(state, playerId, action) {
       s.phase = "lobby";
       return s;
     case "start":
+      // случайная «соль» с нажатия кнопки — чтобы каждая новая игра раскладывала конверты по-новому
+      if (Number.isFinite(action.salt)) s.seed = hashStr(`${s.seed}:${action.salt}`);
       s.deck = makeDeck(s);
       s.round = 1;
       s.slot = null;
@@ -1908,7 +1910,7 @@ function hostActions(view) {
   const add = (label, action, secondary, disabled) => list.push({ label, action, secondary: Boolean(secondary), disabled: Boolean(disabled) });
   if (view.dispute && !view.dispute.result) { add("⚖️ Завершить голосование", { t: "disputeEnd" }); return list; }
   switch (view.phase) {
-    case "lobby": add("▶ Начать игру", { t: "start" }); break;
+    case "lobby": add("▶ Начать игру", { t: "start", salt: Math.floor(Math.random() * 1e9) }); break;
     case "wheel": add("🎯 Крутить волчок", { t: "spin" }); add("Закончить игру", { t: "finish" }, true); break;
     case "spun": add("📜 Читать вопрос", { t: "read" }); break;
     case "question": if (q && q.kind === "greet") add("🎄 К итогам", { t: "greetDone" }); else add("⏱ Минута!", { t: "think" }); break;
