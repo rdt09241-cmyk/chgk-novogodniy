@@ -638,9 +638,11 @@ function setPassive(on) {
 }
 function newRoom(ask) {
   if (ask && !confirm("Новая комната: все игроки прошлой игры исчезнут, телефонам нужно будет заново отсканировать QR-код. Продолжить?")) return;
-  try { pub(`${BASE_T}/screen`, { on: false, inst: INST }, true); for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, { type: "state", you: pid, now: Date.now(), view: null, closed: true }, true); } catch {}
+  CLOSING = true; stopSpeech(); clearTimeout(pendingTimeout); // больше ничего не обрабатываем и не сохраняем
+  try { pub(`${BASE_T}/screen`, { on: false, closed: true, inst: INST }, true); for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, { type: "state", you: pid, now: Date.now(), view: null, closed: true }, true); pub(`${BASE_T}/game`, { inst: INST, ep: 0, G: null, closed: true }, true); } catch {}
   try { localStorage.removeItem("svoya:game:" + room); localStorage.removeItem(CODE_KEY); localStorage.removeItem("svoya:room"); } catch {}
-  setTimeout(() => { location.href = location.pathname + "?role=screen"; }, 400);
+  setConn("закрываю комнату…");
+  txq.then(() => new Promise((r) => setTimeout(r, 1500))).then(() => { try { mq && mq.end(false, {}, () => { location.href = location.pathname + "?role=screen"; }); } catch { location.href = location.pathname + "?role=screen"; } setTimeout(() => { location.href = location.pathname + "?role=screen"; }, 2500); });
 }
 function tapToStart() {
   const n = G.state ? G.state.order.length : 0; const names = n ? G.state.order.map((p) => G.state.players[p].avatar + " " + G.state.players[p].name).join(", ") : "";
@@ -662,16 +664,16 @@ function playerId() {
 }
 let lastMsg = null, mq = null, brokerIdx = 0, lastStateAt = 0, skew = 0;
 // два экрана в одной комнате (ноутбук + телевизор): ведёт тот, кто открылся раньше (меньший ep); второй ждёт или забирает игру
-const INST = Math.random().toString(36).slice(2, 10); let EP = Date.now(), PASSIVE = false, otherLead = null, otherSeen = 0;
+const INST = Math.random().toString(36).slice(2, 10); let EP = Date.now(), PASSIVE = false, CLOSING = false, otherLead = null, otherSeen = 0;
 const G = { seats: [], state: null };
 const knownPids = new Set(); const lastSeen = {};
 function stateMsg(pid) { return { type: "state", you: pid, now: Date.now(), connected: knownPids.size, view: G.state ? viewFor(G.state, pid) : null }; }
-function persist() { try { localStorage.setItem("svoya:game:" + room, JSON.stringify(G)); } catch {} }
+function persist() { if (CLOSING) return; try { localStorage.setItem("svoya:game:" + room, JSON.stringify(G)); } catch {} }
 function pub(topic, obj, retain) { if (!KEY) return; txq = txq.then(() => seal(obj)).then((p) => { if (mq && mq.connected) { try { mq.publish(topic, p, { qos: 1, retain: Boolean(retain) }); } catch {} } }).catch(() => {}); }
 function broadcast() { persist(); for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, stateMsg(pid), true); pub(`${BASE_T}/game`, { inst: INST, ep: EP, G: { seats: G.seats, state: G.state } }, true); const m = stateMsg("screen"); lastMsg = m; onState(m); }
 function handle(pid, msg, remote) {
   if (!msg || typeof msg !== "object") return;
-  if (PASSIVE && remote) return; // этот экран не ведёт игру
+  if (CLOSING || (PASSIVE && remote)) return; // этот экран не ведёт игру
   if (!G.state) G.state = setup([]);
   if (msg.type === "ping") { if (remote) { knownPids.add(pid); lastSeen[pid] = Date.now(); } return; }
   if (msg.type === "join") {
@@ -765,7 +767,7 @@ async function phoneStart() {
   onBadKey = (topic) => { if (topic === `${BASE_T}/screen` || topic === `${BASE_T}/down/${pid}`) setTimeout(wrongCode, 3000); };
   onMq = (topic, m) => {
     gotValid = true;
-    if (topic === `${BASE_T}/screen`) { if (m === "off" || (m && m.on === false)) setConn("экран студии закрыт — жду…", true); return; }
+    if (topic === `${BASE_T}/screen`) { if (m && m.closed) { setConn("эта комната закрыта — отсканируйте новый QR-код", true); $("pgame").classList.add("hidden"); } else if (m === "off" || (m && m.on === false)) setConn("экран студии закрыт — жду…", true); return; }
     if (!m) return;
     if (m.type === "state") { if (m.closed) { setConn("эта комната закрыта — отсканируйте новый QR-код", true); $("pgame").classList.add("hidden"); return; } lastStateAt = Date.now(); skew = (m.now || Date.now()) - Date.now(); setConn("в эфире"); lastMsg = m; onState(m); }
     else if (m.type === "error") { setConn(m.error, true); setTimeout(() => setConn("в эфире"), 2500); }
