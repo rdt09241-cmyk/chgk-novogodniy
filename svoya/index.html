@@ -252,7 +252,7 @@ button.big.red { background: linear-gradient(180deg, #ff5c70, #c0162a); color: #
   <div id="pgame" class="hidden">
     <div class="pcard" id="me"></div>
     <div class="pcard" id="pmain"></div>
-    <div class="pcard" id="ppult"><h2>Пульт</h2><div class="pultrow" id="pultrow"></div><div class="pvol"><span>🎵 Музыка</span><input type="range" id="pmusicvol" min="0" max="100" step="1" /><b id="pmusicvoln"></b></div><div class="mini">Гусь и свинья — бесплатно, но не когда говорит ведущий. Подушки — −100.</div></div>
+    <div class="pcard" id="ppult"><h2>Пульт</h2><div class="pultrow" id="pultrow"></div><div class="pvol"><span>🎵 Музыка</span><input type="range" id="pmusicvol" min="0" max="100" step="1" /><b id="pmusicvoln"></b></div><div class="mini">Гусь и свинья — бесплатно; пока говорит ведущий, шутка ждёт в очереди. Подушки — −100.</div></div>
   </div>
   <div class="screenlink">Экран студии: <a id="screenlink" href="#">открыть на телевизоре</a></div>
 </div>
@@ -285,7 +285,7 @@ function setup(seats) {
     v: 1, seq: 0, status: "lobby", order: [], players: {},
     round: 0, done: {}, turnIdx: 0, phase: "lobby",
     q: null, picker: null, answerer: null, cat: false, tried: [], attempts: [],
-    deadline: 0, last: null, lastDelta: {}, dispute: null, fx: null, talking: false, vol: 22,
+    deadline: 0, last: null, lastDelta: {}, dispute: null, fx: null, fxq: [], talking: false, vol: 22,
     pickTurn: 0, stats: { right: 0, wrong: 0 },
   };
   for (const s of seats) if (s !== "screen") addPlayer(st, s, null);
@@ -327,12 +327,14 @@ function validateAction(st, pid, a, now = Date.now()) {
   if (t === "profile") return p ? { ok: true } : { ok: false, error: "нет игрока" };
   if (t === "vol") return (typeof a.v === "number" && a.v >= 0 && a.v <= 100) ? { ok: true } : { ok: false, error: "громкость 0–100" };
   if (t === "talk") return host ? { ok: true } : { ok: false, error: "только экран" };
+  if (t === "fxpop") return host && !st.talking && st.fxq.length ? { ok: true } : { ok: false, error: "очередь пуста" };
   if (t === "reset") return host ? { ok: true } : { ok: false, error: "только экран" };
   if (t === "fx") {
     if (!p) return { ok: false, error: "только игроки" };
     if (!FX[a.kind]) return { ok: false, error: "нет такой шутки" };
-    if (st.talking) return { ok: false, error: "подождите, ведущий говорит" };
     if (st.fx && st.fx.from === pid && now - st.fx.t < 6000) return { ok: false, error: "не так часто" };
+    if (st.fxq.some((x) => x.from === pid)) return { ok: false, error: "ваша шутка уже в очереди" };
+    if (st.fxq.length >= 4) return { ok: false, error: "очередь шуток полна" };
     return { ok: true };
   }
   if (t === "start") return st.phase === "lobby" && st.order.length ? { ok: true } : { ok: false, error: "игра уже идёт" };
@@ -412,9 +414,10 @@ function applyAction(st0, pid, a, now = Date.now()) {
   const p = st.players[pid]; const t = a.type;
   if (t === "profile") { addPlayer(st, pid, a); return st; }
   if (t === "vol") { st.vol = Math.round(a.v); return st; }
-  if (t === "talk") { st.talking = Boolean(a.on); return st; }
+  if (t === "talk") { st.talking = Boolean(a.on); if (!st.talking && st.fxq.length) { const f = st.fxq.shift(); st.fx = { ...f, t: now, n: st.seq }; } return st; }
+  if (t === "fxpop") { const f = st.fxq.shift(); st.fx = { ...f, t: now, n: st.seq }; return st; }
   if (t === "reset") { const s = setup(st.order); for (const id of st.order) s.players[id] = { ...st.players[id], score: 0, right: 0, firsts: 0 }; s.vol = st.vol; return s; }
-  if (t === "fx") { if (FX[a.kind].cost) p.score -= FX[a.kind].cost; st.fx = { kind: a.kind, from: pid, t: now, n: st.seq }; return st; }
+  if (t === "fx") { if (FX[a.kind].cost) p.score -= FX[a.kind].cost; if (st.talking) st.fxq.push({ kind: a.kind, from: pid }); else st.fx = { kind: a.kind, from: pid, t: now, n: st.seq }; return st; }
   if (t === "start") { st.status = "playing"; st.phase = "board"; st.round = 0; st.turnIdx = 0; st.lastDelta = {}; return st; }
   if (t === "pick") {
     const q = Q(a.qid); st.q = q.id; st.picker = turnPid(st); st.answerer = st.picker; st.cat = Boolean(q.cat); st.tried = []; st.attempts = []; st.last = null; st.dispute = null; st.lastDelta = {};
@@ -883,7 +886,8 @@ function playFx(fx, v) {
   const cost = v.FX[fx.kind].cost; toast(`${from.avatar} ${from.name}: ${FX_LABEL[fx.kind]}${cost ? " −" + cost : ""}`);
   if (cost) showDelta(fx.from, -cost);
   const cap = fx.kind === "pillow" ? "Бой подушками!" : fx.kind === "goose" ? "Гусь от " + from.name : "Свинья от " + from.name;
-  if (!playStage(A.fxv[fx.kind], cap, fx.kind === "pillow" ? 12000 : 8000)) bigWord(fx.kind === "goose" ? "ГА-ГА-ГА!" : fx.kind === "pig" ? "ХРЮ-ХРЮ!" : "ПОДУШКИ!");
+  const more = () => autoAct((x) => !x.talking && x.fxq.length, { type: "fxpop" }, 400);
+  if (!playStage(A.fxv[fx.kind], cap, fx.kind === "pillow" ? 12000 : 8000, more)) { bigWord(fx.kind === "goose" ? "ГА-ГА-ГА!" : fx.kind === "pig" ? "ХРЮ-ХРЮ!" : "ПОДУШКИ!"); setTimeout(more, 1500); }
 }
 function onStateScreen(m) {
   const v = m.view; if (!v) return;
@@ -906,7 +910,8 @@ let pTimerIv = null, pSeenLast = -1, pSeenFx = -1;
 function onStatePhone(m) {
   const v = m.view; if (!v) return; const me = m.you; const p = v.players[me];
   $("pgame").classList.remove("hidden");
-  if (p) { $("me").innerHTML = `<span class="av">${p.avatar}</span><span class="nm">${escapeHtml(p.name)}</span><span class="sc ${p.score < 0 ? "neg" : ""}">${fmtScore(p.score)}</span>`; }
+  if (p) { $("me").innerHTML = `<span class="av">${p.avatar}</span><span class="nm">${escapeHtml(p.name)}<div class="mini">нажмите, чтобы сменить имя или знак</div></span><span class="sc ${p.score < 0 ? "neg" : ""}">${fmtScore(p.score)}</span>`;
+    $("me").onclick = () => { const n = prompt("Ваше имя", p.name); if (n === null) return; const a = prompt("Ваш знак (эмодзи): " + AVATARS.join(" "), p.avatar) || p.avatar; const info = { name: n.trim().slice(0, 20) || p.name, avatar: [...a.trim()].slice(0, 1).join("") || p.avatar }; myJoin = info; try { localStorage.setItem("svoya:me", JSON.stringify(info)); } catch {} act({ type: "profile", ...info }); }; }
   const main = $("pmain"); main.innerHTML = ""; clearInterval(pTimerIv);
   const name = (pid) => pid && v.players[pid] ? v.players[pid].name : "";
   const head = (t) => main.append(el("div", "phead", t));
@@ -943,7 +948,9 @@ function onStatePhone(m) {
   // пульт
   const pr = $("pultrow"); pr.innerHTML = "";
   const mk = (txt, fn, cls, dis) => { const b = el("button", cls || "", txt); b.onclick = fn; b.disabled = Boolean(dis); pr.append(b); };
-  mk("🪿 Гусь", () => act({ type: "fx", kind: "goose" }), "fxb", v.talking); mk("🐷 Свинья", () => act({ type: "fx", kind: "pig" }), "fxb", v.talking); mk("🛏 Подушки −100", () => act({ type: "fx", kind: "pillow" }), "", v.talking || v.phase === "lobby");
+  const q = v.fxq.some((x) => x.from === me);
+  mk("🪿 Гусь", () => act({ type: "fx", kind: "goose" }), "fxb", q); mk("🐷 Свинья", () => act({ type: "fx", kind: "pig" }), "fxb", q); mk("🛏 Подушки −100", () => act({ type: "fx", kind: "pillow" }), "", q || v.phase === "lobby");
+  if (q) main.append(el("div", "mini", "Ваша шутка выйдет, как только ведущий замолчит."));
   if (v.phase === "reading") mk("⏭ Пропустить чтение", () => act({ type: "readDone" }));
   if (v.dispute && !v.dispute.result) mk("⚖️ Завершить голосование", () => act({ type: "disputeEnd" }));
   applyVolView(v);
