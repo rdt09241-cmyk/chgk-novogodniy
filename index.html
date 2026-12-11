@@ -1563,7 +1563,7 @@ const BROKERS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884
 
 // ── 🔒 Код комнаты. Всё, что идёт через публичный брокер, зашифровано ключом из кода (PBKDF2 → AES-GCM).
 // Без кода сообщения нельзя ни прочитать, ни подделать: чужие конверты просто не расшифровываются и отбрасываются.
-let KEY = null, WILL = null, txq = Promise.resolve(), rxq = Promise.resolve(), onBadKey = () => {};
+let KEY = null, WILL = null, txq = Promise.resolve(), rxq = Promise.resolve(), onBadKey = () => {}, onPlain = () => {};
 const te = new TextEncoder(), td = new TextDecoder();
 function b64(u8) { let s = ""; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
 function unb64(s) { const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
@@ -1576,7 +1576,9 @@ async function deriveKey(code) {
 async function seal(obj) {
   const iv = crypto.getRandomValues(new Uint8Array(12));
   const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv, additionalData: te.encode(room) }, KEY, te.encode(JSON.stringify(obj))));
-  return JSON.stringify({ v: 1, iv: b64(iv), ct: b64(ct) });
+  const env = { v: 1, iv: b64(iv), ct: b64(ct) };
+  if (ROLE !== "screen") env.f = playerId(); // id телефона не секрет: по нему экран отвечает «код не тот»
+  return JSON.stringify(env);
 }
 // null — не зашифрованный конверт (старые сообщения) — молча пропускаем; исключение — конверт с чужим ключом
 async function unseal(str) {
@@ -1649,7 +1651,7 @@ function mqConnect(onReady) {
   mq.on("connect", () => { ok = true; onReady(); });
   mq.on("error", () => {});
   mq.on("offline", () => setConn("нет связи с брокером — переподключаюсь…", true));
-  mq.on("message", (topic, payload) => { const str = payload.toString(); rxq = rxq.then(() => unseal(str)).then((r) => { if (r) onMq(topic, r.m); }, () => onBadKey(topic)).catch(() => {}); });
+  mq.on("message", (topic, payload) => { const str = payload.toString(); rxq = rxq.then(() => unseal(str)).then((r) => { if (r) onMq(topic, r.m); else onPlain(topic, str); }, () => onBadKey(topic, str)).catch(() => {}); });
   setTimeout(() => { if (!ok) { try { mq.end(true); } catch {} brokerIdx++; mqConnect(onReady); } }, 9000);
 }
 let onMq = () => {};
@@ -1664,6 +1666,14 @@ async function hostStart() {
   KEY = await deriveKey(code);
   WILL = await seal("off");
   onMq = (topic, m) => { if (topic === `${BASE_T}/up` && m && m.from) handle(String(m.from).slice(0, 64), m.msg, true); };
+  const badSent = {};
+  onBadKey = (topic, str) => {
+    if (topic !== `${BASE_T}/up`) return;
+    let f = null; try { f = JSON.parse(str).f; } catch {}
+    if (typeof f !== "string" || !/^p-[a-z0-9]{1,20}$/.test(f)) return;
+    const now = Date.now(); if (badSent[f] && now - badSent[f] < 4000) return; badSent[f] = now;
+    try { mq.publish(`${BASE_T}/down/${f}`, JSON.stringify({ badkey: 1 }), { qos: 1 }); } catch {}
+  };
   mqConnect(() => {
     setConn("в эфире · комната " + room + " · 🔒 по коду");
     mq.subscribe(`${BASE_T}/up`, { qos: 1 });
@@ -1679,18 +1689,18 @@ async function phoneStart() {
   if (!code) code = await askCode(false);
   setConn("проверяю код…");
   KEY = await deriveKey(code);
-  let gotValid = false, badTimer = 0;
-  // экран держит в комнате зашифрованную отметку «я в эфире»; если её не расшифровать и экран не ответил — код неверный
-  onBadKey = (topic) => {
-    if (gotValid || topic !== `${BASE_T}/screen` || badTimer) return;
-    badTimer = setTimeout(() => {
-      if (gotValid) return;
-      try { localStorage.removeItem(CODE_KEY); } catch {}
-      try { mq.end(true); } catch {} mq = null; KEY = null;
-      setConn("код не подошёл", true);
-      askCode(false, "Код не подошёл. Уточните у ведущего.").then(() => location.reload());
-    }, 3000);
+  let gotValid = false, wrongShown = false;
+  // неверный код: экран отвечает «badkey» на наш конверт, либо нам приходит сообщение, которое не расшифровать.
+  // Пока ни одного своего сообщения не пришло — верим этому; после удачного входа такие сигналы игнорируются.
+  const wrongCode = () => {
+    if (gotValid || wrongShown) return; wrongShown = true;
+    try { localStorage.removeItem(CODE_KEY); } catch {}
+    try { mq.end(true); } catch {} mq = null; KEY = null;
+    setConn("код не подошёл", true);
+    askCode(false, "Код не подошёл. Уточните у ведущего.").then(() => location.reload());
   };
+  onPlain = (topic, str) => { if (topic !== `${BASE_T}/down/${pid}`) return; try { const o = JSON.parse(str); if (o && o.badkey) setTimeout(wrongCode, 1500); } catch {} };
+  onBadKey = (topic) => { if (topic === `${BASE_T}/screen` || topic === `${BASE_T}/down/${pid}`) setTimeout(wrongCode, 3000); };
   onMq = (topic, m) => {
     gotValid = true;
     if (topic === `${BASE_T}/screen`) { if (m === "off") setConn("экран студии закрыт — жду…", true); return; }
