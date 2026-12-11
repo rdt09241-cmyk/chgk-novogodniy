@@ -193,7 +193,7 @@
 
       /* characters row */
       #chairs { position: absolute; inset: 0; z-index: 4; pointer-events: none; }
-      #screen.lobbyview #chairs, #screen.stageon #chairs { display: none; }
+      #screen.lobbyview #chairs, #screen.stageon #chairs, #screen.finalview #chairs { display: none; }
       .chair { position: absolute; translate: -50% 0; overflow: hidden; transition: transform 0.4s, left 0.8s, top 0.8s; }
       #wheel { display: none; }
       /* стол на картинке в сильной перспективе: центр (золотой круг) — 66,45 % высоты кадра, наклон 78°, точка зрения на 0,672 ширины кадра */
@@ -2953,8 +2953,8 @@ function onStatePhone(msg) {
       const fr = finalResult(view);
       const nodes = [el("h2", "", "Игра окончена!")];
       const mine = fr.winners.some((p) => p.pid === pid);
-      if (fr.kind === "win") nodes.push(el("div", "result " + (mine ? "ok" : ""), mine ? "Вы — лучший знаток вечера! 🎄" : `Хрустальная ёлка — у ${fr.winners[0].name}`));
-      else if (fr.kind === "tie") nodes.push(el("div", "result " + (mine ? "ok" : ""), mine ? `Ничья — и вы среди победителей! 🎄 (${namesList(fr.winners.map((p) => p.name))})` : `Ничья: ёлка у ${namesList(fr.winners.map((p) => p.name))}`));
+      if (fr.kind === "win") nodes.push(el("div", "result " + (mine ? "ok" : ""), mine ? "Вы — лучший знаток вечера! 🎄" : `Хрустальная ёлка достаётся: ${fr.winners[0].name} 🎄`));
+      else if (fr.kind === "tie") nodes.push(el("div", "result " + (mine ? "ok" : ""), mine ? `Ничья — и вы среди победителей! 🎄 (${namesList(fr.winners.map((p) => p.name))})` : `Ничья! Ёлку делят: ${namesList(fr.winners.map((p) => p.name))} 🎄`));
       else if (fr.kind === "snowmen") nodes.push(el("div", "result", "Победили телезрители: никто не ответил правильно — ёлка уехала к снеговикам ☃️"));
       const rows = el("div", "ptable"); nodes.push(rows); set(...nodes); renderRows(rows, view, false, pid);
       break;
