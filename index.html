@@ -69,7 +69,8 @@
       #stagevideo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; animation: kb 7s ease-in-out forwards; }
       #stagevideo .cap.small { font-size: 4vh; bottom: 5vh; background: rgba(13,6,8,0.6); padding: 1vh 3vh; border-radius: 999px; border: 0.3vh solid var(--gold); }
       #stagevideo .cap { position: absolute; left: 50%; bottom: 8vh; transform: translateX(-50%); font-family: var(--serif, inherit); font-weight: 900; font-size: 7vh; color: var(--gold); text-shadow: 0 0.5vh 2vh rgba(0,0,0,0.9); white-space: nowrap; animation: rise 0.7s; }
-      #screen.qmode #stage { place-items: start center; padding-top: 5vh; }
+      #screen.qmode #stage { place-items: start center; padding-top: 5vh; z-index: 7; pointer-events: none; }
+      #screen.qmode #stage > * { pointer-events: auto; }
       #screen.qmode #qcard { width: auto; min-width: 60vh; max-width: 90vw; }
       #screen.qmode #qcard.notext #qtext, #screen.qmode #qcard.notext #qsub { display: none; }
       #screen.qmode #qcard.notext #qmeta { margin-top: 0.6vh; }
@@ -1517,6 +1518,7 @@ function onStateScreen(msg) {
         $("sectorcall").classList.remove("on");
         for (let i = 0; i < 16; i++) { $(`env${i}`).classList.toggle("asked", view.asked.includes(i) && i !== view.cur); $(`env${i}`).classList.remove("picked"); }
         spinTo(view.cur);
+        preloadQuestion(q);
         startBgm(); stopVoice();
         { const sp = view.spinBy && view.players[view.spinBy]; const line = SPIN_LINES[(view.spinPower || 0) % SPIN_LINES.length]; say(AUDIO.wheel); if (A.host && A.host[line]) setTimeout(() => say(A.host[line]), 2600); if (sp) toast([el("b", "", `Волчок крутит ${sp.name}!`)]); const ch = sp && chairRect(view.spinBy); if (ch) { ch.el.classList.remove("hero"); void ch.el.offsetWidth; ch.el.classList.add("hero"); } }
         setTimeout(playWheelMusic, 900);
@@ -1624,6 +1626,19 @@ function onStateScreen(msg) {
   prev = { phase: view.phase, cur: view.cur, sub: q?.sub?.i ?? -1 };
 }
 
+// Пока волчок крутится — подгружаем медиа выпавшего вопроса, чтобы фото, ролики и голос стартовали без паузы
+const preloaded = [];
+function preloadQuestion(q) {
+  if (!q) return;
+  preloaded.length = 0;
+  const id = q.id;
+  const vids = [A.anim && A.anim[id], A.boxout && A.boxout[id], q.kind === "box" && A.video && A.video.boxin].filter(Boolean);
+  const auds = [A.narrIntro && A.narrIntro[id], A.narr && A.narr[id]].filter(Boolean);
+  const imgs = [A.viewers && A.viewers[id], q.img && A.img && A.img[q.img]].filter(Boolean);
+  for (const src of vids) { const v = document.createElement("video"); v.preload = "auto"; v.muted = true; v.src = src; preloaded.push(v); }
+  for (const src of auds) { const a = new Audio(); a.preload = "auto"; a.src = src; preloaded.push(a); }
+  for (const src of imgs) { const i = new Image(); i.src = src; preloaded.push(i); }
+}
 function playNarr(src, onDone) { const n = $("narr"); n.src = src; n.volume = 1; duck(true); n.onended = () => { duck(false); onDone && onDone(); }; n.onerror = () => { duck(false); onDone && onDone(); }; n.play().catch(() => { duck(false); onDone && onDone(); }); }
 function stopNarr() { const n = $("narr"); try { n.pause(); n.removeAttribute("src"); } catch {} duck(false); }
 function startSnow() {
