@@ -1789,7 +1789,7 @@ function updateTalk() {
   clearTimeout(talkOffTimer);
   const roomSays = Boolean(lastMsg.view && lastMsg.view.talking);
   if (hostTalking()) { if (talkSent !== true || !roomSays) { talkSent = true; act({ t: "talk", on: true }); } }
-  else talkOffTimer = setTimeout(() => { const rs = Boolean(lastMsg && lastMsg.view && lastMsg.view.talking); if (!hostTalking() && (talkSent !== false || rs)) { talkSent = false; act({ t: "talk", on: false }); } }, 700);
+  else talkOffTimer = setTimeout(() => { const rs = Boolean(lastMsg && lastMsg.view && lastMsg.view.talking); if (!hostTalking() && (talkSent !== false || rs)) { talkSent = false; act({ t: "talk", on: false }); } }, 1600); // пауза между фразами ведущего — кнопки не открываются
 }
 function keyClip(on) { keyClipOn = on; updateTalk(); }
 function screenInit() {
@@ -2393,7 +2393,7 @@ function onStateScreen(msg) {
       } else if (fr.kind === "snowmen") {
         w.classList.add("snow");
         const img = el("img"); img.src = (A.viewers && A.viewers["99"]) || ""; img.alt = ""; w.append(img);
-        const d = el("div"); d.append(el("b", "", "Победили телезрители!"), el("span", "", "Знатоки не ответили ни на один вопрос — Хрустальная ёлка уезжает к снеговикам в Дедморозовку ☃️")); w.append(d);
+        const d = el("div"); d.append(el("b", "", "Победили телезрители!"), el("span", "", "Знатоки не дали ни одного верного ответа — Хрустальная ёлка уезжает к снеговикам в Дедморозовку ☃️")); w.append(d);
       }
       $("finaltable").classList.remove("hidden");
       renderRows($("finaltable"), view, false);
