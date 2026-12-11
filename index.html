@@ -76,6 +76,8 @@
       #screen.qmode #qcard.notext #qmeta { margin-top: 0.6vh; }
       /* минута: текст вопроса и телезритель, который его задал */
       #screen.qmode #qcard.withviewer { width: min(94vw, 170vh); max-width: 94vw; max-height: 66vh; grid-template-columns: 44vh 1fr; gap: 3.4vh; align-items: start; padding: 2.6vh 3.4vh; }
+      #screen.minuteq #top { opacity: 0; pointer-events: none; }
+      #top { transition: opacity 0.6s; }
       #qviewer { margin: 0; animation: rise 0.7s; }
       #qviewer img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; border-radius: 1.6vh; border: 0.3vh solid rgba(232,196,106,0.6); box-shadow: 0 1.4vh 3.6vh rgba(0,0,0,0.55); background: #120a08; }
       #qviewer figcaption { margin-top: 1.3vh; text-align: center; line-height: 1.25; }
@@ -2243,6 +2245,7 @@ function renderQuestion(view) {
   $("qcard").classList.toggle("notext", !(minute || view.phase === "reveal" || view.phase === "table"));
   const vph = minute && A.viewers && A.viewers[q.id];
   $("qcard").classList.toggle("withviewer", Boolean(vph));
+  $("screen").classList.toggle("minuteq", Boolean(vph));
   $("qviewer").classList.toggle("hidden", !vph);
   if (vph) { if ($("qvimg").getAttribute("src") !== vph) $("qvimg").src = vph; $("qvname").textContent = VIEWER_NAMES[q.id] || ""; }
   if (q.kind === "blitz" && (view.phase === "think" || view.phase === "closed")) {
@@ -2314,6 +2317,7 @@ function onStateScreen(msg) {
   scr.classList.toggle("finalview", view.phase === "final");
   scr.classList.toggle("lobbyview", view.phase === "lobby");
   scr.classList.toggle("qmode", ["question", "think", "closed", "reveal", "table"].includes(view.phase));
+  if (view.phase !== "think" && view.phase !== "closed") scr.classList.remove("minuteq");
   $("counter").textContent = view.phase === "lobby" ? "" : `Раунд ${view.round || 1} · вопрос ${Math.min(view.askedReal || 0, view.total)} из ${view.total}`;
   lastView = view; renderChairs(view);
   hostButtons(view);
