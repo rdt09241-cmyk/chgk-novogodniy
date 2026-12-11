@@ -948,9 +948,9 @@ function onStatePhone(m) {
   // пульт
   const pr = $("pultrow"); pr.innerHTML = "";
   const mk = (txt, fn, cls, dis) => { const b = el("button", cls || "", txt); b.onclick = fn; b.disabled = Boolean(dis); pr.append(b); };
-  const q = v.fxq.some((x) => x.from === me);
-  mk("🪿 Гусь", () => act({ type: "fx", kind: "goose" }), "fxb", q); mk("🐷 Свинья", () => act({ type: "fx", kind: "pig" }), "fxb", q); mk("🛏 Подушки −100", () => act({ type: "fx", kind: "pillow" }), "", q || v.phase === "lobby");
-  if (q) main.append(el("div", "mini", "Ваша шутка выйдет, как только ведущий замолчит."));
+  const queued = v.fxq.some((x) => x.from === me);
+  mk("🪿 Гусь", () => act({ type: "fx", kind: "goose" }), "fxb", queued); mk("🐷 Свинья", () => act({ type: "fx", kind: "pig" }), "fxb", queued); mk("🛏 Подушки −100", () => act({ type: "fx", kind: "pillow" }), "", queued || v.phase === "lobby");
+  if (queued) main.append(el("div", "mini", "Ваша шутка выйдет, как только ведущий замолчит."));
   if (v.phase === "reading") mk("⏭ Пропустить чтение", () => act({ type: "readDone" }));
   if (v.dispute && !v.dispute.result) mk("⚖️ Завершить голосование", () => act({ type: "disputeEnd" }));
   applyVolView(v);
