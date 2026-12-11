@@ -751,15 +751,21 @@ function validateAction(state, playerId, action) {
   return { ok: false, error: "неизвестное действие" };
 }
 
+// accept: "слово" — встречается где угодно; "w:слово" — отдельным словом; "=фраза" — ответ целиком
+function matchAccept(text, list) {
+  const n = normalize(text);
+  if (!n) return false;
+  const padded = ` ${n} `;
+  return list.some((a) => {
+    if (a.startsWith("w:")) { const w = normalize(a.slice(2)); return w && padded.includes(` ${w} `); }
+    if (a.startsWith("=")) { const w = normalize(a.slice(1)); return w && n === w; }
+    const w = normalize(a); return w && n.includes(w);
+  });
+}
 function isCorrect(q, subIdx, sub) {
-  if (q.kind === "blitz") {
-    const s = q.sub[subIdx];
-    const n = normalize(sub.text);
-    return s.accept.some((a) => n.includes(normalize(a)));
-  }
+  if (q.kind === "blitz") return matchAccept(sub.text, q.sub[subIdx].accept);
   if (q.options) return sub.choice === q.answerIdx;
-  const n = normalize(sub.text);
-  return q.accept.some((a) => n.includes(normalize(a)));
+  return matchAccept(sub.text, q.accept);
 }
 
 // Спор: большинство или ровно половина «да» среди остальных игроков — ответ засчитывается.
