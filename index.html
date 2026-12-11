@@ -1752,8 +1752,8 @@ function screenGate(kind) {
   gateKind = kind;
   const T = {
     wait: ["Проверяю эфир…", "В этой комнате недавно работал другой экран студии. Секунду — проверяю, открыт ли он ещё.", "", ""],
-    busy: ["Игра идёт на другом экране", "В этой комнате уже открыт экран студии — в другой вкладке или на другом устройстве. Два экрана сразу путают телефоны, поэтому этот экран пока молчит.", "📺 Перенести игру на этот экран", "Игра продолжится с того же места, телефоны переключатся сами. Если тот экран закроют, этот возьмёт игру сам через полминуты."],
-    moved: ["Игра перенесена на другой экран", "Экран студии открыли в другом месте — игра продолжается там, телефоны уже переключились. Этот экран можно закрыть.", "↩ Вернуть игру на этот экран", "Если тот экран закроют, этот возьмёт игру сам через полминуты."],
+    busy: ["Игра идёт на другом экране", "В этой комнате уже открыт экран студии — в другой вкладке или на другом устройстве. Два экрана сразу путают телефоны, поэтому этот экран пока молчит.", "📺 Перенести игру на этот экран", "Игра продолжится с того же места, телефоны переключатся сами. Если тот экран закроют, этот возьмёт игру сам примерно через 20 секунд."],
+    moved: ["Игра перенесена на другой экран", "Экран студии открыли в другом месте — игра продолжается там, телефоны уже переключились. Этот экран можно закрыть.", "↩ Вернуть игру на этот экран", ""],
   }[kind];
   $("ogtitle").textContent = T[0]; $("ogtext").textContent = T[1]; $("ognote").textContent = T[3];
   const b = $("ogbtn"); b.textContent = T[2]; b.classList.toggle("hidden", !T[2]);
@@ -1787,7 +1787,7 @@ async function hostStart() {
     if (topic === `${BASE_T}/game`) { if (m && m.G && m.inst !== INST) { snap = m; if (m.ep > maxEp) maxEp = m.ep; } return; }
     if (topic !== `${BASE_T}/screen` || !m || typeof m !== "object" || !m.inst || m.inst === INST) return;
     if (typeof m.ep === "number" && m.ep > maxEp) maxEp = m.ep;
-    if (m.off) { if (otherScreen && otherScreen.inst === m.inst) { otherScreen = null; if (!ACTIVE && gateKind !== "wait") claimScreen(); } return; }
+    if (m.off) return; // экран отключился (может, просто перезагружается) — сами не хватаем игру, ждём 20 с тишины
     if (ACTIVE) { if (claimCmp(m, { ep: MYEP, inst: INST }) > 0) goPassive(m); return; }
     if (!otherScreen || claimCmp(m, otherScreen) >= 0) otherScreen = m;
     if (!retained && otherScreen && m.inst === otherScreen.inst) lastLiveOther = Date.now();
@@ -1830,7 +1830,7 @@ async function hostStart() {
   // ведущий экран подаёт голос каждые 5 с; молчащий экран забирает игру, если тот пропал на 20 с
   setInterval(() => {
     if (ACTIVE) return pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
-    if (decided && gateKind !== "wait" && otherScreen && Date.now() - lastLiveOther > 20000) claimScreen();
+    if (decided && gateKind === "busy" && otherScreen && Date.now() - lastLiveOther > 20000) claimScreen(); // «перенесённый» экран сам не просыпается
   }, 5000);
 }
 async function phoneStart() {
