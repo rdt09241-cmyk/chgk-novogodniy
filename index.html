@@ -229,6 +229,14 @@
       #hostbar button.secondary { background: rgba(255,244,220,0.14); color: var(--cream); border: 1px solid rgba(232,196,106,0.5); }
       #hostbar button:disabled { opacity: 0.35; cursor: default; }
       #hostbar .hint { font-size: 1.5vh; color: var(--dim); margin-left: 1vh; }
+      #hostbtns { display: contents; }
+      .volctl { display: flex; align-items: center; gap: 0.9vh; background: rgba(255,244,220,0.10); border: 1px solid rgba(232,196,106,0.5); border-radius: 999px; padding: 0.4vh 1.6vh 0.4vh 0.4vh; }
+      #hostbar .volctl button.mute { padding: 1vh 1.3vh; box-shadow: none; }
+      .volctl input[type=range] { -webkit-appearance: none; appearance: none; width: 16vh; height: 0.8vh; border-radius: 999px; background: linear-gradient(to right, var(--gold) var(--fill, 22%), rgba(255,244,220,0.22) var(--fill, 22%)); outline: none; cursor: pointer; }
+      .volctl input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 2.4vh; height: 2.4vh; border-radius: 50%; background: var(--cream); border: 0.3vh solid var(--gold); box-shadow: 0 0.3vh 1vh rgba(0,0,0,0.5); }
+      .volctl input[type=range]::-moz-range-thumb { width: 2.4vh; height: 2.4vh; border-radius: 50%; background: var(--cream); border: 0.3vh solid var(--gold); }
+      .volctl .volnum { min-width: 4.6vh; font-size: 1.6vh; color: var(--cream); font-variant-numeric: tabular-nums; }
+      .volctl.off input, .volctl.off .volnum { opacity: 0.4; }
       #screen.idle #hostbar { opacity: 0.15; }
       #screen.idle:hover #hostbar { opacity: 1; }
       #conn { position: absolute; left: 1vw; bottom: 0.6vh; font-size: 1.3vh; color: rgba(255,255,255,0.35); z-index: 10; }
@@ -313,6 +321,9 @@
       @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
       .big:disabled { opacity: 0.4; }
       .pultrow { display: grid; gap: 8px; }
+      .pvol { display: flex; align-items: center; gap: 10px; margin-top: 12px; padding: 8px 12px; border-radius: 14px; background: rgba(255,244,220,0.08); border: 1px solid rgba(232,196,106,0.35); font-size: 14px; font-weight: 700; }
+      .pvol input[type=range] { flex: 1; accent-color: #e8c46a; height: 28px; }
+      .pvol b { min-width: 40px; text-align: right; font-variant-numeric: tabular-nums; }
       .pultrow button { padding: 13px; border-radius: 12px; border: 1px solid rgba(232,196,106,0.5); background: rgba(232,196,106,0.16); color: var(--cream); font-weight: 800; font-size: 16px; }
       .pultrow button.secondary { background: rgba(255,255,255,0.05); font-weight: 600; }
       .big.alt { background: rgba(255,244,220,0.12); color: var(--cream); border: 1px solid rgba(232,196,106,0.4); }
@@ -435,7 +446,7 @@
       <audio id="bgm" loop preload="auto"></audio>
       <audio id="sfx" preload="auto"></audio>
       <div id="chairs"></div>
-      <div id="hostbar"></div>
+      <div id="hostbar"><div id="hostbtns"></div><div class="volctl" id="hostvol"><button class="mute" id="musicbtn" title="Музыка вкл/выкл">🔈</button><input type="range" id="musicvol" min="0" max="100" step="1" aria-label="Громкость музыки"><span class="volnum" id="musicvoln"></span></div></div>
       <div id="conn">подключение…</div>
       <audio id="voice" preload="auto"></audio>
       <audio id="narr" preload="auto"></audio>
@@ -473,7 +484,7 @@
         <div class="pcard" id="me"></div>
         <div class="pcard" id="pmain"></div>
         <div class="pcard" id="pfx"></div>
-        <div class="pcard" id="ppult"><h2>Пульт ведущего</h2><div class="pultrow" id="pultrow"></div><div class="mini">Кнопки те же, что на экране. Нажать может любой знаток.</div></div>
+        <div class="pcard" id="ppult"><h2>Пульт ведущего</h2><div class="pultrow" id="pultrow"></div><div class="pvol"><span>🎵 Музыка</span><input type="range" id="pmusicvol" min="0" max="100" step="1" aria-label="Громкость музыки"><b id="pmusicvoln"></b></div><div class="mini">Кнопки те же, что на экране. Нажать может любой знаток.</div></div>
       </div>
       <div class="screenlink">Экран студии: <a id="screenlink" href="#">открыть на телевизоре</a></div>
     </div>
@@ -1109,6 +1120,8 @@ function keyOf(state) {
   return q && q.kind === "blitz" ? `${state.cur}.${state.sub}` : `${state.cur}`;
 }
 
+const MUSIC_VOL = 22; // громкость музыки по умолчанию, %
+
 function setup(players) {
   return {
     seed: hashStr(players.join("|") + "snow"),
@@ -1141,6 +1154,13 @@ function validateAction(state, playerId, action) {
     if (!CHAR_LIST.includes(action.char)) return { ok: false, error: "нет такого персонажа" };
     const taken = Object.entries(state.players).find(([id, pl]) => pl.char === action.char && id !== playerId);
     if (taken) return { ok: false, error: "персонаж уже занят" };
+    return { ok: true };
+  }
+
+  // громкость фоновой музыки (0–100), менять может экран или любой знаток со своего пульта
+  if (t === "vol") {
+    if (state.host !== playerId && !p) return { ok: false, error: "сначала представьтесь" };
+    if (typeof action.v !== "number" || !Number.isFinite(action.v) || action.v < 0 || action.v > 100) return { ok: false, error: "громкость 0–100" };
     return { ok: true };
   }
 
@@ -1319,6 +1339,10 @@ function applyAction(state, playerId, action) {
   }
   if (t === "talk") {
     s.talking = action.on;
+    return s;
+  }
+  if (t === "vol") {
+    s.vol = Math.round(action.v);
     return s;
   }
   if (t === "fx") {
@@ -1541,6 +1565,7 @@ function viewFor(state, playerId) {
     crown: state.crown || null,
     fxCosts: { pillow: FX.pillow.cost, goose: FX.goose.cost, pig: FX.pig.cost },
     talking: Boolean(state.talking),
+    vol: typeof state.vol === "number" ? state.vol : MUSIC_VOL,
     spinner: spinnerOf(state),
     spinBy: state.spinBy || null,
     spinPower: state.spinPower || 0,
@@ -1913,12 +1938,56 @@ function nextVoice() {
 }
 
 // ── музыка и звуки экрана ──
-let musicOn = true, bgmStarted = false, wheelMusicUntil = 0;
+let musicOn = true, bgmStarted = false, wheelMusicUntil = 0, musicVol = 22, ducked = false, lastVolInput = 0;
 function bgm() { return $("bgm"); }
-function startBgm() { if (bgmStarted || !musicOn) return; const b = bgm(); if (!b.getAttribute("src")) b.src = A.music.bg; b.volume = 0.22; b.play().then(() => { bgmStarted = true; }).catch(() => {}); }
-function duck(on) { const b = bgm(); if (!b) return; b.volume = on ? 0.07 : (Date.now() < wheelMusicUntil ? 0.05 : 0.22); }
-function toggleMusic() { musicOn = !musicOn; const b = bgm(); if (!musicOn) { b.pause(); } else { bgmStarted = false; startBgm(); } if (lastMsg) hostButtons(lastMsg.view); }
-function playWheelMusic() { if (!musicOn) return; const s = $("sfx"); s.src = A.music.wheel; s.volume = 0.8; wheelMusicUntil = Date.now() + 12000; duck(false); s.play().catch(() => {}); s.onended = () => { wheelMusicUntil = 0; duck(false); }; }
+// громкость музыки 0–100 % (по умолчанию 22 — как было); под речью ведущего музыка приглушается
+const bgBase = () => Math.max(0, Math.min(1, musicVol / 100));
+const wheelVol = () => Math.max(0, Math.min(1, 0.8 * musicVol / 22));
+function startBgm() { if (bgmStarted || !musicOn) return; const b = bgm(); if (!b.getAttribute("src")) b.src = A.music.bg; duck(ducked); b.play().then(() => { bgmStarted = true; }).catch(() => {}); }
+function duck(on) { ducked = on; const b = bgm(); if (!b) return; b.volume = on ? bgBase() * 0.32 : (Date.now() < wheelMusicUntil ? bgBase() * 0.23 : bgBase()); }
+function toggleMusic() { musicOn = !musicOn; const b = bgm(); if (!musicOn) { b.pause(); } else { bgmStarted = false; startBgm(); } showVol(); }
+function playWheelMusic() { if (!musicOn) return; const s = $("sfx"); s.src = A.music.wheel; s.volume = wheelVol(); wheelMusicUntil = Date.now() + 12000; duck(false); s.play().catch(() => {}); s.onended = () => { wheelMusicUntil = 0; duck(false); }; }
+function setMusicVol(v) {
+  musicVol = Math.max(0, Math.min(100, Math.round(v)));
+  duck(ducked);
+  if (Date.now() < wheelMusicUntil) $("sfx").volume = wheelVol();
+  showVol();
+}
+// ползунки на экране и на телефоне: двигаем — слышно сразу, остальным уходит не чаще раза в 0,3 с
+let volSentAt = 0, volTimer = 0;
+function sendVol(v) {
+  lastVolInput = Date.now(); clearTimeout(volTimer);
+  const go = () => { volSentAt = Date.now(); act({ t: "vol", v }); };
+  if (Date.now() - volSentAt > 300) go(); else volTimer = setTimeout(go, 300);
+}
+function showVol() {
+  for (const [id, num] of [["musicvol", "musicvoln"], ["pmusicvol", "pmusicvoln"]]) {
+    const r = $(id); if (!r) continue;
+    if (Date.now() - lastVolInput > 1500 || document.activeElement !== r) r.value = String(musicVol);
+    r.style.setProperty("--fill", musicVol + "%");
+    if ($(num)) $(num).textContent = musicVol + "%";
+  }
+  const btn = $("musicbtn"); if (btn) btn.textContent = musicOn ? (musicVol ? "🔈" : "🔇") : "🔇";
+  const box = $("hostvol"); if (box) box.classList.toggle("off", !musicOn);
+}
+let volWired = false;
+function wireVol() {
+  if (volWired) return; volWired = true;
+  for (const id of ["musicvol", "pmusicvol"]) {
+    const r = $(id); if (!r) continue;
+    r.addEventListener("input", () => { const v = +r.value; lastVolInput = Date.now(); if (ROLE === "screen") setMusicVol(v); else { musicVol = v; showVol(); } sendVol(v); });
+    r.addEventListener("change", () => { lastVolInput = Date.now(); });
+  }
+  const btn = $("musicbtn"); if (btn) btn.onclick = toggleMusic;
+  showVol();
+}
+// громкость из общего состояния игры (её мог поменять другой пульт)
+function applyVolView(view) {
+  wireVol();
+  if (typeof view.vol !== "number" || view.vol === musicVol) return;
+  if (Date.now() - lastVolInput < 1500) return; // свой ползунок только что двигали — не дёргаем
+  if (ROLE === "screen") setMusicVol(view.vol); else { musicVol = view.vol; showVol(); }
+}
 function playSfx(url) { if (!musicOn) return; const s = $("sfx"); s.src = url; s.volume = 0.9; s.play().catch(() => {}); }
 function toast(html) { const t = $("toast"); t.innerHTML = ""; t.append(...html); t.classList.add("on"); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove("on"), 3500); }
 
@@ -2099,7 +2168,7 @@ function hostActions(view) {
   return list;
 }
 function hostButtons(view) {
-  const bar = $("hostbar");
+  const bar = $("hostbtns");
   bar.innerHTML = "";
   for (const h of hostActions(view)) {
     const b = el("button", h.secondary ? "secondary" : "", h.label); b.disabled = h.disabled;
@@ -2115,7 +2184,6 @@ function hostButtons(view) {
   if (view.phase === "question") { const b = el("button", "secondary", view.question && view.question.kind === "greet" ? "Пропустить" : "Пропустить чтение → минута"); b.onclick = () => { stopVoice(); skipStage(); const q = view.question; if (q && q.kind !== "greet") act({ t: "think" }); }; bar.append(b); }
   if (view.phase === "reveal") bar.append(el("span", "hint", "нажмите на ответ игрока, чтобы засчитать или снять"));
   if (view.phase === "final") { const b = el("button", "secondary", "🔄 Новая игра"); b.onclick = () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }; bar.append(b); }
-  const m = el("button", "mute", musicOn ? "🔈 музыка" : "🔇 музыка"); m.onclick = toggleMusic; bar.append(m);
 }
 function skipStage() { stopNarr(); hideStage(); }
 // похвала лидеру у таблицы: один лидер — «новый лидер» / «по-прежнему впереди»; несколько — «на первом месте сразу несколько» + имена; все вровень — «браво всем»
@@ -2312,6 +2380,7 @@ function onStateScreen(msg) {
   const view = msg.view;
   if (!view) return;
   if (!view.isHost) handle("screen", { type: "action", action: { t: "host", force: true } }, false);
+  applyVolView(view);
   const scr = $("screen");
   scr.classList.toggle("compactqr", view.phase !== "lobby");
   scr.classList.toggle("tableview", view.phase === "table");
@@ -2632,6 +2701,7 @@ function renderPult(view) {
 
 function onStatePhone(msg) {
   const view = msg.view; if (!view) return;
+  applyVolView(view);
   const me = view.me;
   const pid = playerId();
   if (!me.registered) {
