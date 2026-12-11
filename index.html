@@ -1786,10 +1786,15 @@ function audioOn(a) { return Boolean(a && a.getAttribute("src") && !a.paused && 
 function hostTalking() { return audioOn(voice()) || audioOn($("narr")) || keyClipOn; }
 function updateTalk() {
   if (ROLE !== "screen" || !lastMsg) return;
-  clearTimeout(talkOffTimer);
   const roomSays = Boolean(lastMsg.view && lastMsg.view.talking);
-  if (hostTalking()) { if (talkSent !== true || !roomSays) { talkSent = true; act({ t: "talk", on: true }); } }
-  else talkOffTimer = setTimeout(() => { const rs = Boolean(lastMsg && lastMsg.view && lastMsg.view.talking); if (!hostTalking() && (talkSent !== false || rs)) { talkSent = false; act({ t: "talk", on: false }); } }, 1600); // пауза между фразами ведущего — кнопки не открываются
+  if (hostTalking()) {
+    clearTimeout(talkOffTimer); talkOffTimer = 0;
+    if (talkSent !== true || !roomSays) { talkSent = true; act({ t: "talk", on: true }); }
+  } else if (!talkOffTimer) {
+    // ведущий молчит 1,6 с подряд — открываем кнопки (короткая пауза между фразами их не открывает).
+    // Таймер не перезапускается, пока идёт тишина, — иначе регулярная проверка раз в 1,5 с не даст ему сработать.
+    talkOffTimer = setTimeout(() => { talkOffTimer = 0; const rs = Boolean(lastMsg && lastMsg.view && lastMsg.view.talking); if (!hostTalking() && (talkSent !== false || rs)) { talkSent = false; act({ t: "talk", on: false }); } }, 1600);
+  }
 }
 function keyClip(on) { keyClipOn = on; updateTalk(); }
 function screenInit() {
