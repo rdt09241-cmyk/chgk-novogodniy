@@ -289,6 +289,12 @@
       #codegate button { margin-top: 2vh; font-size: 2.6vh; font-weight: 800; padding: 1.6vh 4vh; border-radius: 999px; border: 0; background: var(--gold); color: #2a1208; cursor: pointer; }
       #codegate .gerr { min-height: 3vh; margin-top: 1.2vh; color: #ff8f80; font-size: 2vh; }
       #codegate .gnote { margin: 2vh 0 0; font-size: 1.7vh; opacity: 0.65; }
+      #onegate { position: absolute; inset: 0; z-index: 42; display: grid; place-items: center; background: rgba(10,4,2,0.9); backdrop-filter: blur(6px); }
+      #onegate .gcard { background: var(--panel2); border: 0.4vh solid var(--gold); border-radius: 2.4vh; padding: 4vh 5vh; width: min(72vw, 96vh); text-align: center; color: var(--cream); box-shadow: 0 30px 80px rgba(0,0,0,0.7); }
+      #onegate h2 { font-family: var(--serif); color: var(--gold); font-size: 4.4vh; margin: 0 0 1.6vh; }
+      #onegate p { font-size: 2.3vh; line-height: 1.45; margin: 0 0 2.4vh; opacity: 0.92; }
+      #onegate button { font-size: 2.6vh; font-weight: 800; padding: 1.6vh 4vh; border-radius: 999px; border: 0; background: var(--gold); color: #2a1208; cursor: pointer; }
+      #onegate .gnote { margin: 2.2vh 0 0; font-size: 1.8vh; opacity: 0.65; }
       .qrlock { margin-top: 0.5vh; font-size: 1.4vh; opacity: 0.8; } .qrlock a { color: #8a3b12; }
       .perr { color: #ff8f80; min-height: 18px; }
       #toast { position: absolute; top: 16vh; left: 50%; transform: translate(-50%, -2vh); background: var(--panel2); border: 0.3vh solid var(--gold); border-radius: 999px; padding: 1vh 2.6vh; font-size: 2.3vh; font-weight: 800; color: var(--cream); opacity: 0; transition: all 0.4s; z-index: 11; white-space: nowrap; }
@@ -440,6 +446,12 @@
         <div class="gerr" id="gateerr"></div>
         <button id="gatebtn">Задать код и открыть студию</button>
         <p class="gnote">Код запомнится на этом компьютере. Сменить его можно под QR-кодом.</p>
+      </div></div>
+      <div id="onegate" class="hidden"><div class="gcard">
+        <h2 id="ogtitle"></h2>
+        <p id="ogtext"></p>
+        <button id="ogbtn" class="hidden"></button>
+        <p class="gnote" id="ognote"></p>
       </div></div>
       <div id="dispute" class="hidden"><div class="dcard"><div class="dhead">⚖️ Оспаривает <b id="dname"></b></div><div class="dtext" id="dtext"></div><div class="dvotes" id="dvotes"></div><div class="dres" id="dres"></div></div></div>
       <div id="filebanner" class="hidden"><b>Файл открыт с диска — телефоны так не подключатся.</b><span>Запустите в папке с файлом <code>python3 -m http.server 8000</code> и откройте на телевизоре <code>http://IP-компьютера:8000/…html?role=screen</code>. Или выложите файл на любой хостинг. Код комнаты: <code id="roomcode"></code></span></div>
@@ -1661,27 +1673,45 @@ function playerId() {
   return ROLE === "screen" ? "screen" : id;
 }
 let lastMsg = null, mq = null, brokerIdx = 0, lastStateAt = 0;
-const G = { seats: [], status: "waiting", state: null };
+const G = { seats: [], status: "waiting", state: null, rev: 0 };
 const knownPids = new Set();
 
-function stateMsg(pid) { return { type: "state", status: G.status, seats: G.seats, you: pid, connected: knownPids.size + 1, view: G.state ? viewFor(G.state, pid) : null, result: null, meta }; }
-function persist() { try { localStorage.setItem("chgk:game:" + room, JSON.stringify(G)); } catch {} }
+// ── 🖥 Один ведущий экран на комнату ──
+// Если экран открыт ещё где-то (вторая вкладка, ноутбук и телевизор, ссылка «открыть на телевизоре» с телефона),
+// новый экран игру не ведёт, а предлагает «Перенести игру сюда»: забирает последний снимок игры из эфира,
+// а прежний экран замолкает. Кто позже взял игру — у того «эпоха» ep больше; телефоны слушают только экран
+// с наибольшей парой (ep, inst). Так телефоны никогда не получают состояние от двух экранов вперемешку.
+const INST = Math.random().toString(36).slice(2, 10); // эта загрузка страницы
+let SID = "";
+if (ROLE === "screen") { try { SID = sessionStorage.getItem("chgk:sid") || ""; } catch {} if (!SID) { SID = "s" + Math.random().toString(36).slice(2, 10); try { sessionStorage.setItem("chgk:sid", SID); } catch {} } }
+let ACTIVE = false, MYEP = 0, maxEp = 0, snap = null, localSaved = null, otherScreen = null, lastLiveOther = 0, gateKind = "";
+const claimCmp = (a, b) => ((a.ep || 0) - (b.ep || 0)) || (String(a.inst) > String(b.inst) ? 1 : String(a.inst) < String(b.inst) ? -1 : 0);
+
+function stateMsg(pid) { return { type: "state", ep: MYEP, inst: INST, status: G.status, seats: G.seats, you: pid, connected: knownPids.size + 1, view: G.state ? viewFor(G.state, pid) : null, result: null, meta }; }
+function persist() { if (!ACTIVE) return; try { localStorage.setItem("chgk:game:" + room, JSON.stringify(G)); } catch {} }
 function pub(topic, obj, retain) {
   if (!KEY) return;
   txq = txq.then(() => seal(obj)).then((p) => { if (mq && mq.connected) { try { mq.publish(topic, p, { qos: 1, retain: Boolean(retain) }); } catch {} } }).catch(() => {});
 }
 function broadcast() {
+  if (!ACTIVE) return;
+  G.rev = (G.rev || 0) + 1;
   persist();
   for (const pid of knownPids) pub(`${BASE_T}/down/${pid}`, stateMsg(pid), true);
+  // снимок игры в эфир (с замком): по нему другой экран сможет продолжить ровно с этого места
+  pub(`${BASE_T}/game`, { ep: MYEP, inst: INST, G: { seats: G.seats, status: G.status, state: G.state, rev: G.rev } }, true);
   const m = stateMsg("screen"); lastMsg = m; onState(m);
 }
 function handle(pid, msg, remote) {
+  if (!ACTIVE) return; // этот экран сейчас не ведёт игру
   if (!msg || typeof msg !== "object") return;
   if (msg.type === "join") {
     const id = String(msg.playerId || "").slice(0, 64); if (!id) return;
+    const known = remote && knownPids.has(id) && G.seats.includes(id) && G.status === "playing";
     if (remote) knownPids.add(id);
     if (!G.seats.includes(id)) G.seats.push(id);
     if (G.status === "waiting") { G.state = setup(G.seats); G.status = "playing"; }
+    if (known) return pub(`${BASE_T}/down/${id}`, stateMsg(id), true); // телефон просто переспросил — отвечаем только ему
     return broadcast();
   }
   if (!pid || !G.state) return;
@@ -1703,36 +1733,97 @@ function mqConnect(onReady) {
   mq.on("connect", () => { ok = true; onReady(); });
   mq.on("error", () => {});
   mq.on("offline", () => setConn("нет связи с брокером — переподключаюсь…", true));
-  mq.on("message", (topic, payload) => { const str = payload.toString(); rxq = rxq.then(() => unseal(str)).then((r) => { if (r) onMq(topic, r.m); else onPlain(topic, str); }, () => onBadKey(topic, str)).catch(() => {}); });
+  mq.on("message", (topic, payload, packet) => { const str = payload.toString(), ret = Boolean(packet && packet.retain); rxq = rxq.then(() => unseal(str)).then((r) => { if (r) onMq(topic, r.m, ret); else onPlain(topic, str); }, () => onBadKey(topic, str)).catch(() => {}); });
   setTimeout(() => { if (!ok) { try { mq.end(true); } catch {} brokerIdx++; mqConnect(onReady); } }, 9000);
 }
 let onMq = () => {};
+// экран берёт игру: снимок из эфира (что было на ведущем экране), иначе — сохранённое на этом компьютере
+function claimScreen() {
+  const best = (snap && snap.G && snap.G.state) ? snap.G : localSaved;
+  if (best) { G.seats = best.seats || []; G.status = best.status || "waiting"; G.state = best.state || null; G.rev = best.rev || 0; }
+  knownPids.clear(); for (const s of G.seats) if (s !== "screen") knownPids.add(s);
+  MYEP = maxEp + 1; maxEp = MYEP; ACTIVE = true; otherScreen = null; gateKind = "";
+  $("onegate").classList.add("hidden");
+  pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
+  setConn("в эфире · комната " + room + " · 🔒 по коду");
+  handle("screen", { type: "join", playerId: "screen" }, false); // всем телефонам — состояние этого экрана
+}
+function screenGate(kind) {
+  gateKind = kind;
+  const T = {
+    wait: ["Проверяю эфир…", "В этой комнате недавно работал другой экран студии. Секунду — проверяю, открыт ли он ещё.", "", ""],
+    busy: ["Игра идёт на другом экране", "В этой комнате уже открыт экран студии — в другой вкладке или на другом устройстве. Два экрана сразу путают телефоны, поэтому этот экран пока молчит.", "📺 Перенести игру на этот экран", "Игра продолжится с того же места, телефоны переключатся сами. Если тот экран закроют, этот возьмёт игру сам через полминуты."],
+    moved: ["Игра перенесена на другой экран", "Экран студии открыли в другом месте — игра продолжается там, телефоны уже переключились. Этот экран можно закрыть.", "↩ Вернуть игру на этот экран", "Если тот экран закроют, этот возьмёт игру сам через полминуты."],
+  }[kind];
+  $("ogtitle").textContent = T[0]; $("ogtext").textContent = T[1]; $("ognote").textContent = T[3];
+  const b = $("ogbtn"); b.textContent = T[2]; b.classList.toggle("hidden", !T[2]);
+  b.onclick = () => { claimScreen(); try { startBgm(); } catch {} };
+  $("onegate").classList.remove("hidden");
+  setConn(kind === "wait" ? "проверяю эфир…" : "этот экран сейчас не ведёт игру", kind !== "wait");
+}
+function goPassive(m) {
+  ACTIVE = false; otherScreen = m; lastLiveOther = Date.now();
+  for (const id of ["bgm", "sfx", "narr", "voice", "stagev"]) { try { const e = $(id); if (e && e.pause) e.pause(); } catch {} }
+  try { bgmStarted = false; stopTimer(); } catch {}
+  screenGate("moved");
+}
 async function hostStart() {
-  try { const saved = JSON.parse(localStorage.getItem("chgk:game:" + room) || "null"); if (saved && saved.state) { Object.assign(G, saved); for (const s of G.seats) if (s !== "screen") knownPids.add(s); } } catch {}
-  if (G.state) { const m = stateMsg("screen"); lastMsg = m; onState(m); }
+  try { const saved = JSON.parse(localStorage.getItem("chgk:game:" + room) || "null"); if (saved && saved.state) localSaved = saved; } catch {}
   const ch = $("chcode");
   if (ch) ch.onclick = (e) => { e.preventDefault(); if (!confirm("Сменить код комнаты? Всем игрокам придётся ввести новый код.")) return; try { localStorage.removeItem(CODE_KEY); } catch {} location.reload(); };
   let code = null; try { code = localStorage.getItem(CODE_KEY); } catch {}
   if (!code) code = await askCode(true);
   setConn("ставлю замок на комнату…");
   KEY = await deriveKey(code);
-  WILL = await seal("off");
-  onMq = (topic, m) => { if (topic === `${BASE_T}/up` && m && m.from) handle(String(m.from).slice(0, 64), m.msg, true); };
+  WILL = await seal({ off: true, inst: INST });
+  onMq = (topic, m, retained) => {
+    if (topic === `${BASE_T}/up`) { if (ACTIVE && m && m.from) handle(String(m.from).slice(0, 64), m.msg, true); return; }
+    if (topic === `${BASE_T}/game`) { if (m && m.G && m.inst !== INST) { snap = m; if (m.ep > maxEp) maxEp = m.ep; } return; }
+    if (topic !== `${BASE_T}/screen` || !m || typeof m !== "object" || !m.inst || m.inst === INST) return;
+    if (typeof m.ep === "number" && m.ep > maxEp) maxEp = m.ep;
+    if (m.off) { if (otherScreen && otherScreen.inst === m.inst) { otherScreen = null; if (!ACTIVE && gateKind !== "wait") claimScreen(); } return; }
+    if (ACTIVE) { if (claimCmp(m, { ep: MYEP, inst: INST }) > 0) goPassive(m); return; }
+    if (!otherScreen || claimCmp(m, otherScreen) >= 0) otherScreen = m;
+    if (!retained && otherScreen && m.inst === otherScreen.inst) lastLiveOther = Date.now();
+  };
   const badSent = {};
   onBadKey = (topic, str) => {
-    if (topic !== `${BASE_T}/up`) return;
+    if (!ACTIVE || topic !== `${BASE_T}/up`) return;
     let f = null; try { f = JSON.parse(str).f; } catch {}
     if (typeof f !== "string" || !/^p-[a-z0-9]{1,20}$/.test(f)) return;
     const now = Date.now(); if (badSent[f] && now - badSent[f] < 4000) return; badSent[f] = now;
     try { mq.publish(`${BASE_T}/down/${f}`, JSON.stringify({ badkey: 1 }), { qos: 1 }); } catch {}
   };
+  let decided = false;
+  // решить, кто ведёт игру: нет другого экрана (или это мы сами до перезагрузки) — берём; есть живой — молчим
+  const decide = () => {
+    const o = otherScreen;
+    if (!o || o.sid === SID) return claimScreen();
+    screenGate("wait");
+    const t0 = Date.now();
+    const iv = setInterval(() => {
+      if (ACTIVE || gateKind !== "wait") return clearInterval(iv);
+      if (!otherScreen) { clearInterval(iv); return claimScreen(); }
+      if (lastLiveOther >= t0) { clearInterval(iv); return screenGate("busy"); }
+      if (Date.now() - t0 > 12000) { clearInterval(iv); claimScreen(); }
+    }, 300);
+  };
   mqConnect(() => {
-    setConn("в эфире · комната " + room + " · 🔒 по коду");
-    mq.subscribe(`${BASE_T}/up`, { qos: 1 });
-    pub(`${BASE_T}/screen`, "on", true);
-    handle("screen", { type: "join", playerId: "screen" }, false);
+    mq.subscribe([`${BASE_T}/up`, `${BASE_T}/screen`, `${BASE_T}/game`], { qos: 1 });
+    if (ACTIVE) { // переподключились к брокеру — напомнить о себе
+      setConn("в эфире · комната " + room + " · 🔒 по коду");
+      pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
+      return handle("screen", { type: "join", playerId: "screen" }, false);
+    }
+    if (decided) return; decided = true;
+    setConn("проверяю эфир…");
+    setTimeout(decide, 2500);
   });
-  setInterval(() => pub(`${BASE_T}/screen`, "on", true), 20000);
+  // ведущий экран подаёт голос каждые 8 с; молчащий экран забирает игру, если тот пропал на полминуты
+  setInterval(() => {
+    if (ACTIVE) return pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
+    if (decided && gateKind !== "wait" && otherScreen && Date.now() - lastLiveOther > 30000) claimScreen();
+  }, 8000);
 }
 async function phoneStart() {
   if (!params.get("room")) return; // сначала код комнаты из угла экрана
@@ -1753,11 +1844,20 @@ async function phoneStart() {
   };
   onPlain = (topic, str) => { if (topic !== `${BASE_T}/down/${pid}`) return; try { const o = JSON.parse(str); if (o && o.badkey) setTimeout(wrongCode, 1500); } catch {} };
   onBadKey = (topic) => { if (topic === `${BASE_T}/screen` || topic === `${BASE_T}/down/${pid}`) setTimeout(wrongCode, 3000); };
+  let lead = { ep: -1, inst: "" }; // экран, который сейчас ведёт игру
   onMq = (topic, m) => {
     gotValid = true;
-    if (topic === `${BASE_T}/screen`) { if (m === "off") setConn("экран студии закрыт — жду…", true); return; }
+    if (topic === `${BASE_T}/screen`) {
+      if (m === "off" || (m && m.off)) { if (!m.inst || m.inst === lead.inst) setConn("экран студии закрыт — жду…", true); return; }
+      if (m && typeof m.ep === "number" && claimCmp(m, lead) > 0) lead = { ep: m.ep, inst: m.inst };
+      return;
+    }
     if (!m) return;
-    if (m.type === "state") { lastStateAt = Date.now(); setConn("в эфире"); lastMsg = m; onState(m); }
+    if (m.type === "state") {
+      if (typeof m.ep === "number") { if (claimCmp(m, lead) < 0) return; lead = { ep: m.ep, inst: m.inst }; }
+      else if (lead.ep >= 0) return; // старый экран без «эпохи» — не слушаем
+      lastStateAt = Date.now(); setConn("в эфире · комната " + room); lastMsg = m; onState(m);
+    }
     else if (m.type === "error") { setConn(m.error, true); setTimeout(() => setConn("в эфире"), 2500); }
   };
   mqConnect(() => {
