@@ -664,6 +664,9 @@ function validateAction(state, playerId, action) {
     return { ok: true };
   }
 
+  // пока идёт голосование по спору — дальше игра не двигается
+  if (state.dispute && !state.dispute.result && ["pspin", "spin", "table", "next", "finish"].includes(t)) return { ok: false, error: "сначала доголосуйте спор" };
+
   if (t === "pspin") {
     if (!p) return { ok: false, error: "сначала представьтесь" };
     if (state.phase !== "wheel" && state.phase !== "table") return { ok: false, error: "не время крутить" };
@@ -919,9 +922,11 @@ function applyAction(state, playerId, action) {
       s.phase = "table";
       return s;
     case "next":
+      s.dispute = null;
       s.phase = s.asked.length >= QUESTIONS.length ? "final" : "wheel";
       return s;
     case "finish":
+      s.dispute = null;
       s.phase = "final";
       return s;
   }
