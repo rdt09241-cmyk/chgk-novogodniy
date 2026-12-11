@@ -688,6 +688,7 @@ function handle(pid, msg, remote) {
     const v = validateAction(G.state, pid, msg.action, Date.now());
     if (!v.ok) { if (remote) pub(`${BASE_T}/down/${pid}`, { type: "error", error: v.error, t: Date.now() }, false); else toast(v.error); return; }
     G.state = applyAction(G.state, pid, msg.action, Date.now());
+    if (msg.action.type === "talk") { persist(); return; } // телефонам не нужно, не дёргаем их
     return broadcast();
   }
 }
@@ -1082,23 +1083,38 @@ function applyVolView(v) { if (typeof v.vol !== "number") return; if (Date.now()
 function bindVol(id) { const s = $(id); if (!s) return; s.oninput = () => { volDrag = Date.now(); musicVol = Number(s.value); applyVol(); const n = $(ROLE === "screen" ? "musicvoln" : "pmusicvoln"); if (n) n.textContent = s.value + "%"; const now = Date.now(); if (now - volSentAt > 300) { volSentAt = now; act({ type: "vol", v: Number(s.value) }); } else { clearTimeout(s._t); s._t = setTimeout(() => act({ type: "vol", v: Number(s.value) }), 320); } }; }
 
 // ── телефон: рендер ──
-let pTimerIv = null, pSeenLast = -1, pSeenFx = -1;
+let pTimerIv = null, pSeenLast = -1, pSeenFx = -1, pMainKey = "", pInputKey = "";
+function mainKey(v, me) {
+  const d = v.dispute ? v.dispute.pid + ":" + Object.keys(v.dispute.votes).length + ":" + v.dispute.result : "";
+  const sc = ["lobby", "roundEnd", "final"].includes(v.phase) ? v.standings.map((x) => x.pid + "=" + x.score).join(",") : "";
+  return [v.status, v.phase, v.q, v.answerer, v.turn, v.deadline, v.cat, v.tried.join(), v.attempts.length, d, v.order.join(), v.round, v.left, sc, me in v.players].join("|");
+}
 function onStatePhone(m) {
   const v = m.view; if (!v) return; const me = m.you; const p = v.players[me];
   $("pgame").classList.remove("hidden");
   if (!p) { $("me").innerHTML = ""; const main0 = $("pmain"); main0.innerHTML = ""; main0.append(el("div", "ptitle", "Вы не за трибуной")); main0.append(el("div", "pq", "Ведущий убрал вас с трибуны или игра началась заново. Можно сесть снова.")); const b = el("button", "big", "К трибуне"); b.onclick = () => sendJoin(); main0.append(b); $("pultrow").innerHTML = ""; return; }
   if (p) { $("me").innerHTML = `<span class="av">${p.avatar}</span><span class="nm">${escapeHtml(p.name)}<div class="mini">нажмите, чтобы сменить имя или знак</div></span><span class="sc ${p.score < 0 ? "neg" : ""}">${fmtScore(p.score)}</span>`;
     $("me").onclick = () => { const n = prompt("Ваше имя", p.name); if (n === null) return; const a = prompt("Ваш знак (эмодзи): " + AVATARS.join(" "), p.avatar) || p.avatar; const info = { name: n.trim().slice(0, 20) || p.name, avatar: [...a.trim()].slice(0, 1).join("") || p.avatar }; myJoin = info; try { localStorage.setItem("svoya:me", JSON.stringify(info)); } catch {} act({ type: "profile", ...info }); }; }
-  const main = $("pmain"); main.innerHTML = ""; clearInterval(pTimerIv);
+  const main = $("pmain");
+  const key = mainKey(v, me);
+  if (key === pMainKey) { renderPult(v, me); applyVolView(v); return; } // ничего не изменилось — поле ввода не трогаем
+  pMainKey = key;
+  const oldInp = main.querySelector("input"); const inputKey = v.phase + "|" + v.q + "|" + v.answerer;
+  const keep = oldInp && pInputKey === inputKey ? { value: oldInp.value, focused: document.activeElement === oldInp } : null;
+  pInputKey = inputKey;
+  main.innerHTML = ""; clearInterval(pTimerIv);
   const name = (pid) => pid && v.players[pid] ? v.players[pid].name : "";
   const head = (t) => main.append(el("div", "phead", t));
   const q = v.question;
   const qblock = () => { if (!q) return; head(`${q.icon} ${q.topic} · ${q.value}${v.cat ? " · 🐱 кот в мешке" : ""}`); if (v.phase !== "catGive") main.append(el("div", "pq", q.text)); };
   const timer = () => { const t = el("div", "ptimer"); main.append(t); const tick = () => { const left = Math.max(0, (v.deadline - (Date.now() + skew)) / 1000); t.textContent = Math.ceil(left); t.classList.toggle("hot", left <= 3); }; tick(); pTimerIv = setInterval(tick, 200); };
   const answerBox = (allowPass) => {
-    const row = el("div", "pansrow"); const inp = el("input"); inp.placeholder = "Ваш ответ"; inp.autocomplete = "off"; inp.enterKeyHint = "send";
-    const b = el("button", "", "Ответить"); const go = () => { if (!inp.value.trim()) return; act({ type: "answer", text: inp.value.trim() }); inp.value = ""; b.disabled = true; };
-    b.onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") go(); }; row.append(inp, b); main.append(row); setTimeout(() => inp.focus(), 50);
+    const row = el("div", "pansrow"); const inp = el("input"); inp.placeholder = "Ваш ответ"; inp.autocomplete = "off"; inp.autocapitalize = "off"; inp.enterKeyHint = "send"; inp.id = "pans";
+    if (keep) inp.value = keep.value;
+    const b = el("button", "", "Ответить"); b.id = "pansbtn";
+    const go = () => { const text = inp.value.trim(); if (!text) { inp.focus(); return; } b.disabled = true; b.textContent = "…"; act({ type: "answer", text }); };
+    b.onclick = go; b.ontouchend = (e) => { e.preventDefault(); go(); }; inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } }; row.append(inp, b); main.append(row);
+    if (!keep || keep.focused) setTimeout(() => inp.focus({ preventScroll: true }), 50);
     if (allowPass) { const ps = el("button", "big ghost", "Пас — не знаю"); ps.onclick = () => act({ type: "pass" }); main.append(ps); }
   };
   if (v.phase === "rules") { head("Инструктаж"); main.append(el("div", "ptitle", "Ведущий объясняет правила — смотрите на экран")); const b = el("button", "big ghost", "❓ Прочитать правила"); b.onclick = () => $("prules").classList.add("on"); main.append(b); const sk = el("button", "big ghost", "⏭ Пропустить"); sk.onclick = () => act({ type: "rulesDone" }); main.append(sk); }
@@ -1123,7 +1139,10 @@ function onStatePhone(m) {
     if (v.phase === "final") { const r = finalResult(v); main.append(el("div", "ptitle", r.kind === "win" ? `🏆 Победитель — ${r.winners[0].name}!` : r.kind === "tie" ? "🏆 Ничья!" : "Победила дружба")); } }
   // вибрация на событиях
   if (v.last && v.last.n > pSeenLast) { pSeenLast = v.last.n; try { if (v.phase === "steal" && !v.tried.includes(me)) navigator.vibrate && navigator.vibrate([80, 40, 80]); if (v.last.pid === me && ["right", "stealRight"].includes(v.last.kind)) navigator.vibrate && navigator.vibrate(200); } catch {} }
-  // пульт
+  renderPult(v, me);
+  applyVolView(v);
+}
+function renderPult(v, me) {
   const pr = $("pultrow"); pr.innerHTML = "";
   const mk = (txt, fn, cls, dis) => { const b = el("button", cls || "", txt); b.onclick = fn; b.disabled = Boolean(dis); pr.append(b); };
   const qph = ["reading", "answer", "steal", "stealAnswer"].includes(v.phase);
@@ -1132,7 +1151,6 @@ function onStatePhone(m) {
   if (v.phase === "reading") mk("⏭ Пропустить чтение", () => act({ type: "readDone" }));
   if (v.dispute && !v.dispute.result) mk("⚖️ Завершить голосование", () => act({ type: "disputeEnd" }));
   mk("❓ Правила", () => $("prules").classList.add("on"));
-  applyVolView(v);
 }
 function onState(m) { if (ROLE === "screen") onStateScreen(m); else onStatePhone(m); }
 
