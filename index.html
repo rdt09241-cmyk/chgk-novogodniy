@@ -1742,7 +1742,7 @@ function claimScreen() {
   const best = (snap && snap.G && snap.G.state) ? snap.G : localSaved;
   if (best) { G.seats = best.seats || []; G.status = best.status || "waiting"; G.state = best.state || null; G.rev = best.rev || 0; }
   knownPids.clear(); for (const s of G.seats) if (s !== "screen") knownPids.add(s);
-  MYEP = maxEp + 1; maxEp = MYEP; ACTIVE = true; otherScreen = null; gateKind = "";
+  MYEP = Math.max(maxEp + 1, Math.floor(Date.now() / 1000)); maxEp = MYEP; ACTIVE = true; otherScreen = null; gateKind = "";
   $("onegate").classList.add("hidden");
   pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
   setConn("в эфире · комната " + room + " · 🔒 по коду");
@@ -1776,8 +1776,14 @@ async function hostStart() {
   setConn("ставлю замок на комнату…");
   KEY = await deriveKey(code);
   WILL = await seal({ off: true, inst: INST });
+  const sayHere = () => {
+    pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
+    if (G.state) pub(`${BASE_T}/game`, { ep: MYEP, inst: INST, G: { seats: G.seats, status: G.status, state: G.state, rev: G.rev } }, true);
+  };
   onMq = (topic, m, retained) => {
     if (topic === `${BASE_T}/up`) { if (ACTIVE && m && m.from) handle(String(m.from).slice(0, 64), m.msg, true); return; }
+    // новый экран спрашивает «кто ведёт игру?» — ведущий отвечает сразу (публичный брокер может не хранить сообщения)
+    if (topic === `${BASE_T}/who`) { if (ACTIVE && m && m.ask && m.ask !== INST) sayHere(); return; }
     if (topic === `${BASE_T}/game`) { if (m && m.G && m.inst !== INST) { snap = m; if (m.ep > maxEp) maxEp = m.ep; } return; }
     if (topic !== `${BASE_T}/screen` || !m || typeof m !== "object" || !m.inst || m.inst === INST) return;
     if (typeof m.ep === "number" && m.ep > maxEp) maxEp = m.ep;
@@ -1799,6 +1805,7 @@ async function hostStart() {
   const decide = () => {
     const o = otherScreen;
     if (!o || o.sid === SID) return claimScreen();
+    if (lastLiveOther) return screenGate("busy"); // ведущий экран откликнулся — он жив
     screenGate("wait");
     const t0 = Date.now();
     const iv = setInterval(() => {
@@ -1809,21 +1816,22 @@ async function hostStart() {
     }, 300);
   };
   mqConnect(() => {
-    mq.subscribe([`${BASE_T}/up`, `${BASE_T}/screen`, `${BASE_T}/game`], { qos: 1 });
+    mq.subscribe([`${BASE_T}/up`, `${BASE_T}/screen`, `${BASE_T}/game`, `${BASE_T}/who`], { qos: 1 });
     if (ACTIVE) { // переподключились к брокеру — напомнить о себе
       setConn("в эфире · комната " + room + " · 🔒 по коду");
-      pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
+      sayHere();
       return handle("screen", { type: "join", playerId: "screen" }, false);
     }
     if (decided) return; decided = true;
     setConn("проверяю эфир…");
-    setTimeout(decide, 2500);
+    setTimeout(() => pub(`${BASE_T}/who`, { ask: INST }, false), 300);
+    setTimeout(decide, 2800);
   });
-  // ведущий экран подаёт голос каждые 8 с; молчащий экран забирает игру, если тот пропал на полминуты
+  // ведущий экран подаёт голос каждые 5 с; молчащий экран забирает игру, если тот пропал на 20 с
   setInterval(() => {
     if (ACTIVE) return pub(`${BASE_T}/screen`, { on: true, ep: MYEP, inst: INST, sid: SID }, true);
-    if (decided && gateKind !== "wait" && otherScreen && Date.now() - lastLiveOther > 30000) claimScreen();
-  }, 8000);
+    if (decided && gateKind !== "wait" && otherScreen && Date.now() - lastLiveOther > 20000) claimScreen();
+  }, 5000);
 }
 async function phoneStart() {
   if (!params.get("room")) return; // сначала код комнаты из угла экрана
@@ -1844,17 +1852,19 @@ async function phoneStart() {
   };
   onPlain = (topic, str) => { if (topic !== `${BASE_T}/down/${pid}`) return; try { const o = JSON.parse(str); if (o && o.badkey) setTimeout(wrongCode, 1500); } catch {} };
   onBadKey = (topic) => { if (topic === `${BASE_T}/screen` || topic === `${BASE_T}/down/${pid}`) setTimeout(wrongCode, 3000); };
-  let lead = { ep: -1, inst: "" }; // экран, который сейчас ведёт игру
+  // экран, который сейчас ведёт игру: слушаем только его; если он замолчал на 12 с — принимаем другой
+  let lead = { ep: -1, inst: "" }, leadSeen = 0;
+  const leadOk = (m) => { if (m.inst === lead.inst || claimCmp(m, lead) > 0 || Date.now() - leadSeen > 12000) { lead = { ep: m.ep, inst: m.inst }; leadSeen = Date.now(); return true; } return false; };
   onMq = (topic, m) => {
     gotValid = true;
     if (topic === `${BASE_T}/screen`) {
-      if (m === "off" || (m && m.off)) { if (!m.inst || m.inst === lead.inst) setConn("экран студии закрыт — жду…", true); return; }
-      if (m && typeof m.ep === "number" && claimCmp(m, lead) > 0) lead = { ep: m.ep, inst: m.inst };
+      if (m === "off" || (m && m.off)) { if (!m.inst || m.inst === lead.inst) { leadSeen = 0; setConn("экран студии закрыт — жду…", true); } return; }
+      if (m && typeof m.ep === "number") leadOk(m);
       return;
     }
     if (!m) return;
     if (m.type === "state") {
-      if (typeof m.ep === "number") { if (claimCmp(m, lead) < 0) return; lead = { ep: m.ep, inst: m.inst }; }
+      if (typeof m.ep === "number") { if (!leadOk(m)) return; }
       else if (lead.ep >= 0) return; // старый экран без «эпохи» — не слушаем
       lastStateAt = Date.now(); setConn("в эфире · комната " + room); lastMsg = m; onState(m);
     }
