@@ -100,6 +100,9 @@
       .seat { width: 12vh; text-align: center; animation: pop 0.5s cubic-bezier(.2,1.4,.4,1); }
       .seat img { width: 12vh; height: 15vh; object-fit: cover; object-position: top; background: #2a1a12; border-radius: 1.2vh; border: 0.35vh solid var(--gold); box-shadow: 0 8px 24px rgba(0,0,0,0.6); }
       .seat div { font-size: 1.8vh; font-weight: 700; margin-top: 0.6vh; }
+      .seat { position: relative; }
+      .seat .kick { position: absolute; top: -0.9vh; right: -0.9vh; width: 3.2vh; height: 3.2vh; border-radius: 50%; border: 0.2vh solid var(--gold); background: rgba(13,6,8,0.85); color: var(--cream); font-size: 1.6vh; line-height: 1; cursor: pointer; opacity: 0.6; padding: 0; }
+      .seat .kick:hover { opacity: 1; background: var(--red); }
       @keyframes pop { from { transform: scale(0.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
 
       /* wheel */
@@ -335,6 +338,7 @@
       .pultrow button.secondary { background: rgba(255,255,255,0.05); font-weight: 600; }
       .big.alt { background: rgba(255,244,220,0.12); color: var(--cream); border: 1px solid rgba(232,196,106,0.4); }
       #me { display: flex; align-items: center; gap: 12px; }
+      #me .mechange { margin-left: 4px; width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px solid rgba(232,196,106,0.5); background: rgba(255,244,220,0.08); color: var(--cream); font-size: 16px; padding: 0; }
       #me img { width: 56px; height: 70px; object-fit: cover; object-position: top; background: #2a1a12; border-radius: 12px; border: 2px solid var(--gold); }
       #me b { font-size: 18px; display: block; }
       #me span { color: var(--dim); font-size: 13px; }
@@ -384,7 +388,7 @@
         </div>
         <div id="qrcard">
           <div id="qr"></div>
-          <div class="qrtext"><b>Сканируй — и ты за столом</b><span>Телефон станет пультом знатока</span><div class="qrurl" id="qrurl"></div><div class="qrlock">🔒 вход по коду · <a href="#" id="chcode">сменить код</a></div></div>
+          <div class="qrtext"><b>Сканируй — и ты за столом</b><span>Телефон станет пультом знатока</span><div class="qrurl" id="qrurl"></div><div class="qrlock">🔒 вход по коду · <a href="#" id="chcode">новая комната</a></div></div>
         </div>
       </div>
 
@@ -446,7 +450,7 @@
         <input id="gatein" maxlength="32" placeholder="например, ёлка2027" autocomplete="off" />
         <div class="gerr" id="gateerr"></div>
         <button id="gatebtn">Задать код и открыть студию</button>
-        <p class="gnote">Код запомнится на этом компьютере. Сменить его можно под QR-кодом.</p>
+        <p class="gnote">Код запомнится на этом компьютере. Новую комнату с новым кодом можно открыть под QR-кодом.</p>
       </div></div>
       <div id="onegate" class="hidden"><div class="gcard">
         <h2 id="ogtitle"></h2>
@@ -485,12 +489,13 @@
         <button class="big" id="pcodebtn">Войти</button>
       </div>
       <div id="pjoin" class="pcard hidden">
-        <h2>Кто вы за столом?</h2>
+        <h2 id="pjointitle">Кто вы за столом?</h2>
         <label>Как вас объявлять</label>
         <input id="pname" maxlength="20" placeholder="Имя" autocomplete="off" />
         <label>Кто сядет за вашим креслом (любой, кто ещё свободен)</label>
         <div class="charpick" id="charpick"></div>
         <button class="big" id="pjoinbtn" disabled>Сесть за стол</button>
+        <button class="big secondary hidden" id="pjoincancel">Отмена</button>
       </div>
 
       <div id="pgame" class="hidden">
@@ -1179,6 +1184,14 @@ function validateAction(state, playerId, action) {
     return { ok: true };
   }
 
+  // экран убирает игрока со стола (например, «сироту» — телефон ушёл, а герой остался); только до начала игры
+  if (t === "kick") {
+    if (state.host !== playerId) return { ok: false, error: "только экран" };
+    if (state.phase !== "lobby") return { ok: false, error: "убрать игрока можно до начала игры" };
+    if (typeof action.pid !== "string" || !state.players[action.pid]) return { ok: false, error: "нет такого игрока" };
+    return { ok: true };
+  }
+
   // экран сообщает, что говорит ведущий: в это время кнопки-приколы не работают
   if (t === "talk") {
     if (state.host !== playerId) return { ok: false, error: "только экран" };
@@ -1354,6 +1367,11 @@ function applyAction(state, playerId, action) {
   }
   if (t === "talk") {
     s.talking = action.on;
+    return s;
+  }
+  if (t === "kick") {
+    delete s.players[action.pid];
+    s.order = s.order.filter((x) => x !== action.pid);
     return s;
   }
   if (t === "vol") {
@@ -1732,7 +1750,7 @@ function handle(pid, msg, remote) {
     G.state = applyAction(G.state, pid, msg.action);
     return broadcast();
   }
-  if (msg.type === "reset") { G.state = setup(G.seats); return broadcast(); }
+  if (msg.type === "reset" && !remote) { G.state = setup(G.seats); return broadcast(); }
 }
 function mqConnect(onReady) {
   const url = BROKERS[brokerIdx % BROKERS.length];
@@ -1781,7 +1799,14 @@ function goPassive(m) {
 async function hostStart() {
   try { const saved = JSON.parse(localStorage.getItem("chgk:game:" + room) || "null"); if (saved && saved.state) localSaved = saved; } catch {}
   const ch = $("chcode");
-  if (ch) ch.onclick = (e) => { e.preventDefault(); if (!confirm("Сменить код комнаты? Всем игрокам придётся ввести новый код.")) return; try { localStorage.removeItem(CODE_KEY); } catch {} location.reload(); };
+  // новый код = новая комната: старая игра и старые игроки остаются в старой комнате и сюда не переезжают
+  if (ch) ch.onclick = (e) => {
+    e.preventDefault();
+    if (!confirm("Открыть новую комнату с новым кодом? Игра начнётся заново: всем нужно снова отсканировать QR-код и ввести новый код.")) return;
+    const nr = Math.random().toString(36).slice(2, 8);
+    try { localStorage.removeItem(CODE_KEY); localStorage.removeItem("chgk:game:" + room); localStorage.setItem("chgk:room", nr); } catch {}
+    location.href = `?room=${nr}&role=screen`;
+  };
   let code = null; try { code = localStorage.getItem(CODE_KEY); } catch {}
   if (!code) code = await askCode(true);
   setConn("ставлю замок на комнату…");
@@ -2304,6 +2329,7 @@ function hostButtons(view) {
   if (view.phase === "wheel") { const sp = view.spinner && view.players[view.spinner]; if (sp) bar.append(el("span", "hint", `очередь крутить: ${sp.name}`)); }
   if (view.phase === "question") { const b = el("button", "secondary", view.question && view.question.kind === "greet" ? "Пропустить" : "Пропустить чтение → минута"); b.onclick = () => { stopVoice(); skipStage(); const q = view.question; if (q && q.kind !== "greet") act({ t: "think" }); }; bar.append(b); }
   if (view.phase === "reveal") bar.append(el("span", "hint", "нажмите на ответ игрока, чтобы засчитать или снять"));
+  if (view.phase === "lobby" && Object.keys(view.players).length) { const b = el("button", "secondary", "🧹 Очистить стол"); b.onclick = () => { if (confirm("Убрать всех со стола? Каждый заново выберет героя на телефоне.")) send({ type: "reset" }); }; bar.append(b); }
   if (view.phase === "final") { const b = el("button", "secondary", "🔄 Новая игра"); b.onclick = () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }; bar.append(b); }
 }
 function skipStage() { stopNarr(); hideStage(); }
@@ -2527,7 +2553,11 @@ function onStateScreen(msg) {
       const want = view.order.filter((pid) => view.players[pid]);
       if ([...seated.children].map((c) => c.dataset.pid + view.players[c.dataset.pid]?.char).join() !== want.map((pid) => pid + view.players[pid].char).join()) {
         seated.innerHTML = "";
-        for (const pid of want) { const p = view.players[pid]; const s = el("div", "seat"); s.dataset.pid = pid; const i = el("img"); i.src = charImg(p.char); s.append(i, el("div", "", p.name)); seated.append(s); }
+        for (const pid of want) {
+          const p = view.players[pid]; const s = el("div", "seat"); s.dataset.pid = pid; const i = el("img"); i.src = charImg(p.char); s.append(i, el("div", "", p.name));
+          const x = el("button", "kick", "✕"); x.title = "Убрать со стола"; x.onclick = () => { if (confirm(`Убрать «${p.name}» со стола?`)) act({ t: "kick", pid }); }; s.append(x);
+          seated.append(s);
+        }
       }
       break;
     }
@@ -2716,7 +2746,7 @@ function startSnow() {
 // ═══════════════════════════ PHONE ═══════════════════════════
 let pick = localStorage.getItem("chgk:char") || "";
 let pprev = { phase: null, cur: null, sub: -1 };
-let pT0 = 0, pLen = 60, pRaf = 0, autoRegistered = false;
+let pT0 = 0, pLen = 60, pRaf = 0, pEdit = false, pEditInit = false;
 
 function phoneInit() {
   $("phone").classList.remove("hidden");
@@ -2735,12 +2765,16 @@ function phoneInit() {
     if (!name || !pick) return;
     localStorage.setItem("chgk:name", name); localStorage.setItem("chgk:char", pick);
     act({ t: "register", name, char: pick });
+    pEdit = false; pEditInit = false;
   });
+  $("pjoincancel").addEventListener("click", () => { pEdit = false; pEditInit = false; pick = ""; if (lastMsg) onState(lastMsg); });
 }
 function updateJoinBtn() { $("pjoinbtn").disabled = !$("pname").value.trim() || !pick; }
 function renderCharPick(view) {
   const wrap = $("charpick");
   const taken = new Set(view.taken || []);
+  const myChar = view.me.registered && view.players[playerId()] ? view.players[playerId()].char : null;
+  if (myChar) taken.delete(myChar);
   if (pick && taken.has(pick) && !view.me.registered) pick = "";
   wrap.innerHTML = "";
   for (const c of CHAR_ORDER) {
@@ -2827,14 +2861,18 @@ function onStatePhone(msg) {
   applyVolView(view);
   const me = view.me;
   const pid = playerId();
-  if (!me.registered) {
+  // за стол садятся только сами: прошлый герой и имя лишь подставлены, нажать «Сесть за стол» нужно самому
+  if (!me.registered || pEdit) {
     $("pgame").classList.add("hidden"); $("pjoin").classList.remove("hidden");
+    const mine = me.registered ? view.players[pid] : null;
+    if (mine && !pEditInit) { pEditInit = true; pick = mine.char; $("pname").value = mine.name; }
+    if (!pick && !mine) { const sc = localStorage.getItem("chgk:char"); if (sc && CHARS[sc] && !(view.taken || []).includes(sc)) pick = sc; }
+    $("pjointitle").textContent = mine ? "Сменить героя или имя" : "Кто вы за столом?";
+    $("pjoinbtn").textContent = mine ? "Сохранить" : "Сесть за стол";
+    $("pjoincancel").classList.toggle("hidden", !mine);
     renderCharPick(view);
-    const savedName = localStorage.getItem("chgk:name"), savedChar = localStorage.getItem("chgk:char");
-    if (!autoRegistered && savedName && savedChar && !(view.taken || []).includes(savedChar) && view.phase !== "final") { autoRegistered = true; act({ t: "register", name: savedName, char: savedChar }); }
     return;
   }
-  autoRegistered = false;
   $("pjoin").classList.add("hidden"); $("pgame").classList.remove("hidden");
   const p = view.players[pid];
   const st = standings(view); const mine = st.find((x) => x.pid === pid);
@@ -2843,6 +2881,7 @@ function onStatePhone(msg) {
   const img = el("img"); img.src = charImg(p.char); meEl.append(img);
   const d = el("div"); d.append(el("b", "", p.name), el("span", "", CHARS[p.char]?.name || "")); meEl.append(d);
   const sc = el("div", "sc"); sc.append(el("b", "", String(p.score)), el("span", "", mine ? `${mine.rank}-е место` : "")); meEl.append(sc);
+  if (["lobby", "wheel", "table"].includes(view.phase)) { const ch = el("button", "mechange", "✎"); ch.title = "Сменить героя или имя"; ch.onclick = () => { pEdit = true; pEditInit = false; onState(lastMsg); }; meEl.append(ch); }
   renderFxButtons(view, pid);
   renderPult(view);
 
