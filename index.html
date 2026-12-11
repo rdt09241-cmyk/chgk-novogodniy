@@ -2120,6 +2120,7 @@ function hostButtons(view) {
 function skipStage() { stopNarr(); hideStage(); }
 // похвала лидеру у таблицы: один лидер — «новый лидер» / «по-прежнему впереди»; несколько — «на первом месте сразу несколько» + имена; все вровень — «браво всем»
 let lastLeaders = "", keepTurn = 0;
+const praiseTurn = {};
 function praise(view) {
   const H2 = A.host2 || {}; const st = standings(view);
   if (!st.length) return { lines: [] };
@@ -2128,11 +2129,11 @@ function praise(view) {
   const key = top.map((p) => p.pid).sort().join(",");
   const who = (p) => `${p.name} (${CHARS[p.char]?.name || ""})`;
   // ведущий хвалит без имён: имя игрока он не знает, а имя героя путает — имя видно на табличке
-  const P = H2.p || {}, alt = (arr) => (arr && arr.length ? arr[keepTurn++ % arr.length] : null);
+  const P = H2.p || {}, alt = (g) => { const arr = P[g]; if (!arr || !arr.length) return null; praiseTurn[g] = (praiseTurn[g] || 0) + 1; return arr[(praiseTurn[g] - 1) % arr.length]; };
   let lines;
-  if (top.length === 1) lines = [key === lastLeaders ? alt(P.keep) : alt(P.new)];
+  if (top.length === 1) lines = [key === lastLeaders ? alt("keep") : alt("new")];
   else if (top.length === st.length) lines = [H2.tie_all];
-  else lines = [alt(P.tie)];
+  else lines = [alt("tie")];
   lastLeaders = key;
   const text = top.length === 1 ? `👑 Лидер: ${who(top[0])}` : top.length === st.length ? "👑 Все идут вровень!" : `👑 Лидеры: ${top.map(who).join(", ")}`;
   return { lines: lines.filter(Boolean), text };
