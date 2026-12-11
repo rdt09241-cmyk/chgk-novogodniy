@@ -182,6 +182,9 @@
       #plane .env img { width: 100%; height: 100%; object-fit: contain; display: block; filter: drop-shadow(0 0.3vw 0.5vw rgba(0,0,0,0.6)); }
       #plane .env span { position: absolute; left: 50%; top: 16%; translate: -50% 0; font: 800 calc(var(--fw, 100vw) * 0.022) var(--sans); color: #3a2410; }
       #plane .env.asked { opacity: 0; }
+      #plane .env.gone { display: none; }
+      #plane .env.greet img { filter: drop-shadow(0 0 1.2vw #ffd36b) sepia(0.4) saturate(1.6) brightness(1.1); }
+      #plane .env.greet span { color: #b8860b; font-size: calc(var(--fw, 100vw) * 0.03); top: 8%; }
       #plane .env.picked { filter: drop-shadow(0 0 1.2vw #ffd36b) brightness(1.15); }
       #plane #topimg { position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1; translate: -50% -50%; transition: transform 4.4s cubic-bezier(0.12, 0.8, 0.12, 1); filter: drop-shadow(0 0.4vw 0.8vw rgba(0,0,0,0.7)); }
       #plane #topimg img { width: 100%; height: 100%; object-fit: contain; display: block; }
@@ -433,7 +436,7 @@
     <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
     <script>
-const ASSETS = {"img": {"studio": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213044_d639097f-891c-4571-b941-6ff4fecabe5f.d2b73bde75992440902dcbf85e40691591f57460d6a75a227d024ee89e11e1bf.png", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174807_547c4b1f-aef6-48d6-b4ef-98ddf0b6092a.png", "champagne": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_78b39ac3-f8b1-4772-a1eb-437d6ceeb8af.png", "tree": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180228_5e1d667f-9a7a-4ad0-ba9b-1b42b93c59a7.png", "letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180230_4e7bf65c-f40a-46a3-9649-29d039c9810f.png", "group": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_3f6742c7-4160-44db-b6a6-4cffd70e2c08.png", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205818_4197a829-c1ab-4df2-b6b9-c208d23dd25a.532846690037df2d602e7f3c1fc830639cb93c907a170306f3d0106eda28b6b6.png", "envelope": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213043_0e08f24e-3488-475f-9dfb-a560d19aafe4.1c9e1616a44230c9e7d7d2da72faecf247f3bcdd195efa70c414bd18894cbf08.png", "top": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213045_b162a3c4-f220-4f14-aefc-29c2ad47ef42.4df94aee3f7370f40251f3f001c01486b769ce4b3181b7800e34aca4def3f84a.png", "cola": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221826_10dc9185-4820-407e-a8ba-2749c9c1c9df.png"}, "char": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_ea83bb35-e46b-4544-99cd-db87cd442d3c.74a670ac05597c2fc34e3128ebbeb3e6fafff2fd5c9bc438fea978dc0b82cb07.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_5ee80a56-9f8a-4355-b9e1-66fbd91b1f54.b647e14bb5d8b986251867a73f9c9a2bca59c08686e445515f1a8388629687bd.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_797da106-f7c1-4bf9-860f-af87522105ad.a60274960ef2a6d0064368b212900aef2b3a776a984531e99431e9dcb0e4980a.png", "marya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_54b67043-77dd-47a8-86f8-77ceb5aab15c.e8f5d77541ff9c4d7fe8b0dba2a2340e258bb29fe881fa4160b28f0272a839eb.png", "snegurochka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_02035859-532d-424b-a420-2bb145c0ae4f.d9f0d446687bcdcddfc8267f30101089df607e09d60c077e34b0f638fdfbfa8b.png", "ilya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_6865ac71-e25c-49d1-9a63-6a964bfd6e88.119eab1c34a1fc53695e5c7cc2741ac8ba3655932644a39f242f34b7352fb7e5.png", "alenushka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_3e73537a-093d-435b-ba53-7d60fc961077.1e390da5b643e7a126edbf2f996927e9fdc5846198237d32b4987d8f59e81d0f.png", "sadko": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_7cb16520-c7c6-4334-9028-ebdd88578007.bba0543376c9610b6c0bc15cd96868fd86c2d2f0b4dce17450bfb2416569c2d4.png"}, "audio": {"a_intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174750_8ebce374-7c57-43b8-9016-061698dee631.mp3", "a_wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_7a5f86d1-833d-4912-b0fa-f12c4b391fc2.mp3", "a_minute": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_168ad132-3f5c-4d17-b291-4f1881af20a8.mp3", "a_time": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_164150d2-1a2c-4377-8960-f4371f08cbd8.mp3", "a_box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175105_b8009e10-432b-474b-bc39-24b18beb5fe6.mp3", "a_item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175110_c996bd00-8d1c-461b-bb7b-56da8a16263b.mp3", "a_letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_48bb9be4-53d1-44a6-8ec9-b0bd4f6c05dc.mp3", "a_blitz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_06783708-89f9-45a8-8b6c-1be9a38fc8ac.mp3", "a_right": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_267f105b-0b29-4fdf-ad27-a8457ca9ea6a.mp3", "a_alas": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_86ac5cf4-2bb8-4d50-8f3a-a3e5578098c0.mp3", "a_score": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_003acf14-c2f9-4bcc-a711-e0ed3bb68fbb.mp3", "a_final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_e7bf922e-8658-4cd7-89b6-40bf61996edb.mp3", "q1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_66cbef8c-f84f-40ea-a27b-df21d590e1dd.mp3", "q2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_56fc08cd-4e84-40e4-aa75-de718e0cd0ea.mp3", "q3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_5af6e92f-3640-4e61-896c-5c9b25786a8f.mp3", "q4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_da543b68-3f9b-44bf-b7a9-81500f4d3bac.mp3", "q5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_b550a234-1015-47b5-85f7-6dc4de54eaad.mp3", "q6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_e88ff3c5-90b5-4c8b-8a11-9aff2164c2fa.mp3", "q7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_7075f3fb-517d-4c93-9ef5-81fd9d0e28d0.mp3", "q8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_67e9eab4-7789-4fa9-a229-18411eb02540.mp3", "q9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_00d8b5e1-4459-4675-94b2-e7b01ab76990.mp3", "q10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_9f23eeb5-36f9-445c-b59b-d552b2065cb1.mp3", "q11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_c489ef53-2baa-4d05-aa4b-38d0045038cc.mp3", "q12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_e4f84914-e17a-42f2-9a4f-c9d2dff37f5d.mp3", "q13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_3d90f96a-cf74-4f2b-b22c-e261c3f8ff9e.mp3", "q14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175554_f5c354fc-fb8d-4457-8a40-5bb35502f2ca.mp3", "q15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_df50eb6e-a508-47e4-b5ef-b314993947c4.mp3", "b1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_0cd99bba-9ee5-449d-b7ba-5e7337d7cdbd.mp3", "b2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_699ca722-716a-48ff-8501-728fe82abb9f.mp3", "b3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_426bfcb1-81cc-4fe1-a301-8989a9eb0ede.mp3"}, "music": {"bg": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191249_3c2ec4e5-065a-4be5-9fd9-221c0eff917b.mp3", "wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_32cdfe8b-c3b5-4c54-853c-337a23049b48.mp3"}, "sfx": {"boom": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_03af7aa4-993a-4afa-9f9c-c847c8204480.mp3", "fight": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_db2d739e-2d6e-41b4-8d2b-5095d1512174.mp3", "snow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_37e0b8a6-18b2-4ad3-abe6-cd29f3b5c183.mp3"}, "video": {"intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_f2c50dcd-aada-4a02-8a47-5b40a3a401cc.mp4", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_b629ed65-5d87-4bb9-b175-d68c38329c62.mp4", "item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_181111_773b2218-a455-49e9-aadb-55e3e2b1bbc5.mp4", "final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_73e04ae3-ad4b-4152-912d-ab1dec509cd0.mp4", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_210107_ad94f1df-80f6-4f01-91f1-3404a552723c.mp4", "boxin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201537_efb8ade6-ca8e-4ede-b58d-d07a180742f0.mp4"}, "fb": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_ea83bb35-e46b-4544-99cd-db87cd442d3c.74a670ac05597c2fc34e3128ebbeb3e6fafff2fd5c9bc438fea978dc0b82cb07.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_5ee80a56-9f8a-4355-b9e1-66fbd91b1f54.b647e14bb5d8b986251867a73f9c9a2bca59c08686e445515f1a8388629687bd.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_797da106-f7c1-4bf9-860f-af87522105ad.a60274960ef2a6d0064368b212900aef2b3a776a984531e99431e9dcb0e4980a.png", "marya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_54b67043-77dd-47a8-86f8-77ceb5aab15c.e8f5d77541ff9c4d7fe8b0dba2a2340e258bb29fe881fa4160b28f0272a839eb.png", "snegurochka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_02035859-532d-424b-a420-2bb145c0ae4f.d9f0d446687bcdcddfc8267f30101089df607e09d60c077e34b0f638fdfbfa8b.png", "ilya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_6865ac71-e25c-49d1-9a63-6a964bfd6e88.119eab1c34a1fc53695e5c7cc2741ac8ba3655932644a39f242f34b7352fb7e5.png", "alenushka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_3e73537a-093d-435b-ba53-7d60fc961077.1e390da5b643e7a126edbf2f996927e9fdc5846198237d32b4987d8f59e81d0f.png", "sadko": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_7cb16520-c7c6-4334-9028-ebdd88578007.bba0543376c9610b6c0bc15cd96868fd86c2d2f0b4dce17450bfb2416569c2d4.png"}, "host": {"turn": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_1ba83a6a-67a5-4743-9802-5b46bbe205d8.mp3", "wow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_8d7314d1-9f82-40f5-b74e-fdcc4a9e7acf.mp3", "spun": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201439_37b5b297-041d-44ec-9cbb-a4f128bcfd70.mp3", "throw": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201440_d65a10d3-784a-48ff-95d0-af2fdc3a026b.mp3", "calm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_c43aa63d-cf39-40ff-9caf-57d6e6198be9.mp3", "tv": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_17495915-5eb0-43e0-b58d-4a84148334b6.mp3", "tension": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_ceaf2fcd-592b-44e5-aa67-944bdc486675.mp3", "dm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201438_848ff5d0-2d73-4937-97f0-ce873c00da52.mp3"}, "fxv": {"goose": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205754_069c1d53-2227-43bf-b55a-3b30f0c0335b.mp4", "pig": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205753_eb52a75c-3ca9-4ae4-97c0-37d891bddbe0.mp4", "pillow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_210107_9a739b45-55df-465f-98c2-4f0de5828c8c.mp4"}, "viewers": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221520_29b4720e-1af7-442f-8122-ce6432aec22e.png", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221519_7711209a-50db-4f70-985b-1806465ce1b8.png", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221521_8ef89237-9b37-4f4e-81da-02c656fbdbb7.png", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221519_647b3685-bbb8-4f25-a89d-658a29a4c910.png", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221522_1f94b4b6-65dc-477d-95e2-67fad7310876.png", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221523_5621806d-c588-42cf-bc7c-fd6d4a6555f8.png", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221521_b8795029-be9f-45a6-82d2-798aa64f8f3a.png", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221520_20371b5c-2d38-4435-8615-bbbc7b364493.png", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221823_96df72d5-4a39-431f-8bb9-813d3da74ebe.png", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221823_dc7b46ec-cf59-457b-9e14-4394307b7e61.png", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221826_98d6210c-8c5b-4616-8b5d-933f9b989115.png", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221825_f977bf27-8db4-45ee-abdd-f107c22a8556.png", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221823_29c15aca-64d7-4f7a-bafc-80efa5673d38.png", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221826_394c2a43-1b9c-47cb-a963-6ad4c5dd1a6a.png", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221824_7ef2bd8c-bd2d-4be1-be27-374a1fbc665c.png", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205821_c470271f-c582-45c2-b452-0fca2dd7d00b.png"}, "narr": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_56c45f4b-125f-4ce1-9a82-e41e8304e44f.mp3", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110321_6ff22ac4-ca30-4ba4-ad11-85e53eae619c.mp3", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_c4157778-b0e3-4d4b-9929-7538f81fd809.mp3", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104128_10634f99-6090-44d2-8beb-ee32a83c82db.mp3", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_ea732497-5270-4d01-8e40-9235b0ab1aef.mp3", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_80740325-8c8e-4f12-87cd-40825336a1f4.mp3", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_2968352f-b889-4012-812d-5d3674a6df00.mp3", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_e7931b82-b114-47a2-bd5d-e50c2298e60e.mp3", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065551_1dd1606c-e8d0-4e31-bc3c-70e41b270350.mp3", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065550_dec6e4fc-64a8-48c0-83be-8cdb481ecb8b.mp3", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065552_b3b4f8d6-5ca9-404a-b8bc-a0773fdcff6f.mp3", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065550_ce94ab66-e81e-4e62-bf61-800042fe2cf3.mp3", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065644_8de9270d-d24c-43e6-ba1a-c39de5e76acc.mp3", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065645_ea97103f-b215-474a-a9b9-929dd361825b.mp3", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110322_8f589422-25e7-4517-a4e5-c73b893042ee.mp3"}, "anim": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222056_1fa6265a-f568-484e-acfe-aa2976026a1c.mp4", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222057_2649883b-0408-48cc-9cf0-b617677b32c7.mp4", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222057_5dedd722-2f8b-44bd-90e6-16ddc670e192.mp4", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222058_20041c70-eb65-4c70-9ce2-ec1209b6bc76.mp4", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222056_3d9c2ceb-9530-4b83-b6b3-e7b53a0b2142.mp4", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222058_79074a51-76f0-44ca-bf7b-bba9ffd39d57.mp4", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222058_0ba886b4-0076-4f8b-8bcd-dc30719c128d.mp4", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222057_1b103666-d24d-4a68-a49d-dbc252c4d9fe.mp4", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_881d79d3-ae50-43e0-87f6-857c6a361b64.mp4", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_bf599cd7-f679-49f3-be81-f3403145efba.mp4", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_19e01fac-eabc-4f93-a9d5-15c8b518cb8d.mp4", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_ceca3c05-011b-40e0-8cbd-063db71cfa0d.mp4", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_aa18e420-8c6a-4dc3-abcd-36279d43b796.mp4", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_f42f3cb6-95c5-4edc-8b25-cd3b11daed8f.mp4", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222611_fc84e753-1ab9-4e87-9b16-9d83e79f628a.mp4", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_7d922944-17af-42a6-b751-d8cc95d7e907.mp4"}, "boxout": {"14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_223012_30db897a-9215-4c97-93d7-a9fd3acfa4a4.mp4", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_223011_d69b22ed-6254-4bbb-aa79-d960c4a9de05.mp4", "1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_223011_cb4a4ceb-a9e4-449e-9877-77d16c072f0a.mp4"}, "narrIntro": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_8cbc0d91-627f-4fd5-a0fd-a913f4f4add7.mp3", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110319_bb344e3d-25da-4879-9d58-435f70fa7eae.mp3", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_340f16ba-809b-44b7-961f-4e87232a47ee.mp3", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065349_97fc9349-3ffe-412f-a339-549ac63c0fd6.mp3", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_bafcf0fe-216f-4bde-bd5b-839e89a00ff7.mp3", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065450_ec54f3f7-cc5d-45f7-b9e1-2e595bed3223.mp3", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_cbbfff7e-2b60-4de0-b578-b7a8ab44be2d.mp3", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_45bb3486-b873-4b7d-aca7-23ff9e1cd5c4.mp3", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065551_dd0790bd-56e0-46bf-9f67-f395d8c8ada0.mp3", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065553_012d1ea1-cbc6-4e80-8fef-fba5404e2314.mp3", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065550_38806b8f-5eb1-4dc4-bb29-23232f6b30f9.mp3", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104131_4e8df200-b741-4b65-bcc3-205cf50a71fe.mp3", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065644_644f1891-83f7-4510-8d3b-288b6bb03e72.mp3", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065644_52bdba42-0c9f-4702-8cd6-37067f4b5fdc.mp3", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104129_b15540bb-ac0a-4a62-bc18-5e4401ae2671.mp3", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065645_9d93a1fa-e94c-48af-b733-dc6e5d81672c.mp3"}};
+const ASSETS = {"img": {"studio": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213044_d639097f-891c-4571-b941-6ff4fecabe5f.d2b73bde75992440902dcbf85e40691591f57460d6a75a227d024ee89e11e1bf.png", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174807_547c4b1f-aef6-48d6-b4ef-98ddf0b6092a.png", "champagne": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_78b39ac3-f8b1-4772-a1eb-437d6ceeb8af.png", "tree": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180228_5e1d667f-9a7a-4ad0-ba9b-1b42b93c59a7.png", "letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180230_4e7bf65c-f40a-46a3-9649-29d039c9810f.png", "group": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180231_3f6742c7-4160-44db-b6a6-4cffd70e2c08.png", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205818_4197a829-c1ab-4df2-b6b9-c208d23dd25a.532846690037df2d602e7f3c1fc830639cb93c907a170306f3d0106eda28b6b6.png", "envelope": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213043_0e08f24e-3488-475f-9dfb-a560d19aafe4.1c9e1616a44230c9e7d7d2da72faecf247f3bcdd195efa70c414bd18894cbf08.png", "top": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213045_b162a3c4-f220-4f14-aefc-29c2ad47ef42.4df94aee3f7370f40251f3f001c01486b769ce4b3181b7800e34aca4def3f84a.png", "cola": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221826_10dc9185-4820-407e-a8ba-2749c9c1c9df.png", "pebble": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110928_66ad394f-c6ff-4eaa-9bd0-ec43d75beb47.png"}, "char": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_ea83bb35-e46b-4544-99cd-db87cd442d3c.74a670ac05597c2fc34e3128ebbeb3e6fafff2fd5c9bc438fea978dc0b82cb07.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_5ee80a56-9f8a-4355-b9e1-66fbd91b1f54.b647e14bb5d8b986251867a73f9c9a2bca59c08686e445515f1a8388629687bd.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_797da106-f7c1-4bf9-860f-af87522105ad.a60274960ef2a6d0064368b212900aef2b3a776a984531e99431e9dcb0e4980a.png", "marya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_54b67043-77dd-47a8-86f8-77ceb5aab15c.e8f5d77541ff9c4d7fe8b0dba2a2340e258bb29fe881fa4160b28f0272a839eb.png", "snegurochka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_02035859-532d-424b-a420-2bb145c0ae4f.d9f0d446687bcdcddfc8267f30101089df607e09d60c077e34b0f638fdfbfa8b.png", "ilya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_6865ac71-e25c-49d1-9a63-6a964bfd6e88.119eab1c34a1fc53695e5c7cc2741ac8ba3655932644a39f242f34b7352fb7e5.png", "alenushka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_3e73537a-093d-435b-ba53-7d60fc961077.1e390da5b643e7a126edbf2f996927e9fdc5846198237d32b4987d8f59e81d0f.png", "sadko": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_7cb16520-c7c6-4334-9028-ebdd88578007.bba0543376c9610b6c0bc15cd96868fd86c2d2f0b4dce17450bfb2416569c2d4.png"}, "audio": {"a_intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_174750_8ebce374-7c57-43b8-9016-061698dee631.mp3", "a_wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_7a5f86d1-833d-4912-b0fa-f12c4b391fc2.mp3", "a_minute": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_168ad132-3f5c-4d17-b291-4f1881af20a8.mp3", "a_time": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_164150d2-1a2c-4377-8960-f4371f08cbd8.mp3", "a_box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175105_b8009e10-432b-474b-bc39-24b18beb5fe6.mp3", "a_item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175110_c996bd00-8d1c-461b-bb7b-56da8a16263b.mp3", "a_letter": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_48bb9be4-53d1-44a6-8ec9-b0bd4f6c05dc.mp3", "a_blitz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_06783708-89f9-45a8-8b6c-1be9a38fc8ac.mp3", "a_right": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175107_267f105b-0b29-4fdf-ad27-a8457ca9ea6a.mp3", "a_alas": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_86ac5cf4-2bb8-4d50-8f3a-a3e5578098c0.mp3", "a_score": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_003acf14-c2f9-4bcc-a711-e0ed3bb68fbb.mp3", "a_final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_e7bf922e-8658-4cd7-89b6-40bf61996edb.mp3", "q1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175104_66cbef8c-f84f-40ea-a27b-df21d590e1dd.mp3", "q2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_56fc08cd-4e84-40e4-aa75-de718e0cd0ea.mp3", "q3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_5af6e92f-3640-4e61-896c-5c9b25786a8f.mp3", "q4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_da543b68-3f9b-44bf-b7a9-81500f4d3bac.mp3", "q5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_b550a234-1015-47b5-85f7-6dc4de54eaad.mp3", "q6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_e88ff3c5-90b5-4c8b-8a11-9aff2164c2fa.mp3", "q7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_7075f3fb-517d-4c93-9ef5-81fd9d0e28d0.mp3", "q8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_67e9eab4-7789-4fa9-a229-18411eb02540.mp3", "q9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_00d8b5e1-4459-4675-94b2-e7b01ab76990.mp3", "q10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_9f23eeb5-36f9-445c-b59b-d552b2065cb1.mp3", "q11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175216_c489ef53-2baa-4d05-aa4b-38d0045038cc.mp3", "q12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_e4f84914-e17a-42f2-9a4f-c9d2dff37f5d.mp3", "q13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175217_3d90f96a-cf74-4f2b-b22c-e261c3f8ff9e.mp3", "q14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175554_f5c354fc-fb8d-4457-8a40-5bb35502f2ca.mp3", "q15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_df50eb6e-a508-47e4-b5ef-b314993947c4.mp3", "b1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_0cd99bba-9ee5-449d-b7ba-5e7337d7cdbd.mp3", "b2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175551_699ca722-716a-48ff-8501-728fe82abb9f.mp3", "b3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_175552_426bfcb1-81cc-4fe1-a301-8989a9eb0ede.mp3"}, "music": {"bg": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191249_3c2ec4e5-065a-4be5-9fd9-221c0eff917b.mp3", "wheel": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_32cdfe8b-c3b5-4c54-853c-337a23049b48.mp3"}, "sfx": {"boom": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191250_03af7aa4-993a-4afa-9f9c-c847c8204480.mp3", "fight": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_db2d739e-2d6e-41b4-8d2b-5095d1512174.mp3", "snow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_191248_37e0b8a6-18b2-4ad3-abe6-cd29f3b5c183.mp3"}, "video": {"intro": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_f2c50dcd-aada-4a02-8a47-5b40a3a401cc.mp4", "box": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_b629ed65-5d87-4bb9-b175-d68c38329c62.mp4", "item": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_181111_773b2218-a455-49e9-aadb-55e3e2b1bbc5.mp4", "final": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_180235_73e04ae3-ad4b-4152-912d-ab1dec509cd0.mp4", "dedmoroz": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_210107_ad94f1df-80f6-4f01-91f1-3404a552723c.mp4", "boxin": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201537_efb8ade6-ca8e-4ede-b58d-d07a180742f0.mp4"}, "fb": {"emelya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_ea83bb35-e46b-4544-99cd-db87cd442d3c.74a670ac05597c2fc34e3128ebbeb3e6fafff2fd5c9bc438fea978dc0b82cb07.png", "vasilisa": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_5ee80a56-9f8a-4355-b9e1-66fbd91b1f54.b647e14bb5d8b986251867a73f9c9a2bca59c08686e445515f1a8388629687bd.png", "ivan": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_797da106-f7c1-4bf9-860f-af87522105ad.a60274960ef2a6d0064368b212900aef2b3a776a984531e99431e9dcb0e4980a.png", "marya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_54b67043-77dd-47a8-86f8-77ceb5aab15c.e8f5d77541ff9c4d7fe8b0dba2a2340e258bb29fe881fa4160b28f0272a839eb.png", "snegurochka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_02035859-532d-424b-a420-2bb145c0ae4f.d9f0d446687bcdcddfc8267f30101089df607e09d60c077e34b0f638fdfbfa8b.png", "ilya": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213113_6865ac71-e25c-49d1-9a63-6a964bfd6e88.119eab1c34a1fc53695e5c7cc2741ac8ba3655932644a39f242f34b7352fb7e5.png", "alenushka": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213112_3e73537a-093d-435b-ba53-7d60fc961077.1e390da5b643e7a126edbf2f996927e9fdc5846198237d32b4987d8f59e81d0f.png", "sadko": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_213111_7cb16520-c7c6-4334-9028-ebdd88578007.bba0543376c9610b6c0bc15cd96868fd86c2d2f0b4dce17450bfb2416569c2d4.png"}, "host": {"turn": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_1ba83a6a-67a5-4743-9802-5b46bbe205d8.mp3", "wow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_8d7314d1-9f82-40f5-b74e-fdcc4a9e7acf.mp3", "spun": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201439_37b5b297-041d-44ec-9cbb-a4f128bcfd70.mp3", "throw": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201440_d65a10d3-784a-48ff-95d0-af2fdc3a026b.mp3", "calm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_c43aa63d-cf39-40ff-9caf-57d6e6198be9.mp3", "tv": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_17495915-5eb0-43e0-b58d-4a84148334b6.mp3", "tension": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201437_ceaf2fcd-592b-44e5-aa67-944bdc486675.mp3", "dm": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_201438_848ff5d0-2d73-4937-97f0-ce873c00da52.mp3"}, "fxv": {"goose": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205754_069c1d53-2227-43bf-b55a-3b30f0c0335b.mp4", "pig": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205753_eb52a75c-3ca9-4ae4-97c0-37d891bddbe0.mp4", "pillow": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_210107_9a739b45-55df-465f-98c2-4f0de5828c8c.mp4"}, "viewers": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221520_29b4720e-1af7-442f-8122-ce6432aec22e.png", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221519_7711209a-50db-4f70-985b-1806465ce1b8.png", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221521_8ef89237-9b37-4f4e-81da-02c656fbdbb7.png", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221519_647b3685-bbb8-4f25-a89d-658a29a4c910.png", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221522_1f94b4b6-65dc-477d-95e2-67fad7310876.png", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221523_5621806d-c588-42cf-bc7c-fd6d4a6555f8.png", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221521_b8795029-be9f-45a6-82d2-798aa64f8f3a.png", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221520_20371b5c-2d38-4435-8615-bbbc7b364493.png", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221823_96df72d5-4a39-431f-8bb9-813d3da74ebe.png", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221823_dc7b46ec-cf59-457b-9e14-4394307b7e61.png", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221826_98d6210c-8c5b-4616-8b5d-933f9b989115.png", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221825_f977bf27-8db4-45ee-abdd-f107c22a8556.png", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221823_29c15aca-64d7-4f7a-bafc-80efa5673d38.png", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221826_394c2a43-1b9c-47cb-a963-6ad4c5dd1a6a.png", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_221824_7ef2bd8c-bd2d-4be1-be27-374a1fbc665c.png", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_205821_c470271f-c582-45c2-b452-0fca2dd7d00b.png", "17": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110626_28f6683d-5a69-47b3-85e3-116444f059ac.png", "18": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110627_5db6655c-24eb-44dd-80d9-58316244b02d.png", "19": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110630_b701ec9b-0ad4-42ba-aea4-33b1814c4a4c.png", "20": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110627_18871d0d-815d-410a-a6ca-0c6f1786b1dc.png", "21": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110628_3f7ec5af-cf3b-4eb8-91aa-e14f714d7e64.png", "22": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110625_c73240a4-a023-4a03-97b4-6045dbfbce39.png", "23": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110631_2ed87709-cb3f-45cd-8c1d-fb98dd1e008b.png", "24": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110626_bb243e5b-0c9a-498f-af82-38c946235c55.png", "25": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110834_6579764f-96f0-4bfc-bd51-56b6e0c7c772.png", "26": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110832_17cd92ca-17c9-4f09-8dde-2c358be02c52.png", "27": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110835_ed1b42b6-2ced-4ad9-9174-768be769ebc0.png", "28": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110833_4eb172fe-daf8-40a3-9c09-460552d3d4ff.png", "29": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110830_e7ba18b6-bc58-4694-9343-2c8084a4ece7.png", "30": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110838_1f136a15-b04c-4dd9-9bea-1f3b7c251800.png", "31": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110837_e014e9c2-58a4-4670-a16e-652fe9c2dcac.png", "32": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110833_6459d079-b3aa-429f-8560-8fb73b8a7364.png", "33": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110929_f38f46a5-5b90-4d5b-a1a6-4df9fcabf296.png", "34": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110932_f5190b44-566b-43de-a3f8-9192314fd6dc.png", "35": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110931_8e53ba44-dd13-4e0f-a24d-a6f8349f811e.png", "36": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110930_831549b4-f6c3-4d23-9ccd-d0fe20c7e384.png", "37": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110926_9d0a7cb0-0c6f-475e-b053-a93ab8390d1d.png", "38": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110931_6089a1f0-eff6-4081-81a1-7567e435fed7.png", "99": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110924_1ff426e1-09f0-4fd2-a774-b2ea5a9852ce.png"}, "narr": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_56c45f4b-125f-4ce1-9a82-e41e8304e44f.mp3", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110321_6ff22ac4-ca30-4ba4-ad11-85e53eae619c.mp3", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_c4157778-b0e3-4d4b-9929-7538f81fd809.mp3", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104128_10634f99-6090-44d2-8beb-ee32a83c82db.mp3", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_ea732497-5270-4d01-8e40-9235b0ab1aef.mp3", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_80740325-8c8e-4f12-87cd-40825336a1f4.mp3", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_2968352f-b889-4012-812d-5d3674a6df00.mp3", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_e7931b82-b114-47a2-bd5d-e50c2298e60e.mp3", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065551_1dd1606c-e8d0-4e31-bc3c-70e41b270350.mp3", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065550_dec6e4fc-64a8-48c0-83be-8cdb481ecb8b.mp3", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065552_b3b4f8d6-5ca9-404a-b8bc-a0773fdcff6f.mp3", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065550_ce94ab66-e81e-4e62-bf61-800042fe2cf3.mp3", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065644_8de9270d-d24c-43e6-ba1a-c39de5e76acc.mp3", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065645_ea97103f-b215-474a-a9b9-929dd361825b.mp3", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110322_8f589422-25e7-4517-a4e5-c73b893042ee.mp3", "17": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103938_6f738ea5-4406-4a7e-969a-386f06986da9.mp3", "18": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103939_9345d81e-229e-473b-b21b-154e4307c8d7.mp3", "19": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103937_88815918-dce6-4cdb-be62-bc24d1626377.mp3", "20": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103938_a959b10f-c905-47cc-84b8-79ed57f364d6.mp3", "21": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103958_e856861e-5a62-4925-afd4-59a575f645dc.mp3", "22": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103958_a747d56d-ed76-4c93-b442-2570d3031cb8.mp3", "23": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103958_b77a0498-aad3-4a10-9189-57e45dc858d0.mp3", "24": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103959_3a028069-2849-48a0-a87a-43ddfedd5464.mp3", "25": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104015_1dc137c3-475f-47e4-8bbd-7ae1e12de259.mp3", "26": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104016_fa2df067-b414-4d54-bf3a-c9257f0dbc9d.mp3", "27": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104021_ed8b331b-ad0d-4a5c-a5a2-3ae9e4337d90.mp3", "28": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104017_a26486b9-05e9-48ce-8cbc-bd4a0016aa71.mp3", "29": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104041_b2291577-9b65-46eb-8285-4dcc32e1fb51.mp3", "30": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104040_421e899d-085c-401d-85cf-642ce8e82629.mp3", "31": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104041_798d87db-bc94-4307-842c-f8cf205561e3.mp3", "32": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104041_5bc9f27d-e755-416c-84ff-fabac97c4240.mp3", "33": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104059_1e17b514-b58b-4975-81b0-7ef345d0732e.mp3", "34": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104059_c14b2790-6202-4d4e-b82b-04dda1b642da.mp3", "35": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104100_f412b21a-520c-43f6-9167-d23cde170a7a.mp3", "36": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104104_a0208af2-3167-4247-acb6-a734cff12615.mp3", "37": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104128_ae2f91b6-4913-4277-98ea-f93c054ef0d6.mp3", "38": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104128_6d4fb0d5-2caf-4cb3-9992-abf664c596ad.mp3", "99": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110321_815491fa-dc35-4b22-b0c1-c0f2fd364780.mp3"}, "anim": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222056_1fa6265a-f568-484e-acfe-aa2976026a1c.mp4", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222057_2649883b-0408-48cc-9cf0-b617677b32c7.mp4", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222057_5dedd722-2f8b-44bd-90e6-16ddc670e192.mp4", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222058_20041c70-eb65-4c70-9ce2-ec1209b6bc76.mp4", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222056_3d9c2ceb-9530-4b83-b6b3-e7b53a0b2142.mp4", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222058_79074a51-76f0-44ca-bf7b-bba9ffd39d57.mp4", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222058_0ba886b4-0076-4f8b-8bcd-dc30719c128d.mp4", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222057_1b103666-d24d-4a68-a49d-dbc252c4d9fe.mp4", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_881d79d3-ae50-43e0-87f6-857c6a361b64.mp4", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_bf599cd7-f679-49f3-be81-f3403145efba.mp4", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_19e01fac-eabc-4f93-a9d5-15c8b518cb8d.mp4", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_ceca3c05-011b-40e0-8cbd-063db71cfa0d.mp4", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_aa18e420-8c6a-4dc3-abcd-36279d43b796.mp4", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_f42f3cb6-95c5-4edc-8b25-cd3b11daed8f.mp4", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222611_fc84e753-1ab9-4e87-9b16-9d83e79f628a.mp4", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_222610_7d922944-17af-42a6-b751-d8cc95d7e907.mp4", "17": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111023_5936ce99-2098-4bea-85ae-f1ee84c5dc23.mp4", "18": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111027_cf983b3e-d789-44d3-880a-22c73cf79b22.mp4", "19": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111023_488f135f-e964-47a8-9ccd-dba5ad894fb8.mp4", "20": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111023_39def1d0-725a-4b1e-b53c-09274db5fc87.mp4", "21": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111023_80ab3042-0e41-4af2-a260-434a45553006.mp4", "22": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111024_110c0950-203c-40ea-bbde-70f70e391b59.mp4", "23": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111023_fb43d899-97ff-4cee-ae0a-439d987b596b.mp4", "24": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_111023_6752920f-ac1d-4294-a8b0-5d3a741c6b79.mp4"}, "boxout": {"14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_223012_30db897a-9215-4c97-93d7-a9fd3acfa4a4.mp4", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_223011_d69b22ed-6254-4bbb-aa79-d960c4a9de05.mp4", "1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261210_223011_cb4a4ceb-a9e4-449e-9877-77d16c072f0a.mp4"}, "narrIntro": {"1": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_8cbc0d91-627f-4fd5-a0fd-a913f4f4add7.mp3", "2": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_110319_bb344e3d-25da-4879-9d58-435f70fa7eae.mp3", "3": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065350_340f16ba-809b-44b7-961f-4e87232a47ee.mp3", "4": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065349_97fc9349-3ffe-412f-a339-549ac63c0fd6.mp3", "5": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_bafcf0fe-216f-4bde-bd5b-839e89a00ff7.mp3", "6": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065450_ec54f3f7-cc5d-45f7-b9e1-2e595bed3223.mp3", "7": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_cbbfff7e-2b60-4de0-b578-b7a8ab44be2d.mp3", "8": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065449_45bb3486-b873-4b7d-aca7-23ff9e1cd5c4.mp3", "9": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065551_dd0790bd-56e0-46bf-9f67-f395d8c8ada0.mp3", "10": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065553_012d1ea1-cbc6-4e80-8fef-fba5404e2314.mp3", "11": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065550_38806b8f-5eb1-4dc4-bb29-23232f6b30f9.mp3", "12": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104131_4e8df200-b741-4b65-bcc3-205cf50a71fe.mp3", "13": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065644_644f1891-83f7-4510-8d3b-288b6bb03e72.mp3", "14": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065644_52bdba42-0c9f-4702-8cd6-37067f4b5fdc.mp3", "15": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104129_b15540bb-ac0a-4a62-bc18-5e4401ae2671.mp3", "16": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_065645_9d93a1fa-e94c-48af-b733-dc6e5d81672c.mp3", "17": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104128_f2a88c7c-3e59-459a-ac63-0d9a35f39b9b.mp3", "18": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103939_a7b0d348-5655-4d0b-819b-8a5ab8e8d5e8.mp3", "19": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103941_c8a2f0d0-395d-4b0c-80dc-62ef0b62b2d0.mp3", "20": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103939_69974e00-f7cc-4f2e-8c83-f419ed7e3924.mp3", "21": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103958_75a70517-de75-4756-8233-0f71a6cf78a3.mp3", "22": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103959_546bd5ed-07b2-4fee-b71e-a2363b2a7009.mp3", "23": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103959_0706744a-546c-401d-83c1-761ff5bdbc4e.mp3", "24": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_103958_3b62565a-11ee-4bff-ac69-1df0062bee9b.mp3", "25": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104015_c179172d-696c-4af2-98d7-dbf4781ad220.mp3", "26": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104024_1651c77a-b575-4867-843d-890d7b4e46f6.mp3", "27": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104016_ee63278c-a0aa-4139-8722-144c986e26b0.mp3", "28": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104017_1dd1a64c-97d2-4422-800b-7608d7f5277b.mp3", "29": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104040_d7f6297d-32a1-42b9-9490-d1005d601fd7.mp3", "30": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104041_d66ac741-b2eb-4856-b580-74e963cbc13a.mp3", "31": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104041_54b531b6-2964-4cc1-a1ea-94849ef771a2.mp3", "32": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104041_f8f14200-fcf6-40d8-b81b-bb0acc84782e.mp3", "33": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104059_c9d015c8-37f6-43b8-a358-8f100054ce7a.mp3", "34": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104100_0dab25a5-594f-42ad-a434-2e4d1ae90485.mp3", "35": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104101_5061bd89-e44e-4f27-bbd8-b5aaefd3e86d.mp3", "36": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104059_6fddf8c8-35ec-4e6f-b97b-371d78830c54.mp3", "37": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104127_2d5eab30-ee8f-4e2c-90b2-9efae571c01b.mp3", "38": "https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_104128_adaa8e30-5f42-48ba-8c87-ce8286844361.mp3"}};
 /**
  * «Что? Где? Когда? — Новогодний стол» — правила игры.
  * Шесть чистых функций. Без таймеров и случайностей: волчок крутится от seed.
@@ -451,142 +454,577 @@ const CHAR_LIST = ["emelya", "vasilisa", "ivan", "marya", "alenushka", "sadko", 
 // accept — нормализованные подстроки, любая из них = верно
 const QUESTIONS = [
   {
-    id: 1, kind: "box", title: "Чёрный ящик",
-    text: "У англичан ОН — епископ, у французов — шут, у немцев — бегун. Ходит ОН только по диагонали. А родом ОН из Индии, где когда-то ходил в настоящий бой — правда, не по диагонали. Что в чёрном ящике?",
-    accept: ["слон"],
-    answer: "Слон",
-    after: "Bishop, fou, Läufer — а по-русски эта фигура зовётся слоном, потому что в индийской чатуранге это и был боевой слон. В ящик он не влез — но вылез.",
-    hint: "Речь о шахматной фигуре. Как её зовут по-русски?",
-  },
-  {
-    id: 2, kind: "plain", title: "Вопрос",
-    text: "По одной из легенд, ЭТО изобрёл Николай Коперник. В 1520 году, во время войны Польши с Тевтонским орденом, он руководил обороной замка в Ольштыне, и среди защитников началась эпидемия. Коперник был ещё и врачом. Он заметил, что солдаты роняют хлеб на землю, кое-как отряхивают и едят, а на тёмном хлебе грязи не видно. Он придумал, как сделать грязь заметной, — и болезнь пошла на спад. Потом изобретение разошлось по всей Европе под немецким названием. Что изобрёл Коперник?",
-    accept: ["бутерброд", "хлеб с маслом", "масл"],
-    answer: "Бутерброд",
-    after: "По легенде, Коперник велел мазать хлеб сливочным маслом: на светлом масле видна грязь, солдаты стали её счищать — и эпидемия пошла на спад. Butterbrot по-немецки — «масло-хлеб».",
-    hint: "Чем намазать хлеб, чтобы на нём стала заметна грязь?",
-  },
-  {
-    id: 3, kind: "item", title: "Предмет в студию", img: "cola",
-    text: "В 1886 году аптекарь из Атланты Джон Пембертон сварил сироп от головной боли, усталости и нервов и продавал его в аптеке по пять центов за стакан, разбавляя газированной водой. Сегодня ЭТО продают два миллиарда стаканов в день. Что принесли в студию?",
-    accept: ["кока", "кола", "coca", "cola"],
-    answer: "Кока-кола",
-    after: "Первые годы кока-кола продавалась только в аптеках как «тоник для нервов». Пембертон умер в 1888-м, продав рецепт за гроши.",
-    hint: "Газировка, которую до сих пор пьют «от всего».",
-  },
-  {
-    id: 4, kind: "plain", title: "Вопрос",
-    text: "Биологи выяснили, что немалый вклад в воспитание молодняка косаток вносят ОНИ: помогают избежать опасностей и пережить голодные времена. А в одном российском городе ИМ поставили памятник: бронзовый стул, на котором лежат очки, спицы, клубок и недовязанный носок. Назовите ИХ.",
-    accept: ["бабушк", "бабуш", "бабул"],
-    answer: "Бабушки",
-    after: "Самки косаток после менопаузы ещё десятилетия опекают внуков — это один из немногих видов с «бабушками». Памятник бабушке — бронзовый стул со спицами, очками и недовязанным носком — стоит в Зеленогорске под Петербургом.",
-    hint: "Кто вяжет носки?",
-  },
-  {
-    id: 5, kind: "plain", title: "Вопрос",
-    text: "По мнению Александра Левина, автора «Самоучителя работы на компьютере», ЭТО — нечто среднее между маузером и браунингом. А по англо-русскому словарю ЭТО — посетитель магазина, который рассматривает товары и перелистывает книги. Назовите ЭТО.",
-    accept: ["браузер", "броузер", "browser"],
-    answer: "Браузер",
-    after: "Бра-унинг + ма-узер = браузер; to browse — разглядывать, листать. Программа, через которую вы читаете интернет.",
-    hint: "Сложите начало одного пистолета с концом другого.",
-  },
-  {
-    id: 6, kind: "plain", title: "Вопрос",
-    text: "В 1911 году в Лувре два года висела пустая стена, и посмотреть на неё приходило больше людей, чем раньше — на то, что на ней висело. Среди подозреваемых по делу были Аполлинер и Пикассо, а настоящий вор два года хранил ЭТО под кроватью в парижской каморке. Что это?",
-    accept: ["мона лиза", "джоконд", "мона", "лиза"],
-    answer: "«Мона Лиза» («Джоконда»)",
-    after: "Стекольщик Лувра Винченцо Перуджа вынес картину под халатом; нашли её в 1913-м во Флоренции. Именно после кражи «Мона Лиза» стала самой знаменитой картиной мира.",
-    hint: "Самая знаменитая улыбка Лувра.",
-  },
-  {
-    id: 7, kind: "box", title: "Чёрный ящик",
-    text: "Один сайт перевёл английское словосочетание из двух слов так: «Дорожные рабочие — евреи». То, что это словосочетание означает на самом деле, лежит в чёрном ящике. Что в ящике?",
-    accept: ["апельсинов", "сок", "orange", "juice", "джус"],
-    answer: "Апельсиновый сок",
-    after: "Orange juice услышано как «orange Jews» — «оранжевые евреи», то есть дорожные рабочие в оранжевых жилетах. В ящике — пакет сока.",
-    hint: "Что пьют на завтрак и в чём есть оранжевый цвет?",
-  },
-  {
-    id: 8, kind: "plain", title: "Вопрос",
-    text: "В первом выпуске 1962 года ОН был серого цвета. Но типография не могла из номера в номер печатать один и тот же оттенок серого, и со второго выпуска Стэн Ли сделал ЕГО ТАКИМ — и ТАКИМ ОН остаётся до сих пор, особенно когда злится. Назовите ЕГО.",
-    accept: ["халк", "hulk", "беннер"],
-    answer: "Халк",
-    after: "Серый Халк стал зелёным из-за проблем печати — и зелёный прижился. Стэн Ли потом говорил, что так даже лучше.",
-    hint: "Зелёный и очень злой.",
-  },
-  {
-    id: 9, kind: "plain", title: "Вопрос",
-    text: "ОН живёт в зоопарке Эдинбурга, но числится в королевской гвардии Норвегии: начинал ефрейтором, в 2008 году посвящён в рыцари, сейчас — генерал-майор. На парад ОН выходит в полном парадном мундире, который носит с рождения. Кто ОН?",
-    accept: ["пингвин"],
-    answer: "Пингвин (сэр Нильс Улав)",
-    after: "Королевский пингвин сэр Нильс Улав — талисман норвежской гвардии; «мундир» — чёрно-белое оперение. Каждый приезд гвардии в Эдинбург его повышают.",
-    hint: "Птица во фраке.",
-  },
-  {
-    id: 10, kind: "plain", title: "Вопрос",
-    text: "В этом городе налог на дом брали по ширине фасада. Поэтому дома узкие, а лестницы внутри такие крутые, что ни шкаф, ни пианино по ним не пронести. И под крышей почти каждого дома до сих пор есть ОН — а окна фасада чуть наклонены наружу. Что такое ОН?",
-    accept: ["крюк", "крючок", "блок", "лебёдк", "лебедк", "балка", "подъём", "подъем"],
-    answer: "Крюк (балка с крюком) для подъёма мебели через окно — Амстердам",
-    after: "Hijsbalk — подъёмная балка под коньком крыши: мебель поднимают на верёвке через окно, а дома строили с наклоном, чтобы груз не бил по фасаду.",
-    hint: "Как поднять пианино на четвёртый этаж без лестницы?",
-  },
-  {
-    id: 11, kind: "letter", title: "Письмо из Хогвартса",
-    text: "Фамилия директора этой школы — старое английское слово, означающее насекомое. Автор книг говорила, что представляла, как он ходит по школе и напевает себе под нос, — потому так и назвала. Назовите фамилию.",
-    accept: ["дамблдор", "dumbledore"],
-    answer: "Дамблдор",
-    after: "Dumbledore — «шмель» по-староанглийски. Роулинг представляла директора, который бродит по коридорам и гудит под нос.",
-    hint: "Директор Хогвартса.",
-  },
-  {
-    id: 12, kind: "plain", title: "Вопрос",
-    text: "До конца XV века ОНА ходила только на одну клетку по диагонали и была слабее коня. Потом в Испании, где правила очень сильная женщина, ЕЙ разрешили ходить на любое расстояние — и игру даже прозвали «шахматами бешеной дамы». У нас ЕЁ до сих пор зовут персидским словом, означающим «советник». Назовите ЕЁ.",
-    accept: ["ферз", "королев", "дама"],
-    answer: "Ферзь",
-    after: "Ферзь — от персидского «фарзин», визирь-советник. Усиление ферзя связывают с Изабеллой Кастильской; в Европе фигуру зовут королевой.",
-    hint: "Самая сильная фигура на доске.",
-  },
-  {
-    id: 13, kind: "plain", title: "Вопрос",
-    text: "Филе белой рыбы истолочь, добавить крахмал и яичный белок, придать форму, выпарить и обжарить. В 1970-е в Японии этот рецепт приспособили для массового производства и добавили яркий штрих — красную краску с одного бока. Из-за роста цены на какой продукт это произошло?",
-    accept: ["краб"],
-    answer: "Крабовое мясо (так появились крабовые палочки)",
-    after: "В крабовых палочках нет краба: это сурими из минтая, придуманный в Японии в 1970-е, когда настоящий краб подорожал.",
-    hint: "Что в оливье заменяют этими палочками?",
-  },
-  {
-    id: 14, kind: "box", title: "Чёрный ящик",
-    text: "28 декабря 1935 года в «Правде» вышла заметка Павла Постышева: до революции ЭТО было только у детей богачей, а теперь ЭТОГО почему-то нет ни у кого, — и он предлагал вернуть ЭТО к Новому году, пока не поздно. На подготовку у страны было три дня. Что в чёрном ящике?",
-    accept: ["ёлк", "елк", "ель"],
-    answer: "Новогодняя ёлка",
-    after: "С 1929 года ёлка в СССР была запрещена как «поповский обычай». После заметки Постышева ёлки вернули за три дня — и с 1936-го они снова в каждом доме. В ящик не влезла — выросла.",
-    hint: "Зелёная, с игрушками, стоит в углу.",
-  },
-  {
-    id: 15, kind: "letter", title: "Письмо из Тель-Авива",
-    text: "В библейском иврите ЭТО слово означало сплав золота и серебра — у греков этот же сплав назывался «электрон». В современном иврите у ЭТОГО слова другое, главное значение. Назовите ЭТО слово на иврите (пишите русскими буквами).",
-    accept: ["хашмал", "хашмол", "хашмел", "hashmal", "chashmal", "חשמל"],
-    answer: "Хашмаль (חשמל) — «электричество»",
-    after: "Электрон → электричество: когда иврит возрождали, древнее слово «хашмаль» отдали новому явлению. Счёт за свет в Израиле — «хешбон хашмаль».",
-    hint: "Как на иврите называется то, что приходит в дом по проводам?",
-  },
-  {
-    id: 16, kind: "blitz", title: "Блиц",
-    text: "Три загадки, по двадцать секунд каждая. Бонус — самому быстрому.",
-    sub: [
-      { text: "Белая морковка растёт зимой — вниз головой.", accept: ["сосул"], answer: "Сосулька" },
-      { text: "Какое число становится больше, если перевернуть его вверх ногами?", accept: ["6", "шест"], answer: "6 (становится 9)" },
-      { text: "В каком месяце 28 дней?", accept: ["во всех", "в каждом", "все", "кажд", "любо"], answer: "Во всех" },
+    "id": 1,
+    "kind": "box",
+    "title": "Чёрный ящик",
+    "text": "У англичан ОН — епископ, у французов — шут, у немцев — бегун. Ходит ОН только по диагонали. А родом ОН из Индии, где когда-то ходил в настоящий бой — правда, не по диагонали. Что в чёрном ящике?",
+    "accept": [
+      "слон"
     ],
-    answer: "Сосулька · 6 · Во всех",
-    after: "Белая морковка — сосулька; 6 вверх ногами — 9; 28 дней есть в каждом месяце.",
+    "answer": "Слон",
+    "after": "Bishop, fou, Läufer — а по-русски эта фигура зовётся слоном, потому что в индийской чатуранге это и был боевой слон. В ящик он не влез — но вылез.",
+    "hint": "Речь о шахматной фигуре. Как её зовут по-русски?"
   },
+  {
+    "id": 2,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "По одной из легенд, ЭТО изобрёл Николай Коперник. В 1520 году, во время войны Польши с Тевтонским орденом, он руководил обороной замка в Ольштыне, и среди защитников началась эпидемия. Коперник был ещё и врачом. Он заметил, что солдаты роняют хлеб на землю, кое-как отряхивают и едят, а на тёмном хлебе грязи не видно. Он придумал, как сделать грязь заметной, — и болезнь пошла на спад. Потом изобретение разошлось по всей Европе под немецким названием. Что изобрёл Коперник?",
+    "accept": [
+      "бутерброд",
+      "хлеб с маслом",
+      "масл"
+    ],
+    "answer": "Бутерброд",
+    "after": "По легенде, Коперник велел мазать хлеб сливочным маслом: на светлом масле видна грязь, солдаты стали её счищать — и эпидемия пошла на спад. Butterbrot по-немецки — «масло-хлеб».",
+    "hint": "Чем намазать хлеб, чтобы на нём стала заметна грязь?"
+  },
+  {
+    "id": 3,
+    "kind": "item",
+    "title": "Предмет в студию",
+    "img": "cola",
+    "text": "В 1886 году аптекарь из Атланты Джон Пембертон сварил сироп от головной боли, усталости и нервов и продавал его в аптеке по пять центов за стакан, разбавляя газированной водой. Сегодня ЭТО продают два миллиарда стаканов в день. Что принесли в студию?",
+    "accept": [
+      "кока",
+      "кола",
+      "coca",
+      "cola"
+    ],
+    "answer": "Кока-кола",
+    "after": "Первые годы кока-кола продавалась только в аптеках как «тоник для нервов». Пембертон умер в 1888-м, продав рецепт за гроши.",
+    "hint": "Газировка, которую до сих пор пьют «от всего»."
+  },
+  {
+    "id": 5,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "По мнению Александра Левина, автора «Самоучителя работы на компьютере», ЭТО — нечто среднее между маузером и браунингом. А по англо-русскому словарю ЭТО — посетитель магазина, который рассматривает товары и перелистывает книги. Назовите ЭТО.",
+    "accept": [
+      "браузер",
+      "броузер",
+      "browser"
+    ],
+    "answer": "Браузер",
+    "after": "Бра-унинг + ма-узер = браузер; to browse — разглядывать, листать. Программа, через которую вы читаете интернет.",
+    "hint": "Сложите начало одного пистолета с концом другого."
+  },
+  {
+    "id": 6,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В 1911 году в Лувре два года висела пустая стена, и посмотреть на неё приходило больше людей, чем раньше — на то, что на ней висело. Среди подозреваемых по делу были Аполлинер и Пикассо, а настоящий вор два года хранил ЭТО под кроватью в парижской каморке. Что это?",
+    "accept": [
+      "мона лиза",
+      "джоконд",
+      "мона",
+      "лиза"
+    ],
+    "answer": "«Мона Лиза» («Джоконда»)",
+    "after": "Стекольщик Лувра Винченцо Перуджа вынес картину под халатом; нашли её в 1913-м во Флоренции. Именно после кражи «Мона Лиза» стала самой знаменитой картиной мира.",
+    "hint": "Самая знаменитая улыбка Лувра."
+  },
+  {
+    "id": 7,
+    "kind": "box",
+    "title": "Чёрный ящик",
+    "text": "Один сайт перевёл английское словосочетание из двух слов так: «Дорожные рабочие — евреи». То, что это словосочетание означает на самом деле, лежит в чёрном ящике. Что в ящике?",
+    "accept": [
+      "апельсинов",
+      "сок",
+      "orange",
+      "juice",
+      "джус"
+    ],
+    "answer": "Апельсиновый сок",
+    "after": "Orange juice услышано как «orange Jews» — «оранжевые евреи», то есть дорожные рабочие в оранжевых жилетах. В ящике — пакет сока.",
+    "hint": "Что пьют на завтрак и в чём есть оранжевый цвет?"
+  },
+  {
+    "id": 8,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В первом выпуске 1962 года ОН был серого цвета. Но типография не могла из номера в номер печатать один и тот же оттенок серого, и со второго выпуска Стэн Ли сделал ЕГО ТАКИМ — и ТАКИМ ОН остаётся до сих пор, особенно когда злится. Назовите ЕГО.",
+    "accept": [
+      "халк",
+      "hulk",
+      "беннер"
+    ],
+    "answer": "Халк",
+    "after": "Серый Халк стал зелёным из-за проблем печати — и зелёный прижился. Стэн Ли потом говорил, что так даже лучше.",
+    "hint": "Зелёный и очень злой."
+  },
+  {
+    "id": 9,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "ОН живёт в зоопарке Эдинбурга, но числится в королевской гвардии Норвегии: начинал ефрейтором, в 2008 году посвящён в рыцари, сейчас — генерал-майор. На парад ОН выходит в полном парадном мундире, который носит с рождения. Кто ОН?",
+    "accept": [
+      "пингвин"
+    ],
+    "answer": "Пингвин (сэр Нильс Улав)",
+    "after": "Королевский пингвин сэр Нильс Улав — талисман норвежской гвардии; «мундир» — чёрно-белое оперение. Каждый приезд гвардии в Эдинбург его повышают.",
+    "hint": "Птица во фраке."
+  },
+  {
+    "id": 11,
+    "kind": "letter",
+    "title": "Письмо из Хогвартса",
+    "text": "Фамилия директора этой школы — старое английское слово, означающее насекомое. Автор книг говорила, что представляла, как он ходит по школе и напевает себе под нос, — потому так и назвала. Назовите фамилию.",
+    "accept": [
+      "дамблдор",
+      "dumbledore"
+    ],
+    "answer": "Дамблдор",
+    "after": "Dumbledore — «шмель» по-староанглийски. Роулинг представляла директора, который бродит по коридорам и гудит под нос.",
+    "hint": "Директор Хогвартса."
+  },
+  {
+    "id": 12,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "До конца XV века ОНА ходила только на одну клетку по диагонали и была слабее коня. Потом в Испании, где правила очень сильная женщина, ЕЙ разрешили ходить на любое расстояние — и игру даже прозвали «шахматами бешеной дамы». У нас ЕЁ до сих пор зовут персидским словом, означающим «советник». Назовите ЕЁ.",
+    "accept": [
+      "ферз",
+      "королев",
+      "дама"
+    ],
+    "answer": "Ферзь",
+    "after": "Ферзь — от персидского «фарзин», визирь-советник. Усиление ферзя связывают с Изабеллой Кастильской; в Европе фигуру зовут королевой.",
+    "hint": "Самая сильная фигура на доске."
+  },
+  {
+    "id": 13,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Филе белой рыбы истолочь, добавить крахмал и яичный белок, придать форму, выпарить и обжарить. В 1970-е в Японии этот рецепт приспособили для массового производства и добавили яркий штрих — красную краску с одного бока. Из-за роста цены на какой продукт это произошло?",
+    "accept": [
+      "краб"
+    ],
+    "answer": "Крабовое мясо (так появились крабовые палочки)",
+    "after": "В крабовых палочках нет краба: это сурими из минтая, придуманный в Японии в 1970-е, когда настоящий краб подорожал.",
+    "hint": "Что в оливье заменяют этими палочками?"
+  },
+  {
+    "id": 15,
+    "kind": "letter",
+    "title": "Письмо из Тель-Авива",
+    "text": "В библейском иврите ЭТО слово означало сплав золота и серебра — у греков этот же сплав назывался «электрон». В современном иврите у ЭТОГО слова другое, главное значение. Назовите ЭТО слово на иврите (пишите русскими буквами).",
+    "accept": [
+      "хашмал",
+      "хашмол",
+      "хашмел",
+      "hashmal",
+      "chashmal",
+      "חשמל"
+    ],
+    "answer": "Хашмаль (חשמל) — «электричество»",
+    "after": "Электрон → электричество: когда иврит возрождали, древнее слово «хашмаль» отдали новому явлению. Счёт за свет в Израиле — «хешбон хашмаль».",
+    "hint": "Как на иврите называется то, что приходит в дом по проводам?"
+  },
+  {
+    "id": 16,
+    "kind": "blitz",
+    "title": "Блиц",
+    "text": "Три загадки, по двадцать секунд каждая. Бонус — самому быстрому.",
+    "sub": [
+      {
+        "text": "Белая морковка растёт зимой — вниз головой.",
+        "accept": [
+          "сосул"
+        ],
+        "answer": "Сосулька"
+      },
+      {
+        "text": "Какое число становится больше, если перевернуть его вверх ногами?",
+        "accept": [
+          "6",
+          "шест"
+        ],
+        "answer": "6 (становится 9)"
+      },
+      {
+        "text": "В каком месяце 28 дней?",
+        "accept": [
+          "во всех",
+          "в каждом",
+          "все",
+          "кажд",
+          "любо"
+        ],
+        "answer": "Во всех"
+      }
+    ],
+    "answer": "Сосулька · 6 · Во всех",
+    "after": "Белая морковка — сосулька; 6 вверх ногами — 9; 28 дней есть в каждом месяце."
+  },
+  {
+    "id": 17,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В конце XIX века в Иерусалиме рос мальчик Итамар. Отец запрещал ему играть с другими детьми и даже слушать, как мать поёт колыбельные, — чтобы мальчик случайно не услышал ни слова по-русски, по-французски или на идише. Так Итамар стал первым почти за две тысячи лет человеком, у которого ЭТО было родным. Назовите ЭТО.",
+    "accept": [
+      "иврит",
+      "еврейск"
+    ],
+    "answer": "Иврит",
+    "after": "Отец — Элиэзер Бен-Йехуда, «возродитель иврита». Почти две тысячи лет иврит был языком молитв и книг, а не разговора; Итамар Бен-Ави — первый, для кого он стал родным в новое время.",
+    "hint": "Это язык."
+  },
+  {
+    "id": 18,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В иврите буквы заодно обозначают числа. Поэтому на свадьбу или на день рождения в Израиле принято дарить сумму, кратную одному числу: две буквы, которыми оно записывается, складываются в слово «жизнь». Назовите это число.",
+    "accept": [
+      "w:18",
+      "восемнадцат"
+    ],
+    "answer": "18",
+    "after": "«Хет» = 8, «йуд» = 10; вместе — «хай», «жизнь». Отсюда тост «Лехаим!» — «за жизнь». Дарят 18, 36, 180 шекелей.",
+    "hint": "Столько лет, когда становятся совершеннолетними."
+  },
+  {
+    "id": 19,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В начале каждой игры «Что? Где? Когда?» на табло появляется запись одного шахматного хода. Этот ход — единственный в шахматах, когда за один раз двигаются две фигуры, и сделать его можно лишь один раз за партию. Назовите этот ход.",
+    "accept": [
+      "рокиров",
+      "0 0",
+      "castl"
+    ],
+    "answer": "Рокировка",
+    "after": "Счёт 0:0 выглядит как запись короткой рокировки «0-0». Когда к игре подключили интернет, на табло стало 0:0:0 — длинная рокировка.",
+    "hint": "Король и ладья."
+  },
+  {
+    "id": 20,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В начальной позиции могут ходить только два вида фигур: восемь пешек — каждая на одну или на две клетки, и два коня — каждый на две разные клетки. Сколько различных первых ходов есть у белых?",
+    "accept": [
+      "w:20",
+      "=двадцать",
+      "двадцать ходов",
+      "двадцать вариант"
+    ],
+    "answer": "20",
+    "after": "8 × 2 = 16 ходов пешками + 2 × 2 = 4 хода конями. У чёрных в ответ тоже 20, так что уже после первого хода каждой стороны возможны 400 позиций.",
+    "hint": "Посчитайте отдельно пешки и коней."
+  },
+  {
+    "id": 21,
+    "kind": "box",
+    "title": "Чёрный ящик",
+    "text": "По легенде, индийский правитель предложил изобретателю шахмат любую награду. Тот попросил положить на первую клетку доски одну штуку ТОГО, что лежит в ящике, на вторую — две, на третью — четыре, и так до последней клетки. Правитель рассмеялся над скромностью просьбы, а потом выяснилось, что столько не наберётся во всём мире. Что в чёрном ящике?",
+    "accept": [
+      "зерн",
+      "зёрн",
+      "пшениц",
+      "w:рис",
+      "w:риса",
+      "зерно"
+    ],
+    "answer": "Зёрна пшеницы",
+    "after": "Всего 2⁶⁴ − 1 ≈ 18 квинтиллионов зёрен — больше, чем пшеницы собрали за всю историю человечества. В ящике — горсть зерна: всё, что удалось собрать.",
+    "hint": "Из этого пекут хлеб."
+  },
+  {
+    "id": 22,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В русском переводе главный злодей в детстве носил имя Том Нарволо Реддл, хотя в оригинале его второе имя — Марволо. Переводчикам пришлось поменять имя, чтобы сохранить одну особенность, которую злодей показывает во второй книге, выписав своё имя в воздухе волшебной палочкой. Какую особенность?",
+    "accept": [
+      "анаграм",
+      "волан",
+      "волдеморт",
+      "переставить",
+      "перестановк",
+      "те же букв"
+    ],
+    "answer": "Анаграмма: из букв имени складывается «лорд Волан-де-Морт»",
+    "after": "В оригинале Tom Marvolo Riddle = I am Lord Voldemort. В русском «Том Нарволо Реддл» = «лорд Волан-де-Морт» — поэтому и Нарволо, и Волан-де-Морт вместо Волдеморта.",
+    "hint": "Буквы те же, порядок другой."
+  },
+  {
+    "id": 23,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Его имя — самая яркая звезда ночного неба. Эта звезда находится в созвездии, название которого объясняет, в кого этот герой умеет превращаться. А фамилия у него — цвет того, в кого он превращается. Назовите героя.",
+    "accept": [
+      "сириус",
+      "блэк",
+      "блек",
+      "black",
+      "sirius"
+    ],
+    "answer": "Сириус Блэк",
+    "after": "Сириус — главная звезда созвездия Большого Пса; Сириус Блэк превращается в большого чёрного пса (black — чёрный).",
+    "hint": "Крёстный отец Гарри."
+  },
+  {
+    "id": 24,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Перед выходом первой книги издатель попросил автора не писать на обложке имя полностью, а оставить только два инициала. Второго имени у автора вообще не было — букву взяли от имени бабушки. Чего опасался издатель?",
+    "accept": [
+      "женщин",
+      "девочк",
+      "девушк",
+      "женск",
+      "не мужчин"
+    ],
+    "answer": "Что мальчики не станут читать книгу, написанную женщиной",
+    "after": "Джоан Роулинг стала J. K. Rowling: K — от бабушки Кэтлин. Издательство считало, что книгу о мальчике с женским именем на обложке мальчики будут покупать хуже.",
+    "hint": "Автора зовут Джоан."
+  },
+  {
+    "id": 25,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "У НЕГО голубая кровь — в самом прямом смысле, — три сердца, а мозг частично расположен в конечностях, поэтому каждая из них может «думать» отдельно. При этом ОН умеет откручивать крышки банок и сбегать из аквариума через щель размером с монету. Назовите ЕГО.",
+    "accept": [
+      "осьминог",
+      "спрут"
+    ],
+    "answer": "Осьминог",
+    "after": "Кровь голубая из-за меди вместо железа; два сердца гонят кровь через жабры, третье — по телу; две трети нервных клеток — в щупальцах.",
+    "hint": "Восемь."
+  },
+  {
+    "id": 26,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Валлийская легенда объясняет, почему у НИХ такие короткие ноги и светлая отметина на спине: на НИХ ездят феи, и отметина — след от седла. А самая известная поклонница ИХ держала за свою жизнь больше тридцати таких питомцев, и ОНИ свободно бегали по Букингемскому дворцу. Назовите ИХ.",
+    "accept": [
+      "корги",
+      "corgi"
+    ],
+    "answer": "Корги",
+    "after": "Вельш-корги — валлийская пастушья порода, «седло фей» — пятно на холке. Елизавета II держала корги с 1933 года до конца жизни.",
+    "hint": "Любимая порода английской королевы."
+  },
+  {
+    "id": 27,
+    "kind": "item",
+    "title": "Предмет в студию",
+    "text": "Самец выбирает ЭТО очень придирчиво, иногда ворует у соседей, и преподносит избраннице. Если она принимает подарок, пара вместе складывает такие предметы в кучку — на этой кучке потом появятся яйца. Что принесли в студию?",
+    "accept": [
+      "камеш",
+      "камуш",
+      "камен",
+      "камн",
+      "галь"
+    ],
+    "answer": "Камешек (так делают предложение пингвины)",
+    "after": "Так ухаживают пингвины Адели и папуанские пингвины: гнездо — горка камешков, а подарок — самый гладкий камешек. За хорошие камни бывают драки и кражи.",
+    "hint": "Из этого строят гнездо там, где нет ни веток, ни травы.",
+    "img": "pebble"
+  },
+  {
+    "id": 28,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Из пяти основных вкусов кошки не чувствуют только один: у них в генах сломан нужный рецептор. Поэтому кошке бесполезно давать то, что обожают дети. Назовите этот вкус.",
+    "accept": [
+      "сладк",
+      "сахар"
+    ],
+    "answer": "Сладкий",
+    "after": "У всех кошачьих, от домашней кошки до тигра, не работает ген рецептора сладкого. Кошки — чистые хищники, сахар им ни к чему.",
+    "hint": "Конфеты."
+  },
+  {
+    "id": 29,
+    "kind": "box",
+    "title": "Чёрный ящик",
+    "text": "9 сентября 1947 года операторы компьютера «Марк-2» в Гарварде нашли причину сбоя внутри реле, вклеили её скотчем в журнал и подписали: «Первый настоящий случай, когда ЭТО было найдено». С тех пор программисты ищут ЭТО каждый день. Что в чёрном ящике?",
+    "accept": [
+      "мотыл",
+      "моль",
+      "бабоч",
+      "жук",
+      "баг",
+      "bug",
+      "насеком",
+      "мошк"
+    ],
+    "answer": "Мотылёк (баг)",
+    "after": "Словом bug — «жук» — неполадки звали и раньше, но страница журнала с мотыльком из команды Грейс Хоппер стала легендой. Отсюда «баг» и «дебаггинг».",
+    "hint": "По-английски — «жук»."
+  },
+  {
+    "id": 30,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Картографы давно заметили, что для любой карты хватает ТАКОГО количества красок, чтобы соседние страны были разного цвета. Доказать это математики пытались больше ста лет, а доказали в 1976 году — впервые в истории с помощью компьютера, и многие отказывались такое доказательство признавать. Сколько красок?",
+    "accept": [
+      "w:4",
+      "w:четыре",
+      "w:четырех",
+      "w:четырьмя"
+    ],
+    "answer": "Четыре",
+    "after": "Теорема о четырёх красках (Аппель и Хакен, 1976). Компьютер перебрал почти две тысячи случаев — проверить это вручную было невозможно, отсюда и споры.",
+    "hint": "Столько же, сколько мастей в колоде."
+  },
+  {
+    "id": 31,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В 1202 году итальянец Леонардо из Пизы решал задачу о размножении кроликов и получил ряд чисел, в котором каждое следующее — сумма двух предыдущих: 1, 1, 2, 3, 5, 8, 13… Этот ряд потом нашли в спиралях подсолнуха, в сосновых шишках и в раковинах. Назовите число, которое идёт после 13.",
+    "accept": [
+      "w:21",
+      "двадцать один"
+    ],
+    "answer": "21",
+    "after": "Числа Фибоначчи. У подсолнуха обычно 34 и 55 спиралей, у сосновой шишки — 8 и 13.",
+    "hint": "8 + 13."
+  },
+  {
+    "id": 32,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Этот праздник отмечают 14 марта, а особо упорные — в 1:59. В этот же день родился Альберт Эйнштейн, а главное угощение праздника по-английски звучит так же, как его название. Что это за праздник?",
+    "accept": [
+      "w:пи",
+      "w:день пи",
+      "w:числа пи",
+      "w:pi",
+      "pi day"
+    ],
+    "answer": "День числа π",
+    "after": "3/14 1:59 — это 3,14159. Pie (пирог) и pi по-английски звучат одинаково, поэтому в этот день едят круглые пироги.",
+    "hint": "Три целых четырнадцать сотых."
+  },
+  {
+    "id": 33,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "По легенде, учитель задал классу сложить все числа от 1 до 100, рассчитывая на тишину до конца урока. Маленький Карл Гаусс положил грифельную доску на стол через минуту. Он заметил, что если сложить первое число с последним, второе с предпоследним и так далее, то все пары дают одно и то же. Какое число написал Гаусс?",
+    "accept": [
+      "5050",
+      "5 050",
+      "пять тысяч пятьдесят"
+    ],
+    "answer": "5050",
+    "after": "1 + 100 = 2 + 99 = … = 50 + 51 = 101. Пятьдесят пар по 101 — 5050.",
+    "hint": "Пятьдесят пар, в каждой — сто один."
+  },
+  {
+    "id": 34,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Огромную глыбу каррарского мрамора начали обрабатывать в 1464 году, но два скульптора один за другим отказались от неё: слишком узкая и с трещинами. Почти сорок лет она лежала во дворе собора, пока 26-летний мастер не взялся за неё и за три года не сделал из неё пятиметрового юношу с пращой. Назовите мастера или юношу.",
+    "accept": [
+      "микеланджел",
+      "давид",
+      "michelangel",
+      "david"
+    ],
+    "answer": "Микеланджело, «Давид»",
+    "after": "«Давид» (1501–1504). Узость глыбы объясняет, почему статуя такая плоская в профиль. Оригинал — в Галерее Академии во Флоренции, на площади Синьории — копия.",
+    "hint": "Библейский герой, победивший великана."
+  },
+  {
+    "id": 35,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Самую знаменитую картину Рембрандта полтора века называли по тому, что на ней видели: тёмная улица, люди с факелами. После реставрации в 1947 году выяснилось, что темноту давал потемневший лак, а на картине — яркий день. Название, однако, менять не стали. Назовите картину.",
+    "accept": [
+      "ночн",
+      "дозор"
+    ],
+    "answer": "«Ночной дозор»",
+    "after": "Настоящее название — «Выступление стрелковой роты капитана Франса Баннинга Кока». Картина висит в Рейксмузеуме в Амстердаме.",
+    "hint": "Время суток в названии — ошибка."
+  },
+  {
+    "id": 36,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "В 1962 году издатель отверг идею Стэна Ли по двум причинам: во-первых, подросток не может быть главным героем, только помощником, а во-вторых, ЭТИХ существ люди терпеть не могут. Персонажа выпустили в последнем номере журнала, который всё равно закрывали, — и он стал самым популярным героем издательства. Назовите героя.",
+    "accept": [
+      "паук",
+      "spider",
+      "паркер"
+    ],
+    "answer": "Человек-паук",
+    "after": "Amazing Fantasy № 15, август 1962-го. Номер разошёлся рекордно, и через полгода у героя появился собственный журнал.",
+    "hint": "Восемь ног у тех, кого «терпеть не могут»."
+  },
+  {
+    "id": 37,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "На обложке первого номера, вышедшего в марте 1941 года, этот герой бьёт кулаком в челюсть вполне реального человека. Страна героя тогда с этим человеком ещё не воевала, и авторы получали письма с угрозами. Назовите героя.",
+    "accept": [
+      "капитан америк",
+      "америк",
+      "captain",
+      "роджерс"
+    ],
+    "answer": "Капитан Америка",
+    "after": "На обложке Captain America Comics № 1 герой бьёт Гитлера. США вступили во Вторую мировую войну только в декабре 1941 года.",
+    "hint": "Щит со звездой."
+  },
+  {
+    "id": 38,
+    "kind": "plain",
+    "title": "Вопрос",
+    "text": "Стэн Ли вспоминал, что в 60-е годы нарочно придумал героя, которого его читатели — молодёжь, выступавшая против войны и богачей, — должны были возненавидеть: миллиардер, торговец оружием, любитель красивой жизни. Он хотел взять персонажа, которого никто не полюбит, и заставить всех его полюбить. Кто это?",
+    "accept": [
+      "железн",
+      "старк",
+      "iron",
+      "тони"
+    ],
+    "answer": "Железный человек (Тони Старк)",
+    "after": "Iron Man появился в 1963 году. Стэн Ли считал его своим самым рискованным героем — и одним из самых удачных.",
+    "hint": "Реактор в груди."
+  },
+  {
+    "id": 99,
+    "kind": "greet",
+    "title": "Тридцать шестой конверт",
+    "text": "Поздравление от всех жителей деревни Дедморозовки: с наступающим Новым годом!",
+    "accept": [],
+    "answer": "С Новым годом!",
+    "after": "",
+    "hint": ""
+  }
 ];
 
 const FX = { pillow: { cost: 2 }, goose: { cost: 0 }, pig: { cost: 0 } }; // гусь и свинья — бесплатно (11.12)
 const START_BANK = 3;
 
-const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby", "disputeEnd"]);
+const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby", "disputeEnd", "more", "greetDone"]);
+
+// ── Раунды: на столе ROUND конвертов; когда они кончаются — «ещё» или «закончить».
+// Последний конверт последнего раунда — поздравление (kind "greet"), волчок выбирает его только последним.
+const ROUND = 12;
+const REAL = () => QUESTIONS.map((q, i) => i).filter((i) => QUESTIONS[i].kind !== "greet");
+const GREET = () => QUESTIONS.findIndex((q) => q.kind === "greet");
+function shuffleBySeed(arr, seed) {
+  const a = [...arr]; let sd = seed;
+  for (let i = a.length - 1; i > 0; i--) { sd = nextSeed(sd); const j = sd % (i + 1); [a[i], a[j]] = [a[j], a[i]]; }
+  return { a, seed: sd };
+}
+function makeDeck(s) {
+  const left = REAL().filter((i) => !s.asked.includes(i));
+  const g = GREET();
+  const greetLeft = g >= 0 && !s.asked.includes(g);
+  const { a, seed } = shuffleBySeed(left, s.seed);
+  s.seed = seed;
+  if (left.length <= ROUND - 1) return greetLeft ? [...a, g] : a;
+  return a.slice(0, ROUND);
+}
+function roundDone(s) { return !s.deck || s.deck.every((i) => s.asked.includes(i)); }
+function poolLeft(s) {
+  const deck = s.deck || [];
+  return QUESTIONS.map((q, i) => i).filter((i) => !s.asked.includes(i) && !deck.includes(i)).length;
+}
 
 function hashStr(s) {
   let h = 2166136261;
@@ -674,12 +1112,12 @@ function validateAction(state, playerId, action) {
   }
 
   // пока идёт голосование по спору — дальше игра не двигается
-  if (state.dispute && !state.dispute.result && ["pspin", "spin", "table", "next", "finish"].includes(t)) return { ok: false, error: "сначала доголосуйте спор" };
+  if (state.dispute && !state.dispute.result && ["pspin", "spin", "table", "next", "finish", "more"].includes(t)) return { ok: false, error: "сначала доголосуйте спор" };
 
   if (t === "pspin") {
     if (!p) return { ok: false, error: "сначала представьтесь" };
     if (state.phase !== "wheel" && state.phase !== "table") return { ok: false, error: "не время крутить" };
-    if (state.asked.length >= QUESTIONS.length) return { ok: false, error: "вопросы кончились" };
+    if (roundDone(state)) return { ok: false, error: "конверты на столе кончились" };
     const sp = spinnerOf(state);
     if (sp !== playerId) return { ok: false, error: "сейчас крутит другой знаток" };
     return { ok: true };
@@ -730,10 +1168,11 @@ function validateAction(state, playerId, action) {
       case "start": return ph === "lobby" ? { ok: true } : { ok: false, error: "уже начали" };
       case "spin":
         if (ph !== "wheel" && ph !== "table") return { ok: false, error: "не время крутить" };
-        if (state.asked.length >= QUESTIONS.length) return { ok: false, error: "вопросы кончились" };
+        if (roundDone(state)) return { ok: false, error: "конверты на столе кончились" };
         return { ok: true };
       case "read": return ph === "spun" ? { ok: true } : { ok: false, error: "сначала волчок" };
       case "think":
+        if (q && q.kind === "greet") return { ok: false, error: "это поздравление" };
         if (ph === "question") return { ok: true };
         if (ph === "closed" && q && q.kind === "blitz" && state.sub < q.sub.length - 1) return { ok: true };
         return { ok: false, error: "минуту нельзя запустить" };
@@ -753,7 +1192,16 @@ function validateAction(state, playerId, action) {
       }
       case "disputeEnd": return state.dispute && !state.dispute.result ? { ok: true } : { ok: false, error: "голосования нет" };
       case "table": return ph === "reveal" ? { ok: true } : { ok: false, error: "сначала ответ" };
-      case "next": return ph === "table" ? { ok: true } : { ok: false, error: "сначала таблица" };
+      case "next":
+        if (ph !== "table") return { ok: false, error: "сначала таблица" };
+        if (roundDone(state) && poolLeft(state) > 0) return { ok: false, error: "раунд сыгран — ещё конверты или закончить" };
+        return { ok: true };
+      case "more":
+        if (ph !== "table" && ph !== "wheel") return { ok: false, error: "сначала таблица" };
+        if (!roundDone(state)) return { ok: false, error: "на столе ещё есть конверты" };
+        if (poolLeft(state) === 0) return { ok: false, error: "вопросы кончились" };
+        return { ok: true };
+      case "greetDone": return ph === "question" && q && q.kind === "greet" ? { ok: true } : { ok: false, error: "не поздравление" };
       case "finish": return ph !== "lobby" ? { ok: true } : { ok: false, error: "игра не началась" };
     }
   }
@@ -861,13 +1309,31 @@ function applyAction(state, playerId, action) {
       s.phase = "lobby";
       return s;
     case "start":
+      s.deck = makeDeck(s);
+      s.round = 1;
+      s.slot = null;
       s.phase = "wheel";
+      return s;
+    case "more":
+      s.dispute = null;
+      s.deck = makeDeck(s);
+      s.round = (s.round || 1) + 1;
+      s.slot = null;
+      s.lastDelta = {};
+      s.phase = "wheel";
+      return s;
+    case "greetDone":
+      s.phase = "final";
       return s;
     case "spin": {
       s.dispute = null;
-      const left = QUESTIONS.map((_, i) => i).filter((i) => !s.asked.includes(i));
+      if (!s.deck) s.deck = makeDeck(s);
+      let slots = s.deck.map((_, k) => k).filter((k) => !s.asked.includes(s.deck[k]));
+      if (slots.length > 1) slots = slots.filter((k) => QUESTIONS[s.deck[k]].kind !== "greet");
       s.seed = nextSeed(s.seed);
-      const pick = left[s.seed % left.length];
+      const slot = slots[s.seed % slots.length];
+      const pick = s.deck[slot];
+      s.slot = slot;
       s.cur = pick;
       s.asked.push(pick);
       s.sub = 0;
@@ -942,7 +1408,7 @@ function applyAction(state, playerId, action) {
       return s;
     case "next":
       s.dispute = null;
-      s.phase = s.asked.length >= QUESTIONS.length ? "final" : "wheel";
+      s.phase = roundDone(s) ? "final" : "wheel";
       return s;
     case "finish":
       s.dispute = null;
@@ -1002,7 +1468,13 @@ function viewFor(state, playerId) {
     order: state.order,
     asked: state.asked,
     cur: state.cur,
-    total: QUESTIONS.length,
+    total: REAL().length,
+    askedReal: state.asked.filter((i) => QUESTIONS[i].kind !== "greet").length,
+    round: state.round || 0,
+    slot: state.slot === undefined ? null : state.slot,
+    slots: (state.deck || []).map((i) => ({ asked: state.asked.includes(i), greet: QUESTIONS[i].kind === "greet" })),
+    roundDone: roundDone(state),
+    poolLeft: poolLeft(state),
     question,
     subs,
     lastDelta: state.lastDelta,
@@ -1043,7 +1515,7 @@ const A = typeof ASSETS !== "undefined" ? ASSETS : { music: { bg: "/audio/bg.mp3
 const PRESENTERS = { emelya: "Емеля", vasilisa: "Василиса Премудрая", yaga: "Баба-Яга", ivan: "Иван-царевич", koschei: "Кощей Бессмертный", gorynych: "Змей Горыныч" };
 const Q_PRESENTER = { 1: "vasilisa", 2: "yaga", 3: "ivan", 4: "emelya", 5: "koschei", 6: "vasilisa", 7: "emelya", 8: "ivan", 9: "koschei", 10: "vasilisa", 11: "yaga", 12: "ivan", 13: "koschei", 14: "yaga", 15: "emelya", 16: "gorynych" };
 const SPIN_LINES = ["wow", "spun", "throw", "calm", "tv", "tension"];
-const VIEWER_NAMES = { 1: "Снеговик-гроссмейстер", 2: "Снеговичка-аптекарь и муж-астроном", 3: "Снеговик-фармацевт", 4: "Бабушка-снеговичка", 5: "Снеговичок Витя, программист", 6: "Смотрительница музея и муж", 7: "Снеговики с пляжа в Тель-Авиве", 8: "Снеговик-подросток Макс", 9: "Снеговичка-путешественница", 10: "Снеговик-путешественник", 11: "Снеговичок-волшебник из Хогвартса", 12: "Снеговик-гроссмейстер", 13: "Снеговичка-повар", 14: "Снеговик-профессор истории", 15: "Снеговики с пляжа в Тель-Авиве", 16: "Тройняшки из Дедморозовки" };
+const VIEWER_NAMES = { 1: "Снеговик-гроссмейстер", 2: "Снеговичка-аптекарь и муж-астроном", 3: "Снеговик-фармацевт", 4: "Бабушка-снеговичка", 5: "Снеговичок Витя, программист", 6: "Смотрительница музея и муж", 7: "Снеговики с пляжа в Тель-Авиве", 8: "Снеговик-подросток Макс", 9: "Снеговичка-путешественница", 10: "Снеговик-путешественник", 11: "Снеговичок-волшебник из Хогвартса", 12: "Снеговик-гроссмейстер", 13: "Снеговичка-повар", 14: "Снеговик-профессор истории", 15: "Снеговики с пляжа в Тель-Авиве", 16: "Тройняшки из Дедморозовки", 17: "Семья снеговиков из Иерусалима", 18: "Снеговики-молодожёны из Хайфы", 19: "Снеговик-гроссмейстер", 20: "Снеговичок-программист Витя", 21: "Снеговик-мельник", 22: "Снеговики-переводчики", 23: "Снеговик-астроном", 24: "Снеговичка-библиотекарь", 25: "Снеговики-аквалангисты с Красного моря", 26: "Снеговичка-путешественница из Уэльса", 27: "Снеговики-полярники из Антарктиды", 28: "Снеговичка-повар и её кошка", 29: "Снеговичок-программист Витя", 30: "Снеговичка-картограф", 31: "Снеговики-фермеры с кроликами", 32: "Снеговик-кондитер", 33: "Снеговичка-учительница", 34: "Снеговики-каменотёсы из Флоренции", 35: "Снеговичка-реставратор из Амстердама", 36: "Снеговик-подросток Макс", 37: "Снеговик-подросток Макс", 38: "Снеговик-подросток Макс", 99: "Вся деревня Дедморозовка" };
 const figImg = (c) => ASSETS.fb[c] || charImg(c);
 
 const AUDIO = { intro: ASSETS.audio.a_intro, wheel: ASSETS.audio.a_wheel, minute: ASSETS.audio.a_minute, time: ASSETS.audio.a_time, box: ASSETS.audio.a_box, item: ASSETS.audio.a_item, letter: ASSETS.audio.a_letter, blitz: ASSETS.audio.a_blitz, right: ASSETS.audio.a_right, alas: ASSETS.audio.a_alas, score: ASSETS.audio.a_score, final: ASSETS.audio.a_final };
@@ -1218,12 +1690,26 @@ function updateFrame() {
   r.setProperty("--fx", FRAME.x + "px"); r.setProperty("--fy", FRAME.y + "px"); r.setProperty("--fw", w + "px"); r.setProperty("--fh", h + "px");
 }
 updateFrame(); addEventListener("resize", () => { updateFrame(); if (lastView) renderChairs(lastView); });
+const SLOTS = 12; // конвертов на столе за раунд
+// раскрасить конверты по раунду: сыгранные исчезают, 36-й — праздничный
+function paintEnvs(view, keepCur) {
+  const slots = view.slots || [];
+  for (let i = 0; i < SLOTS; i++) {
+    const e = $(`env${i}`); if (!e) continue;
+    const sl = slots[i];
+    e.classList.toggle("gone", !sl);
+    e.classList.toggle("asked", Boolean(sl && sl.asked && !(keepCur && i === view.slot)));
+    e.classList.toggle("greet", Boolean(sl && sl.greet));
+    const sp = e.querySelector("span"); if (sp) sp.textContent = sl && sl.greet ? "★" : String(i + 1);
+    e.classList.remove("picked");
+  }
+}
 function buildWheel() {
   const plane = $("plane");
   const R = 0.33; // доля ширины кадра
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < SLOTS; i++) {
     const e = el("div", "env"); e.id = `env${i}`;
-    const a = i * 22.5;
+    const a = i * (360 / SLOTS);
     e.style.transform = `rotate(${a}deg) translateY(calc(var(--fw) * ${-0.74 * R}))`;
     const img = el("img"); img.src = A.img.envelope || ""; img.alt = "";
     e.append(img, el("span", "", String(i + 1)));
@@ -1233,7 +1719,7 @@ function buildWheel() {
 }
 let wheelTurn = 0;
 function spinTo(idx) {
-  const target = idx * 22.5;
+  const target = idx * (360 / SLOTS);
   wheelTurn += 5 * 360 + ((target - (wheelTurn % 360)) + 360) % 360;
   $("topimg").style.transform = `translate(0,0) rotate(${wheelTurn}deg)`;
 }
@@ -1425,7 +1911,7 @@ function hostActions(view) {
     case "lobby": add("▶ Начать игру", { t: "start" }); break;
     case "wheel": add("🎯 Крутить волчок", { t: "spin" }); add("Закончить игру", { t: "finish" }, true); break;
     case "spun": add("📜 Читать вопрос", { t: "read" }); break;
-    case "question": add("⏱ Минута!", { t: "think" }); break;
+    case "question": if (q && q.kind === "greet") add("🎄 К итогам", { t: "greetDone" }); else add("⏱ Минута!", { t: "think" }); break;
     case "think":
       add("⏹ Время!", { t: "close" });
       if (q && q.kind !== "blitz") add(q.hint ? "Подсказка показана" : "💡 Подсказка", { t: "hint" }, true, Boolean(q.hint));
@@ -1436,7 +1922,9 @@ function hostActions(view) {
       break;
     case "reveal": add("📊 Таблица", { t: "table" }); break;
     case "table":
-      if (view.asked.length >= view.total) add("🎄 Финал", { t: "next" }); else add("🎯 Следующий вопрос", { t: "next" });
+      if (!view.roundDone) add("🎯 Следующий вопрос", { t: "next" });
+      else if (view.poolLeft > 0) add(`▶ Ещё ${Math.min(SLOTS, view.poolLeft)} конвертов`, { t: "more" });
+      else add("🎄 Финал", { t: "next" });
       add("Закончить игру", { t: "finish" }, true);
       break;
   }
@@ -1560,8 +2048,9 @@ function renderQuestion(view) {
   const q = view.question;
   showOnly("qcard");
   const badge = $("qbadge");
-  const kindName = { box: "Чёрный ящик", item: "Предмет в студию", letter: "Письмо телезрителя", plain: `Вопрос ${q.id}`, blitz: "Блиц" }[q.kind];
-  badge.textContent = q.kind === "plain" ? kindName : `${kindName} · сектор ${q.id}`;
+  const sec = (view.slot ?? 0) + 1;
+  const kindName = { box: "Чёрный ящик", item: "Предмет в студию", letter: "Письмо телезрителя", plain: `Сектор ${sec}`, blitz: "Блиц", greet: "Поздравление" }[q.kind];
+  badge.textContent = q.kind === "plain" || q.kind === "greet" ? kindName : `${kindName} · сектор ${sec}`;
   badge.className = `badge ${q.kind}`;
   const qt = $("qtext");
   $("qcard").classList.toggle("notext", !(view.phase === "reveal" || view.phase === "table"));
@@ -1634,7 +2123,7 @@ function onStateScreen(msg) {
   scr.classList.toggle("finalview", view.phase === "final");
   scr.classList.toggle("lobbyview", view.phase === "lobby");
   scr.classList.toggle("qmode", ["question", "think", "closed", "reveal", "table"].includes(view.phase));
-  $("counter").textContent = view.phase === "lobby" ? "" : `Вопрос ${Math.min(view.asked.length, view.total)} из ${view.total}`;
+  $("counter").textContent = view.phase === "lobby" ? "" : `Раунд ${view.round || 1} · вопрос ${Math.min(view.askedReal || 0, view.total)} из ${view.total}`;
   lastView = view; renderChairs(view);
   hostButtons(view);
   renderDispute(view);
@@ -1659,22 +2148,23 @@ function onStateScreen(msg) {
     case "wheel":
       showOnly("wheelwrap");
       if (changed) { hideStage(); stopNarr(); setBgVideo(null); if (A.host && A.host.turn && view.spinner) { stopVoice(); say(A.host.turn); } stopBubbles(); stopTimer(); $("cheer").classList.remove("on"); $("sectorcall").classList.remove("on"); }
-      for (let i = 0; i < 16; i++) { const e = $(`env${i}`); e.classList.toggle("asked", view.asked.includes(i)); e.classList.remove("picked"); }
+      paintEnvs(view, false);
+      if (changed && prev.phase === "table" && view.round > 1 && (view.slots || []).every((x) => !x.asked)) toast([el("b", "", `Раунд ${view.round}: на столе ${view.slots.length} новых конвертов!`)]);
       break;
     case "spun":
       showOnly("wheelwrap");
       if (changed) {
         $("sectorcall").classList.remove("on");
-        for (let i = 0; i < 16; i++) { $(`env${i}`).classList.toggle("asked", view.asked.includes(i) && i !== view.cur); $(`env${i}`).classList.remove("picked"); }
-        spinTo(view.cur);
+        paintEnvs(view, true);
+        spinTo(view.slot);
         preloadQuestion(q);
         startBgm(); stopVoice();
         { const sp = view.spinBy && view.players[view.spinBy]; const line = SPIN_LINES[(view.spinPower || 0) % SPIN_LINES.length]; say(AUDIO.wheel); if (A.host && A.host[line]) setTimeout(() => say(A.host[line]), 2600); if (sp) toast([el("b", "", `Волчок крутит ${sp.name}!`)]); const ch = sp && chairRect(view.spinBy); if (ch) { ch.el.classList.remove("hero"); void ch.el.offsetWidth; ch.el.classList.add("hero"); } }
         setTimeout(playWheelMusic, 900);
         setTimeout(() => {
-          $(`env${view.cur}`).classList.add("picked");
-          $("sectortitle").textContent = `Сектор ${view.cur + 1}`;
-          $("sectorsub").textContent = q.kind === "plain" ? "Против знатоков играет телезритель" : q.title;
+          $(`env${view.slot}`).classList.add("picked");
+          $("sectortitle").textContent = q.kind === "greet" ? "Тридцать шестой конверт!" : `Сектор ${view.slot + 1}`;
+          $("sectorsub").textContent = q.kind === "greet" ? "Письмо от всей Дедморозовки" : q.kind === "plain" ? "Против знатоков играет телезритель" : q.title;
           $("sectorcall").classList.add("on");
         }, 4600);
       }
@@ -1686,6 +2176,7 @@ function onStateScreen(msg) {
         const pre = { box: AUDIO.box, item: AUDIO.item, letter: AUDIO.letter, blitz: AUDIO.blitz }[q.kind];
         stopVoice();
         setBgVideo(null);
+        if (q.kind === "greet") { [7000, 12000, 18000, 24000].forEach((ms) => setTimeout(() => fireworks(["#ffd36b", "#fff", "#e8c46a", "#d23"], innerWidth * (0.3 + Math.random() * 0.4), innerHeight * 0.35, 3), ms)); }
         const photo = A.viewers && A.viewers[q.id];
         const anim = A.anim && A.anim[q.id], narr = A.narr && A.narr[q.id];
         const narrIntro = A.narrIntro && A.narrIntro[q.id];
@@ -1752,7 +2243,7 @@ function onStateScreen(msg) {
     }
     case "table":
       showOnly("table");
-      $("tabletitle").textContent = view.asked.length >= view.total ? "Итоговый счёт" : `Счёт после вопроса ${view.asked.length}`;
+      $("tabletitle").textContent = view.roundDone ? (view.poolLeft > 0 ? `Раунд ${view.round} сыгран! Ещё конверты — или подводим итоги?` : "Итоговый счёт") : `Счёт после вопроса ${view.askedReal}`;
       if (changed) { $("cheer").classList.remove("on"); stopVoice(); say(AUDIO.score); renderRows($("rows"), view, true); }
       else renderRows($("rows"), view, true);
       break;
@@ -1954,8 +2445,9 @@ function onStatePhone(msg) {
       else set(el("h2", "", "Волчок"), el("div", "pphase", sp ? `Сейчас крутит ${sp.name}. Смотрите на экран.` : "Сейчас ведущий крутит волчок. Смотрите на экран."));
       break;
     }
-    case "spun": set(el("h2", "", `Сектор ${view.cur + 1}`), el("div", "pphase", q.kind === "plain" ? "Против знатоков играет телезритель." : q.title)); break;
-    case "question": set(el("h2", "", q.kind === "blitz" ? "Блиц" : q.title), el("div", "pphase", q.kind === "blitz" ? "Три загадки, по 20 секунд. Отвечайте быстро — бонус самому быстрому." : "Смотрите и слушайте вопрос на экране — текста не будет, запоминайте! Поле для ответа появится, когда пойдёт время.")); break;
+    case "spun": set(el("h2", "", q.kind === "greet" ? "Тридцать шестой конверт!" : `Сектор ${(view.slot ?? 0) + 1}`), el("div", "pphase", q.kind === "greet" ? "Письмо от всей Дедморозовки — смотрите на экран!" : q.kind === "plain" ? "Против знатоков играет телезритель." : q.title)); break;
+    case "question": if (q.kind === "greet") { set(el("h2", "", "🎄 С наступающим!"), el("div", "pphase", "Вся Дедморозовка поздравляет знатоков. Смотрите на экран!")); break; }
+      set(el("h2", "", q.kind === "blitz" ? "Блиц" : q.title), el("div", "pphase", q.kind === "blitz" ? "Три загадки, по 20 секунд. Отвечайте быстро — бонус самому быстрому." : "Смотрите и слушайте вопрос на экране — текста не будет, запоминайте! Поле для ответа появится, когда пойдёт время.")); break;
     case "think": {
       if (changed) {
         const t = el("div", "ptimer", "60"); phoneTimer(q.kind === "blitz" ? 20 : 60, t);
@@ -1998,7 +2490,8 @@ function onStatePhone(msg) {
       break;
     }
     case "table": { const h = el("h2", "", "Счёт"); const rows = el("div", "ptable"); set(h, rows); renderRows(rows, view, true, pid); main.append(...disputeNodes(view, pid));
-      if (view.spinner === pid && view.asked.length < view.total) { const b = el("button", "big spin", "🎯 Крутить волчок — ваша очередь!"); b.onclick = () => { b.disabled = true; b.textContent = "Крутится…"; act({ t: "pspin" }); }; main.append(b); }
+      if (view.roundDone && view.poolLeft > 0) main.append(el("div", "mini", `Раунд ${view.round} сыгран. Играем ещё ${Math.min(SLOTS, view.poolLeft)} конвертов или подводим итоги? Кнопки — в пульте ниже.`));
+      if (view.spinner === pid && !view.roundDone) { const b = el("button", "big spin", "🎯 Крутить волчок — ваша очередь!"); b.onclick = () => { b.disabled = true; b.textContent = "Крутится…"; act({ t: "pspin" }); }; main.append(b); }
       break; }
     case "final": {
       const w = st[0];
