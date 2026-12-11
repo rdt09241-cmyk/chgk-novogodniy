@@ -2387,7 +2387,7 @@ function hostButtons(view) {
   if (view.phase === "wheel") { const sp = view.spinner && view.players[view.spinner]; if (sp) bar.append(el("span", "hint", `очередь крутить: ${sp.name}`)); }
   if (view.phase === "question") { const b = el("button", "secondary", view.question && view.question.kind === "greet" ? "Пропустить" : "Пропустить чтение → минута"); b.onclick = () => { stopVoice(); skipStage(); const q = view.question; if (q && q.kind !== "greet") act({ t: "think" }); }; bar.append(b); }
   if (view.phase === "reveal") bar.append(el("span", "hint", "нажмите на ответ игрока, чтобы засчитать или снять"));
-  if (view.phase === "lobby" && Object.keys(view.players).length) { const b = el("button", "secondary", "🧹 Очистить стол"); b.onclick = () => { if (confirm("Убрать всех со стола? Каждый заново выберет героя на телефоне.")) send({ type: "reset" }); }; bar.append(b); }
+  if (view.phase === "lobby" && !view.rules && Object.keys(view.players).length) { const b = el("button", "secondary", "🧹 Очистить стол"); b.onclick = () => { if (confirm("Убрать всех со стола? Каждый заново выберет героя на телефоне.")) send({ type: "reset" }); }; bar.append(b); }
   if (view.phase === "final") { const b = el("button", "secondary", "🔄 Новая игра"); b.onclick = () => { if (confirm("Начать новую игру? Счёт обнулится, все снова выберут персонажей.")) send({ type: "reset" }); }; bar.append(b); }
 }
 function skipStage() { stopNarr(); hideStage(); }
