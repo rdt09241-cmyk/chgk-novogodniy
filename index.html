@@ -583,7 +583,7 @@ const QUESTIONS = [
   },
 ];
 
-const FX = { pillow: { cost: 2 }, goose: { cost: 1 }, pig: { cost: 1 } };
+const FX = { pillow: { cost: 2 }, goose: { cost: 0 }, pig: { cost: 0 } }; // гусь и свинья — бесплатно (11.12)
 const START_BANK = 3;
 
 const HOST_ACTIONS = new Set(["start", "spin", "read", "think", "hint", "close", "reveal", "override", "table", "next", "finish", "lobby", "disputeEnd"]);
@@ -655,8 +655,16 @@ function validateAction(state, playerId, action) {
     return { ok: true };
   }
 
+  // экран сообщает, что говорит ведущий: в это время кнопки-приколы не работают
+  if (t === "talk") {
+    if (state.host !== playerId) return { ok: false, error: "только экран" };
+    if (typeof action.on !== "boolean") return { ok: false, error: "on?" };
+    return { ok: true };
+  }
+
   if (t === "fx") {
     if (!p) return { ok: false, error: "сначала представьтесь" };
+    if (state.talking) return { ok: false, error: "ведущий говорит — подождите" };
     if (state.phase === "final") return { ok: false, error: "игра окончена" };
     const fx = FX[action.kind];
     if (!fx) return { ok: false, error: "нет такой кнопки" };
@@ -808,6 +816,10 @@ function applyAction(state, playerId, action) {
     const prev = s.players[playerId];
     s.players[playerId] = { name: action.name.trim(), char: action.char, score: prev ? prev.score : START_BANK, firsts: prev ? prev.firsts : 0, fxUsed: prev ? prev.fxUsed || 0 : 0 };
     if (!s.order.includes(playerId)) s.order.push(playerId);
+    return s;
+  }
+  if (t === "talk") {
+    s.talking = action.on;
     return s;
   }
   if (t === "fx") {
@@ -1000,6 +1012,7 @@ function viewFor(state, playerId) {
     fx: state.fx || null,
     crown: state.crown || null,
     fxCosts: { pillow: FX.pillow.cost, goose: FX.goose.cost, pig: FX.pig.cost },
+    talking: Boolean(state.talking),
     spinner: spinnerOf(state),
     spinBy: state.spinBy || null,
     spinPower: state.spinPower || 0,
@@ -1166,8 +1179,23 @@ let prev = { phase: null, cur: null, sub: -1 };
 let timerT0 = 0, timerLen = 60, timerRaf = 0, closedSent = false;
 let bubbleTimer = 0;
 
+// 🎙 Говорит ли ведущий: его голос (#voice), чтение вопроса (#narr) или ключевой ролик (ящик, поздравление).
+// Экран сообщает это в комнату — пока ведущий говорит, кнопки-приколы на телефонах закрыты.
+let keyClipOn = false, talkSent = null, talkOffTimer = 0;
+function audioOn(a) { return Boolean(a && a.getAttribute("src") && !a.paused && !a.ended); }
+function hostTalking() { return audioOn(voice()) || audioOn($("narr")) || keyClipOn; }
+function updateTalk() {
+  if (ROLE !== "screen" || !lastMsg) return;
+  clearTimeout(talkOffTimer);
+  const roomSays = Boolean(lastMsg.view && lastMsg.view.talking);
+  if (hostTalking()) { if (talkSent !== true || !roomSays) { talkSent = true; act({ t: "talk", on: true }); } }
+  else talkOffTimer = setTimeout(() => { const rs = Boolean(lastMsg && lastMsg.view && lastMsg.view.talking); if (!hostTalking() && (talkSent !== false || rs)) { talkSent = false; act({ t: "talk", on: false }); } }, 700);
+}
+function keyClip(on) { keyClipOn = on; updateTalk(); }
 function screenInit() {
   $("screen").classList.remove("hidden");
+  for (const a of [voice(), $("narr")]) for (const ev of ["play", "playing", "pause", "ended", "emptied", "error"]) a.addEventListener(ev, updateTalk);
+  setInterval(updateTalk, 1500);
   const joinUrl = `${location.origin}${location.pathname}?room=${encodeURIComponent(room)}`;
   $("qrurl").textContent = joinUrl.replace(/^https?:\/\//, "");
   const drawQr = () => { if (window.QRCode) { $("qr").innerHTML = ""; new QRCode($("qr"), { text: joinUrl, width: 220, height: 220, colorDark: "#2a1208", colorLight: "#fff4dc", correctLevel: QRCode.CorrectLevel.M }); } else setTimeout(drawQr, 500); };
@@ -1301,7 +1329,7 @@ function showStageImage(src, cap, ms, onDone) {
 function playFx(fx, view) {
   const from = view.players[fx.from]; if (!from) return;
   if (fx.kind === "pillow" || fx.kind === "goose" || fx.kind === "pig") {
-    const t0 = el("span"); t0.append(el("b", "", from.name + ": "), document.createTextNode(`${FX_LABEL[fx.kind]} −${fx.cost}`)); toast([t0]);
+    const t0 = el("span"); t0.append(el("b", "", from.name + ": "), document.createTextNode(fx.cost ? `${FX_LABEL[fx.kind]} −${fx.cost}` : FX_LABEL[fx.kind])); toast([t0]);
     const src = A.fxv[fx.kind];
     const cap = fx.kind === "pillow" ? "Бой подушками!" : fx.kind === "goose" ? "Гусь от " + from.name : "Свинья от " + from.name;
     if (playStage(src, cap, () => { if (fx.kind === "pillow") fireworks(["#ffd36b", "#fff", "#e8c46a"], innerWidth / 2, innerHeight * 0.5, 2); }, 10000, true)) return;
@@ -1705,7 +1733,7 @@ function onStateScreen(msg) {
         stopTimer(); stopBubbles(); stopVoice();
         const anyRight = Object.values(view.lastDelta || {}).some((d) => d > 0);
         const outClip = q.kind === "box" && A.boxout && A.boxout[q.id];
-        if (outClip) { say(anyRight ? AUDIO.right : AUDIO.alas); setTimeout(() => playStage(outClip, "", null, 12000, true), 2500); }
+        if (outClip) { say(anyRight ? AUDIO.right : AUDIO.alas); setTimeout(() => { keyClip(true); playStage(outClip, "", () => keyClip(false), 12000, true); setTimeout(() => keyClip(false), 12500); }, 2500); }
         else say(anyRight ? AUDIO.right : AUDIO.alas);
         for (const c of $("chairs").children) {
           const d = view.lastDelta?.[c.dataset.pid] || 0;
@@ -1834,14 +1862,15 @@ function renderFxButtons(view, pid) {
   const costs = view.fxCosts || { pillow: 2, goose: 1, pig: 1 };
   const row = el("div", "fxrow");
   const cooling = Date.now() < fxCool;
-  const mk = (kind, icon, label) => { const b = el("button"); b.append(document.createTextNode(`${icon} ${label}`), el("small", "", `−${costs[kind]} очк.`)); b.disabled = cooling || p.score < costs[kind]; return b; };
+  const talking = Boolean(view.talking);
+  const mk = (kind, icon, label) => { const b = el("button"); b.append(document.createTextNode(`${icon} ${label}`), el("small", "", costs[kind] ? `−${costs[kind]} очк.` : "бесплатно")); b.disabled = cooling || talking || p.score < costs[kind]; return b; };
   const bP = mk("pillow", "🛏️", "Подушки"), bG = mk("goose", "🪿", "Гусь"), bS = mk("pig", "🐷", "Свинья");
   const fire = (a) => { act(a); fxCool = Date.now() + 6000; renderFxButtons(view, pid); setTimeout(() => { if (lastMsg) renderFxButtons(lastMsg.view, pid); }, 6100); };
   bP.onclick = () => fire({ t: "fx", kind: "pillow" });
   bG.onclick = () => fire({ t: "fx", kind: "goose" });
   bS.onclick = () => fire({ t: "fx", kind: "pig" });
   row.append(bP, bG, bS); box.append(row);
-  box.append(el("div", "fxhint", "Подушки — вся студия дерётся с Дедом Морозом · Гусь — из-за кулис высовывают гуся · Свинья — с другой стороны свинью. Так знатоки подначивают друг друга. Каждое нажатие стоит очки."));
+  box.append(el("div", "fxhint", talking ? "🎙 Говорит ведущий — кнопки откроются, когда он замолчит." : "Подушки (−2 очка) — вся студия дерётся с Дедом Морозом · Гусь и Свинья — бесплатно и сколько угодно. Пока говорит ведущий, кнопки не работают."));
 }
 // ⚖️ Спор на телефоне: кнопка «Оспорить» у того, чей ответ не засчитан; «Да / Нет» — у остальных
 function disputeNodes(view, pid) {
