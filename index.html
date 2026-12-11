@@ -1320,7 +1320,9 @@ const SEATS = [
   { x: 56, cut: 59.6, w: 8.3 }, { x: 67, cut: 61, w: 8.6 }, { x: 78, cut: 65.5, w: 9.5 }, { x: 91, cut: 72, w: 12.5 },
 ];
 function seatPos(i, n) {
-  const idx = n === 1 ? 3 : Math.round((i * 7) / (n - 1));
+  // на узких экранах (4:3, 5:4) крайние кресла обрезаны фоном — сажаем на шесть внутренних
+  const narrow = FRAME.x < -0.045 * FRAME.w, lo = narrow ? 1 : 0, hi = narrow ? 6 : 7;
+  const idx = n === 1 ? 3 : lo + Math.round((i * (hi - lo)) / (n - 1));
   const s = SEATS[idx];
   const w = (s.w / 100) * FRAME.w;      // px
   const imgH = (w * 4) / 3;             // картинка 3:4
