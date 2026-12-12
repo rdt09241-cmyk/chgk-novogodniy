@@ -71,7 +71,10 @@
   #padlink input, #padPage input { font-family: var(--ui); font-size: 26px; padding: 8px 14px; border-radius: 10px; border: 2px solid #f4c15a; background: #1a0e0e; color: #ffe9b0; width: 280px; }
   #padInd { position: absolute; left: 24px; top: 20px; font-size: 20px; color: #ffe9b0; background: rgba(0,0,0,.55); border: 2px solid #f4c15a; border-radius: 12px; padding: 6px 14px; display: none; }
   /* -------- телефон-джойстик -------- */
+  html, body { touch-action: manipulation; }
   body.padmode { background: #141414; }
+  body.padmode, body.padmode #padPage { touch-action: none; }
+  #ppZoom { display: none; position: fixed; left: 0; top: 0; padding: 3px 6px; background: rgba(176,22,14,.92); color: #fff; font-size: 13px; z-index: 5; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   body.padmode #stage, body.padmode #rotate { display: none !important; }
   #padPage { display: none; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 30%, #2a2a2a, #0d0d0d); color: #eee; font-family: var(--ui); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
   #ppTop { position: absolute; left: 0; right: 0; top: 0; padding: 6px 14px; font-size: 14px; color: #bbb; display: flex; justify-content: space-between; z-index: 3; }
@@ -281,6 +284,7 @@
     <div class="ab"><div class="abase"></div><div class="rblab"><span>B</span><span>A</span></div><div class="rb" data-b="b">B</div><div class="rb" data-b="a">A</div></div>
   </div>
   <div id="ppMsg"></div>
+  <div id="ppZoom">🔍 Страница увеличена — сведи два пальца или обнови страницу</div>
 </div>
 
 <script>
@@ -458,6 +462,12 @@ function bindTouch(id, key){
 bindTouch('tLeft','left'); bindTouch('tRight','right'); bindTouch('tJump','jump'); bindTouch('tFire','fire');
 $('tPause').addEventListener('pointerdown', e => { e.preventDefault(); input.escPressed = true; });
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+// iOS Safari не слушает user-scalable=no: гасим двойной тап и щипок сами, чтобы страница не увеличивалась
+let lastTouchEnd = 0;
+document.addEventListener('touchend', e => { const t = e.target; if (t && t.tagName === 'INPUT') return; const now = Date.now(); if (now - lastTouchEnd < 350) e.preventDefault(); lastTouchEnd = now; }, { passive: false });
+document.addEventListener('touchmove', e => { if (e.touches.length > 1) e.preventDefault(); }, { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault(), { passive: false });
+document.addEventListener('dblclick', e => { if (!(e.target && e.target.tagName === 'INPUT')) e.preventDefault(); });
 function updateTouchVisibility(){ const on = settings.touch==null ? isTouchDevice : settings.touch; $('touch').classList.toggle('show', !!on && game.scene && (game.scene.name==='level')); }
 window.addEventListener('touchstart', () => { if (settings.touch==null && !isTouchDevice) { settings.touch = true; updateTouchVisibility(); } }, {passive:true});
 
@@ -719,8 +729,18 @@ function padMain(){
   }
   // ---- кнопки: мультитач, крестовина со скольжением
   const dendy = $('dendy'), dpad = $('dpad'); const pointers = new Map();
-  function fit(){ const sc = Math.min(innerWidth / 790, (innerHeight - 40) / 320, 2.2); dendy.style.transform = 'translate(' + (-380 * sc) + 'px,' + (-150 * sc + 10) + 'px) scale(' + sc + ')'; }
-  addEventListener('resize', fit); fit();
+  // джойстик всегда занимает видимую часть экрана — даже если страницу случайно увеличили двойным тапом или щипком
+  function fit(){ const vv = window.visualViewport; const vw = vv ? vv.width : innerWidth, vh = vv ? vv.height : innerHeight, ox = vv ? vv.offsetLeft : 0, oy = vv ? vv.offsetTop : 0;
+    const zs = vv ? vv.scale : 1, zoomed = zs > 1.05, mg = (zoomed ? 30 : 40) / zs;
+    const sc = Math.min(vw / 790, (vh - mg) / 320, 2.2);
+    dendy.style.left = (ox + vw / 2) + 'px'; dendy.style.top = (oy + vh / 2 + mg / 4) + 'px';
+    dendy.style.transform = 'translate(' + (-380 * sc) + 'px,' + (-150 * sc) + 'px) scale(' + sc + ')';
+    const top = $('ppTop'), m = $('ppMsg'), z = $('ppZoom');
+    top.style.display = zoomed ? 'none' : ''; m.style.display = zoomed ? 'none' : '';
+    top.style.left = ox + 'px'; top.style.width = vw + 'px'; top.style.top = oy + 'px'; top.style.right = 'auto';
+    m.style.left = ox + 'px'; m.style.width = vw + 'px'; m.style.top = (oy + vh - 26) + 'px'; m.style.bottom = 'auto'; m.style.right = 'auto';
+    z.style.display = zoomed ? 'block' : 'none'; z.style.left = ox + 'px'; z.style.width = vw + 'px'; z.style.top = oy + 'px'; z.style.fontSize = Math.max(7, 13 / zs) + 'px'; z.style.padding = (3 / zs) + 'px ' + (6 / zs) + 'px'; }
+  addEventListener('resize', fit); if (window.visualViewport) { visualViewport.addEventListener('resize', fit); visualViewport.addEventListener('scroll', fit); } fit();
   const SECT = [2, 2|8, 8, 1|8, 1, 1|4, 4, 2|4]; // В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ (экранные оси: y вниз)
   function dirAt(x, y){ const r = dpad.getBoundingClientRect(); const dx = (x - r.left - r.width / 2) / (r.width / 2), dy = (y - r.top - r.height / 2) / (r.height / 2);
     if (Math.hypot(dx, dy) < 0.16) return 0; return SECT[Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7]; }
