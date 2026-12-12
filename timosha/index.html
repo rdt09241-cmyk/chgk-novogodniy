@@ -47,7 +47,8 @@
   #subs { position: absolute; left: 80px; right: 80px; bottom: 60px; text-align: center; font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px #000; pointer-events: none; }
   #touch { pointer-events: none; }
   #touch .tb { position: absolute; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.18); border: 3px solid rgba(255,255,255,.5); color: #fff; font-size: 44px; display: flex; align-items: center; justify-content: center; pointer-events: auto; user-select: none; touch-action: none; }
-  #touch .tb:active { background: rgba(255,220,120,.45); }
+  #touch .tb:active, #touch .tb.on { background: rgba(255,220,120,.45); }
+  #stage { touch-action: none; }
   #tLeft { left: 30px; bottom: 40px; } #tRight { left: 170px; bottom: 40px; }
   #tJump { right: 30px; bottom: 40px; width: 130px; height: 130px; } #tFire { right: 180px; bottom: 60px; }
   #tPause { right: 250px; top: 16px; width: 60px; height: 60px; font-size: 28px; }
@@ -453,14 +454,33 @@ window.addEventListener('keydown', e => {
 });
 window.addEventListener('keyup', e => { const k = keyMap[e.code]; if (k) { e.preventDefault(); input[k] = false; } });
 window.addEventListener('blur', () => { input.left=input.right=input.jump=input.fire=false; });
-function bindTouch(id, key){
-  const el = $(id);
-  const on = e => { e.preventDefault(); input[key] = true; if (key==='jump') input.jumpPressed = true; if (key==='fire') input.firePressed = true; if (key==='left') input.leftPressed = true; if (key==='right') input.rightPressed = true; audio.unlock(); };
-  const off = e => { e.preventDefault(); input[key] = false; };
-  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+// Экранные кнопки: каждый палец учитывается отдельно, прыжок срабатывает при зажатом беге,
+// палец можно вести между ◀ и ▶ не отрывая; дрожание пальца у края кнопки ничего не отпускает.
+const touchLayer = $('touch'), tPointers = new Map(), tHeld = { left: false, right: false, jump: false, fire: false };
+const TZONE = { tLeft: 'left', tRight: 'right', tJump: 'jump', tFire: 'fire', tPause: 'pause' };
+function tZoneAt(x, y){ const el = document.elementFromPoint(x, y); const b = el && el.closest && el.closest('#touch .tb'); return b ? TZONE[b.id] : null; }
+function tApply(){
+  const on = { left: false, right: false, jump: false, fire: false };
+  for (const p of tPointers.values()) if (p.zone in on) on[p.zone] = true;
+  for (const k in on) {
+    if (on[k] && !tHeld[k]) { input[k] = true; if (k === 'jump') input.jumpPressed = true; if (k === 'fire') input.firePressed = true; if (k === 'left') input.leftPressed = true; if (k === 'right') input.rightPressed = true; }
+    else if (!on[k] && tHeld[k]) input[k] = false;
+    tHeld[k] = on[k];
+  }
+  for (const id in TZONE) { const el = $(id); if (el && TZONE[id] in on) el.classList.toggle('on', on[TZONE[id]]); }
 }
-bindTouch('tLeft','left'); bindTouch('tRight','right'); bindTouch('tJump','jump'); bindTouch('tFire','fire');
-$('tPause').addEventListener('pointerdown', e => { e.preventDefault(); input.escPressed = true; });
+touchLayer.addEventListener('pointerdown', e => {
+  const z = tZoneAt(e.clientX, e.clientY); if (!z) return; e.preventDefault(); audio.unlock();
+  if (z === 'pause') { input.escPressed = true; return; }
+  tPointers.set(e.pointerId, { zone: z, dir: z === 'left' || z === 'right' });
+  try { e.target.setPointerCapture(e.pointerId); } catch(err){}
+  tApply();
+});
+touchLayer.addEventListener('pointermove', e => { const p = tPointers.get(e.pointerId); if (!p || !p.dir) return; e.preventDefault(); const z = tZoneAt(e.clientX, e.clientY); if (z === 'left' || z === 'right') { p.zone = z; tApply(); } });
+const tRelease = e => { if (tPointers.delete(e.pointerId)) tApply(); };
+touchLayer.addEventListener('pointerup', tRelease); touchLayer.addEventListener('pointercancel', tRelease);
+window.addEventListener('pointerup', tRelease); window.addEventListener('pointercancel', tRelease);
+window.addEventListener('blur', () => { tPointers.clear(); tApply(); });
 const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
 // iOS Safari не слушает user-scalable=no: гасим двойной тап и щипок сами, чтобы страница не увеличивалась
 let lastTouchEnd = 0;
@@ -545,7 +565,7 @@ function mqConnect(role, onMsg, onState){
            end(){ ended = true; try { if (mq) mq.end(true); } catch(e){} }, get connected(){ return !!(mq && mq.connected); } };
 }
 const PAD_BITS = { left: 1, right: 2, up: 4, down: 8, a: 16, b: 32, select: 64, start: 128 };
-const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+const RTC_CFG = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
 
 // ---------------- экран игры: принимает телефоны
 const pad = { room: null, key: null, code: null, mq: null, peers: {}, mask: 0, active: null, channel: null, status: 'off', timer: null, started: false, n: 0 };
@@ -575,7 +595,8 @@ async function padStart(){
     for (const pid in pad.peers) { const pr = pad.peers[pid]; if (now - pr.seen > 16000) { padDrop(pid, 'Джойстик отключился'); } } }, 5000);
 }
 function padPresence(){ if (pad.mq && pad.mq.connected) padSend(null, { t: 'screen', on: 1, ts: Date.now() }); }
-async function padSend(pid, obj){ if (!pad.mq || !pad.key) return; const T = 'timosha/' + pad.room; const s = await seal(pad.key, pad.room, obj); pad.mq.pub(pid ? T + '/down/' + pid : T + '/screen', s); }
+let padTxq = Promise.resolve();
+function padSend(pid, obj){ padTxq = padTxq.then(async () => { if (!pad.mq || !pad.key) return; const T = 'timosha/' + pad.room; const s = await seal(pad.key, pad.room, obj); pad.mq.pub(pid ? T + '/down/' + pid : T + '/screen', s); }).catch(() => {}); return padTxq; }
 function padDrop(pid, why){ const pr = pad.peers[pid]; if (!pr) return; try { if (pr.pc) pr.pc.close(); } catch(e){} delete pad.peers[pid]; if (pad.active === pid) { padApplyMask(0); pad.active = null; pad.channel = null; } if (why) toast(why); padUi(); }
 function padOnMsg(m, pid){
   let pr = pad.peers[pid];
@@ -596,7 +617,7 @@ async function rtcOffer(pid){
   const pr = pad.peers[pid]; if (!pr || typeof RTCPeerConnection === 'undefined') return;
   try { if (pr.pc) pr.pc.close(); } catch(e){}
   const pc = new RTCPeerConnection(RTC_CFG); pr.pc = pc; pr.rtc = false;
-  const dc = pc.createDataChannel('pad', { ordered: false, maxRetransmits: 0 }); pr.dc = dc;
+  const dc = pc.createDataChannel('pad'); pr.dc = dc; // надёжный и по порядку: ни одно нажатие не теряется и не обгоняет отпускание
   dc.onopen = () => { pr.rtc = true; padUi(); };
   dc.onclose = () => { pr.rtc = false; padUi(); };
   dc.onmessage = e => padRtcMsg(pid, String(e.data));
@@ -691,7 +712,8 @@ function padMain(){
   const askCode = err => new Promise(res => { const box = $('ppCode'), inp = $('ppCodeIn'); box.style.display = ''; $('dendy').style.display = 'none'; $('ppErr').textContent = err || ''; setTimeout(() => inp.focus(), 80);
     const go = () => { const v = inp.value; if (normCode(v).length < 3) { $('ppErr').textContent = 'Введи код целиком.'; return; } box.style.display = 'none'; res(v); };
     $('ppCodeBtn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; });
-  const send = async obj => { if (!mq || !key) return; mq.pub(T + '/up', await seal(key, room, obj, pid)); };
+  let txq = Promise.resolve(); // отправки строго по очереди: шифрование асинхронное, иначе «отпустил» может обогнать «нажал»
+  const send = obj => { txq = txq.then(async () => { if (!mq || !key) return; mq.pub(T + '/up', await seal(key, room, obj, pid)); }).catch(() => {}); return txq; };
   const sendMask = () => { seq++; let viaRtc = false;
     if (dc && dc.readyState === 'open') { try { dc.send('m:' + mask + ':' + seq); viaRtc = true; } catch(e){} }
     if (!viaRtc || mask === 0) send({ t: 'pad', m: mask, s: seq }); };
@@ -916,7 +938,7 @@ class LevelScene {
   }
   exit(){ audio.stopVoice(); }
   // ---------------- factories
-  makePlayer(){ const p = game.prog; const big = p.power !== 'small'; return { x:this.spawn.x, y:this.spawn.y, vx:0, vy:0, w: big?36:30, h: big?92:66, onGround:false, facing:1, anim:0, coyote:0, jumpBuf:0, jumping:false, inv:0, dead:false, deadT:0, fireCd:0, power:p.power, growT:0, onMover:null, stompCombo:0, prevBottom:this.spawn.y }; }
+  makePlayer(){ const p = game.prog; const big = p.power !== 'small'; return { x:this.spawn.x, y:this.spawn.y, vx:0, vy:0, w: big?36:30, h: big?92:66, onGround:false, facing:1, anim:0, coyote:0, jumpBuf:0, jumping:false, jumpT:0, inv:0, dead:false, deadT:0, fireCd:0, power:p.power, growT:0, onMover:null, stompCombo:0, prevBottom:this.spawn.y }; }
   makeEnemy(kind, x, y){ return { kind, x, y, vx: kind==='mush'? -60 : -50, vy:0, w: kind==='mush'?44:48, h: kind==='mush'?50:48, dir:-1, anim:rnd(0,1), dead:false, deadT:0, shell:false, shellT:0, kicked:false, onGround:false, squashT:0, prevBottom:y }; }
   makeDragon(x, y){ return { x, y, w:250, h:280, vx:-60, hp:9, maxHp:9, flash:0, pose:'idle', poseT:0, atkT:2.2, breathT:7, breathing:0, phase:0, dead:false, deadT:0, hitCd:0, heads:[true,true,true], shakeT:0, moveMin: 24*TILE, moveMax: 36*TILE }; }
 
@@ -976,10 +998,12 @@ class LevelScene {
     if (input.left) { p.vx -= accel*dt; p.facing = -1; } else if (input.right) { p.vx += accel*dt; p.facing = 1; }
     else { if (p.vx > 0) p.vx = Math.max(0, p.vx - fric*dt); else p.vx = Math.min(0, p.vx + fric*dt); }
     p.vx = clamp(p.vx, -maxv, maxv);
-    if (p.onGround) p.coyote = 0.1; else p.coyote -= dt;
-    if (input.jumpPressed) { p.jumpBuf = 0.12; input.jumpPressed = false; } else p.jumpBuf -= dt;
-    if (p.jumpBuf > 0 && p.coyote > 0) { p.vy = -900; p.jumping = true; p.coyote = 0; p.jumpBuf = 0; p.onGround = false; audio.play('s_jump', 0.5, rnd(.95,1.05)); this.particles.burst(p.x, p.y, 6, 'rgba(255,255,255,.7)', 80, 300, 4, .4); p.onMover = null; }
-    if (p.jumping && !input.jump && p.vy < -300) p.vy = -300;
+    if (p.onGround) p.coyote = 0.14; else p.coyote -= dt;           // «койот»: прыжок ещё 0,14 с после края
+    if (input.jumpPressed) { p.jumpBuf = 0.16; input.jumpPressed = false; } else p.jumpBuf -= dt;   // буфер: нажал чуть раньше приземления — прыгнет
+    if (p.jumping) p.jumpT += dt;
+    if (p.jumpBuf > 0 && p.coyote > 0) { p.vy = -900; p.jumping = true; p.jumpT = 0; p.coyote = 0; p.jumpBuf = 0; p.onGround = false; audio.play('s_jump', 0.5, rnd(.95,1.05)); this.particles.burst(p.x, p.y, 6, 'rgba(255,255,255,.7)', 80, 300, 4, .4); p.onMover = null; }
+    // короткое касание = всё равно заметный прыжок: срезать высоту можно только после 0,15 с полёта
+    if (p.jumping && !input.jump && p.jumpT >= 0.15 && p.vy < -350) p.vy = -350;
     if (p.vy >= 0) p.jumping = false;
     p.vy += 2400*dt; if (p.vy > 1400) p.vy = 1400;
     // carried by mover
