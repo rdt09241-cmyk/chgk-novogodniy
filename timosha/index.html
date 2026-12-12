@@ -1,0 +1,1514 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Тимоша и Змей Горыныч</title>
+<meta property="og:title" content="Тимоша и Змей Горыныч — игра">
+<meta property="og:description" content="Платформер с картой мира: спаси царевну Василису от трёхголового Змея Горыныча!">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/ruslan-display@5/index.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/700.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/nunito@5/900.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js" integrity="sha384-u4uqeACkFcoKl57rBQJHVGDd1pqhW4w8X3WjTu1ZksPdxoLqdt34jpoNkJisE25W" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js" integrity="sha384-3zSEDfvllQohrq0PHL1fOXJuC/jSOO34H46t6UQfobFOmxE5BpjjaIJY5F2/bMnU" crossorigin="anonymous"></script>
+<style>
+  :root { --s: 1; --ui: 'Nunito', 'Segoe UI', Arial, sans-serif; --title: 'Ruslan Display', Georgia, serif; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #0b0710; overflow: hidden; font-family: var(--ui); color: #fff; }
+  #stage { position: absolute; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+  canvas#g { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; display: block; }
+  .ov { position: absolute; left: 0; top: 0; width: 1280px; height: 720px; display: none; }
+  .ov.show { display: block; }
+  .ov.show.center { display: flex; }
+  .ov:not(.show) { display: none !important; }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .btn { font-family: var(--ui); font-weight: 900; font-size: 30px; padding: 12px 40px; border-radius: 16px; border: 3px solid #f4c15a; background: linear-gradient(#b4231f, #7a0f0f); color: #ffe9b0; cursor: pointer; text-shadow: 0 2px 0 #4a0000; box-shadow: 0 6px 0 #3a0606, 0 10px 24px rgba(0,0,0,.5); letter-spacing: .5px; margin: 8px; min-width: 320px; transition: transform .08s; }
+  .btn:hover { transform: translateY(-2px); filter: brightness(1.1); }
+  .btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #3a0606; }
+  .btn.small { font-size: 22px; padding: 8px 22px; min-width: 0; }
+  .btn.gold { background: linear-gradient(#ffd45a, #c98a12); color: #4a2500; border-color: #fff2c4; text-shadow: 0 1px 0 #fff0b0; box-shadow: 0 6px 0 #7a5208, 0 10px 24px rgba(0,0,0,.5); }
+  .btn.ghost { background: rgba(0,0,0,.45); border-color: rgba(255,255,255,.5); color: #fff; box-shadow: none; }
+  .panel { background: rgba(20, 10, 10, .88); border: 3px solid #f4c15a; border-radius: 24px; padding: 28px 36px; box-shadow: 0 20px 60px rgba(0,0,0,.6); backdrop-filter: blur(6px); }
+  h1.title { font-family: var(--title); font-size: 96px; line-height: .95; margin: 0; color: #ffe08a; text-shadow: 0 4px 0 #7a2a00, 0 0 30px rgba(255,160,40,.6), 0 12px 30px rgba(0,0,0,.7); text-align: center; letter-spacing: 2px; }
+  h2 { font-family: var(--title); font-size: 56px; margin: 0 0 10px; color: #ffe08a; text-shadow: 0 3px 0 #7a2a00; text-align: center; }
+  #loading { background: #120a12 url() center/cover; }
+  #bar { width: 520px; height: 22px; border: 3px solid #f4c15a; border-radius: 12px; overflow: hidden; background: rgba(0,0,0,.5); }
+  #barFill { height: 100%; width: 0; background: linear-gradient(90deg, #f4c15a, #ff7a2a); transition: width .15s; }
+  #dialog { pointer-events: none; }
+  #dlgBox { position: absolute; left: 60px; right: 60px; bottom: 36px; min-height: 180px; background: rgba(16, 8, 8, .9); border: 3px solid #f4c15a; border-radius: 22px; padding: 22px 28px 22px 230px; pointer-events: auto; cursor: pointer; box-shadow: 0 16px 40px rgba(0,0,0,.6); }
+  #dlgPortrait { position: absolute; left: 22px; bottom: 16px; width: 190px; height: 190px; object-fit: contain; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+  #dlgName { font-family: var(--title); font-size: 34px; color: #ffcc55; margin-bottom: 6px; }
+  #dlgText { font-size: 28px; line-height: 1.3; color: #fff4dc; min-height: 76px; }
+  #dlgHint { position: absolute; right: 24px; bottom: 12px; font-size: 18px; color: #ffcc55; opacity: .85; }
+  #videoWrap { background: #000; }
+  #vid { width: 1280px; height: 720px; object-fit: cover; background: #000; }
+  #skip { position: absolute; right: 24px; bottom: 24px; }
+  #subs { position: absolute; left: 80px; right: 80px; bottom: 60px; text-align: center; font-size: 30px; font-weight: 900; color: #fff; text-shadow: 0 2px 6px #000, 0 0 12px #000; pointer-events: none; }
+  #touch { pointer-events: none; }
+  #touch .tb { position: absolute; width: 110px; height: 110px; border-radius: 50%; background: rgba(255,255,255,.18); border: 3px solid rgba(255,255,255,.5); color: #fff; font-size: 44px; display: flex; align-items: center; justify-content: center; pointer-events: auto; user-select: none; touch-action: none; }
+  #touch .tb:active { background: rgba(255,220,120,.45); }
+  #tLeft { left: 30px; bottom: 40px; } #tRight { left: 170px; bottom: 40px; }
+  #tJump { right: 30px; bottom: 40px; width: 130px; height: 130px; } #tFire { right: 180px; bottom: 60px; }
+  #tPause { right: 250px; top: 16px; width: 60px; height: 60px; font-size: 28px; }
+  #rotate { display: none; position: fixed; left: 0; right: 0; top: 0; padding: 10px; text-align: center; background: rgba(0,0,0,.7); color: #ffe9b0; font-size: 16px; z-index: 60; }
+  @media (orientation: portrait) and (max-width: 900px) { #rotate { display: block; } }
+  .share-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; max-width: 820px; }
+  .share-row .btn { min-width: 0; font-size: 22px; padding: 10px 18px; margin: 0; }
+  #shareCard { width: 600px; height: 315px; border-radius: 12px; border: 3px solid #f4c15a; box-shadow: 0 10px 30px rgba(0,0,0,.6); margin: 8px 0 14px; display: block; }
+  .stats { font-size: 28px; color: #ffe9b0; text-align: center; margin: 4px 0 12px; }
+  .stats b { color: #ffd45a; }
+  .muted { font-size: 18px; color: #d9c7a8; text-align: center; max-width: 760px; }
+  label.sl { display: flex; align-items: center; gap: 14px; font-size: 24px; margin: 8px 0; width: 480px; justify-content: space-between; }
+  input[type=range] { width: 260px; accent-color: #f4c15a; }
+  #toast { position: absolute; left: 50%; top: 80px; transform: translateX(-50%); background: rgba(0,0,0,.8); border: 2px solid #f4c15a; border-radius: 12px; padding: 10px 22px; font-size: 24px; display: none; z-index: 50; }
+  #error { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: #3a0a0a; border: 2px solid #ff6666; padding: 20px; font-size: 20px; display: none; max-width: 900px; }
+  .btn:focus { outline: none; box-shadow: 0 0 0 5px #fff, 0 0 18px #ffd45a, 0 6px 0 #3a0606; }
+  .lnk { color: #ffd45a; text-decoration: underline; cursor: pointer; }
+  .lnk:focus { outline: 3px solid #fff; }
+  .qrbox { width: 236px; height: 236px; background: #fff; padding: 8px; border-radius: 12px; display: flex; align-items: center; justify-content: center; margin: 0 auto 8px; }
+  .qrbox img, .qrbox canvas { display: block; }
+  #padlink input, #padPage input { font-family: var(--ui); font-size: 26px; padding: 8px 14px; border-radius: 10px; border: 2px solid #f4c15a; background: #1a0e0e; color: #ffe9b0; width: 280px; }
+  #padInd { position: absolute; left: 24px; top: 20px; font-size: 20px; color: #ffe9b0; background: rgba(0,0,0,.55); border: 2px solid #f4c15a; border-radius: 12px; padding: 6px 14px; display: none; }
+  /* -------- телефон-джойстик -------- */
+  body.padmode { background: #141414; }
+  body.padmode #stage, body.padmode #rotate { display: none !important; }
+  #padPage { display: none; position: fixed; inset: 0; background: radial-gradient(ellipse at 50% 30%, #2a2a2a, #0d0d0d); color: #eee; font-family: var(--ui); overflow: hidden; touch-action: none; user-select: none; -webkit-user-select: none; }
+  #ppTop { position: absolute; left: 0; right: 0; top: 0; padding: 6px 14px; font-size: 14px; color: #bbb; display: flex; justify-content: space-between; z-index: 3; }
+  #ppTop b { color: #ffd45a; }
+  .ppcard { position: absolute; left: 50%; top: 50%; transform: translate(-50%,-50%); background: rgba(20,10,10,.92); border: 3px solid #f4c15a; border-radius: 20px; padding: 22px 26px; width: min(92vw, 460px); text-align: center; z-index: 2; }
+  .ppcard h3 { font-family: var(--title); color: #ffe08a; font-size: 30px; margin: 0 0 8px; }
+  .ppcard p { font-size: 17px; color: #ffe9b0; margin: 6px 0 12px; line-height: 1.4; }
+  .ppcard input { width: 100%; text-align: center; font-size: 28px; }
+  .ppcard button { margin-top: 12px; font-family: var(--ui); font-weight: 900; font-size: 22px; padding: 10px 26px; border-radius: 14px; border: 3px solid #fff2c4; background: linear-gradient(#ffd45a, #c98a12); color: #4a2500; }
+  .pperr { color: #ff8a8a; font-size: 16px; min-height: 20px; margin-top: 6px; }
+  #ppMsg { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font-size: 14px; color: #aaa; z-index: 3; padding: 0 12px; }
+  /* сам джойстик: дизайн 760×300, масштабируется под экран */
+  #dendy { position: absolute; left: 50%; top: 50%; width: 760px; height: 300px; transform-origin: 0 0; display: none; }
+  .dbody { position: absolute; inset: 0; border-radius: 22px; background: linear-gradient(#e2e2e2, #bfbfbf 60%, #a9a9a9); box-shadow: inset 0 -8px 0 #8d8d8d, inset 0 3px 0 #fff, 0 20px 50px rgba(0,0,0,.7); }
+  .dpanel { position: absolute; left: 24px; right: 24px; top: 24px; bottom: 24px; border-radius: 14px; background: linear-gradient(#5a5a5a, #3b3b3b); box-shadow: inset 0 2px 0 #7a7a7a, inset 0 -3px 0 #222; }
+  .dlogo { position: absolute; left: 0; right: 0; top: 34px; text-align: center; font-family: var(--title); font-size: 26px; color: #d8d8d8; letter-spacing: 3px; text-shadow: 0 2px 0 #222; }
+  .dlogo b { color: #ff4a3d; }
+  .dpad { position: absolute; left: 62px; top: 78px; width: 180px; height: 180px; }
+  .dpad .bar { position: absolute; background: linear-gradient(#2a2a2a, #0a0a0a); border-radius: 10px; box-shadow: 0 6px 0 #000, inset 0 2px 0 #444; }
+  .dpad .bar.h { left: 0; top: 60px; width: 180px; height: 60px; }
+  .dpad .bar.v { left: 60px; top: 0; width: 60px; height: 180px; }
+  .dpad .cen { position: absolute; left: 70px; top: 70px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(#333, #000 70%); }
+  .dpad .ar { position: absolute; color: #777; font-size: 20px; width: 60px; text-align: center; pointer-events: none; }
+  .dpad .ar.u { left: 60px; top: 6px; } .dpad .ar.d { left: 60px; top: 148px; } .dpad .ar.l { left: 4px; top: 76px; } .dpad .ar.r { left: 118px; top: 76px; }
+  .dpad.pl .bar.h, .dpad.pr .bar.h, .dpad.pu .bar.v, .dpad.pd .bar.v { background: linear-gradient(#3a3a3a, #151515); }
+  .dpad .ar.on { color: #ffd45a; }
+  .mid { position: absolute; left: 290px; top: 176px; width: 180px; height: 70px; }
+  .pill { position: absolute; top: 14px; width: 66px; height: 26px; border-radius: 13px; background: linear-gradient(#ff5a4a, #b0160e); box-shadow: 0 5px 0 #6a0a05, inset 0 2px 0 #ff9a90; transform: skewX(-18deg); }
+  .pill.on { transform: skewX(-18deg) translateY(4px); box-shadow: 0 1px 0 #6a0a05, inset 0 2px 0 #ff9a90; filter: brightness(1.15); }
+  .pill[data-b=select] { left: 10px; } .pill[data-b=start] { left: 100px; }
+  .plab { position: absolute; top: 48px; left: 0; width: 180px; display: flex; justify-content: space-around; font-size: 13px; font-weight: 900; color: #ff4a3d; letter-spacing: 1px; }
+  .ab { position: absolute; left: 500px; top: 96px; width: 230px; height: 150px; }
+  .abase { position: absolute; left: 0; top: 30px; width: 230px; height: 110px; border-radius: 55px; background: linear-gradient(#2d2d2d, #191919); box-shadow: inset 0 2px 0 #444; }
+  .rb { position: absolute; top: 44px; width: 82px; height: 82px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #d61f14 50%, #8c0f0a); box-shadow: 0 8px 0 #4a0603, 0 14px 20px rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 30px; color: #ffd9d4; text-shadow: 0 2px 0 #5a0a05; }
+  .rb.on { transform: translateY(6px); box-shadow: 0 2px 0 #4a0603, 0 6px 10px rgba(0,0,0,.6); filter: brightness(1.15); }
+  .rb[data-b=b] { left: 14px; } .rb[data-b=a] { left: 132px; }
+  .rblab { position: absolute; top: 4px; left: 0; width: 230px; display: flex; justify-content: space-around; font-size: 14px; font-weight: 900; color: #ff4a3d; }
+  .kbd { display: inline-block; border: 2px solid #ffd45a; border-radius: 6px; padding: 0 8px; font-size: 20px; color: #ffe9b0; margin: 0 2px; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <canvas id="g" width="1280" height="720"></canvas>
+
+  <div id="loading" class="ov center show">
+    <h1 class="title" style="font-size:72px">Тимоша<br>и Змей Горыныч</h1>
+    <div style="height:30px"></div>
+    <div id="bar"><div id="barFill"></div></div>
+    <div id="loadText" class="muted" style="margin-top:14px">Загружаем сказку… 0%</div>
+  </div>
+
+  <div id="title" class="ov">
+    <div style="position:absolute; left:0; right:0; top:60px; text-align:center">
+      <h1 class="title">Тимоша<br>и Змей Горыныч</h1>
+    </div>
+    <div style="position:absolute; right:70px; bottom:70px; display:flex; flex-direction:column; align-items:flex-end">
+      <button class="btn gold" id="btnNew">Новая игра</button>
+      <button class="btn" id="btnContinue" style="display:none">Продолжить</button>
+      <button class="btn ghost small" id="btnSettings">Настройки</button>
+      <button class="btn ghost small" id="btnAbout">Как играть</button>
+      <button class="btn ghost small" id="btnPad">📱 Телефон-джойстик</button>
+    </div>
+    <div id="padInd"></div>
+    <div class="muted" style="position:absolute; left:40px; bottom:24px; text-align:left">Оригинальная сказка-платформер. Графика, музыка и голоса — Higgsfield. © 2026</div>
+  </div>
+
+  <div id="videoWrap" class="ov">
+    <video id="vid" playsinline preload="auto"></video>
+    <div id="subs"></div>
+    <button class="btn ghost small" id="skip">Пропустить ▶</button>
+  </div>
+
+  <div id="dialog" class="ov">
+    <div id="dlgBox">
+      <img id="dlgPortrait" alt="">
+      <div id="dlgName"></div>
+      <div id="dlgText"></div>
+      <div id="dlgHint">▶ дальше</div>
+    </div>
+  </div>
+
+  <div id="pause" class="ov center">
+    <div class="panel center">
+      <h2>Пауза</h2>
+      <button class="btn gold" id="btnResume" data-cancel>Продолжить</button>
+      <button class="btn" id="btnShareProgress">Похвастаться</button>
+      <button class="btn ghost small" id="btnPauseSettings">Настройки</button>
+      <button class="btn ghost small" id="btnPausePad">📱 Джойстик</button>
+      <button class="btn ghost small" id="btnToMap">На карту</button>
+      <button class="btn ghost small" id="btnToTitle">В главное меню</button>
+    </div>
+  </div>
+
+  <div id="settings" class="ov center">
+    <div class="panel center">
+      <h2>Настройки</h2>
+      <label class="sl">Музыка <input type="range" id="volMusic" min="0" max="100" value="70"></label>
+      <label class="sl">Звуки <input type="range" id="volSfx" min="0" max="100" value="90"></label>
+      <label class="sl">Голоса <input type="range" id="volVoice" min="0" max="100" value="100"></label>
+      <label class="sl">Кнопки на экране <input type="checkbox" id="chkTouch"></label>
+      <button class="btn gold small" id="btnSettingsClose" data-cancel>Готово</button>
+    </div>
+  </div>
+
+  <div id="about" class="ov center">
+    <div class="panel center" style="max-width:900px">
+      <h2>Как играть</h2>
+      <div style="font-size:24px; line-height:1.5; color:#ffe9b0">
+        <div><span class="kbd">←</span><span class="kbd">→</span> или <span class="kbd">A</span><span class="kbd">D</span> — бежать</div>
+        <div><span class="kbd">Пробел</span> / <span class="kbd">↑</span> / <span class="kbd">W</span> — прыжок (держи дольше — прыгнешь выше)</div>
+        <div><span class="kbd">X</span> / <span class="kbd">K</span> / <span class="kbd">Shift</span> — метать огонь (с пером Жар-птицы)</div>
+        <div><span class="kbd">Esc</span> — пауза, <span class="kbd">Enter</span> — выбрать</div>
+        <div style="margin-top:10px">🍪 Пряники — 100 штук дают жизнь. 🍎 Молодильное яблоко — сила. 🪶 Перо Жар-птицы — огонь.</div>
+        <div>Прыгай врагам на макушку, бей сундуки снизу, звони в колокол в конце тропы.</div>
+        <div>Горыныча бей по головам: три головы — девять прыжков!</div>
+      </div>
+      <button class="btn gold small" id="btnAboutClose" data-cancel style="margin-top:16px">Понятно</button>
+    </div>
+  </div>
+
+  <div id="results" class="ov center">
+    <div class="panel center" style="max-width:980px">
+      <h2 id="resTitle">Победа!</h2>
+      <div class="stats" id="resStats"></div>
+      <button class="btn gold" id="btnBrag">Похвастаться 🎉</button>
+      <div><button class="btn ghost small" id="btnAgain">Играть снова</button><button class="btn ghost small" id="btnResTitle" data-cancel>В меню</button></div>
+    </div>
+  </div>
+
+  <div id="share" class="ov center">
+    <div class="panel center" style="max-width:1000px; padding-top:16px">
+      <h2 style="font-size:44px">Похвастаться</h2>
+      <canvas id="shareCard" width="1200" height="630"></canvas>
+      <div class="share-row">
+        <button class="btn gold" id="shNative">Поделиться…</button>
+        <button class="btn" id="shVK">ВКонтакте</button>
+        <button class="btn" id="shTG">Telegram</button>
+        <button class="btn" id="shWA">WhatsApp</button>
+        <button class="btn" id="shX">X</button>
+        <button class="btn" id="shOK">Одноклассники</button>
+        <button class="btn ghost" id="shCopy">Скопировать текст</button>
+        <button class="btn ghost" id="shSave">Скачать картинку</button>
+      </div>
+      <div class="muted" id="shHint" style="margin-top:10px"></div>
+      <button class="btn ghost small" id="shClose" data-cancel style="margin-top:8px">Закрыть</button>
+    </div>
+  </div>
+
+  <div id="gameover" class="ov center">
+    <div class="panel center">
+      <h2>Горыныч пока сильнее…</h2>
+      <div class="stats" id="goStats"></div>
+      <button class="btn gold" id="btnRetry">Ещё раз!</button>
+      <button class="btn ghost small" id="btnGoTitle" data-cancel>В меню</button>
+    </div>
+  </div>
+
+  <div id="padlink" class="ov center">
+    <div class="panel" style="max-width:1100px; display:flex; gap:34px; align-items:flex-start; padding:24px 32px">
+      <div style="text-align:center; width:260px; flex:none">
+        <div class="qrbox" id="qr"></div>
+        <div class="muted">комната <b id="padRoom" style="color:#ffd45a; font-size:22px; letter-spacing:2px"></b></div>
+        <div class="muted" id="padStatus" style="margin-top:6px; min-height:48px"></div>
+      </div>
+      <div style="flex:1; font-size:22px; line-height:1.4; color:#ffe9b0">
+        <h2 style="font-size:44px; text-align:left; margin-bottom:4px">📱 Телефон — джойстик</h2>
+        <div id="padGate">
+          <p style="margin:6px 0 10px">Придумай <b>код подключения</b> и скажи его тому, кто будет играть с телефона. Без кода телефон не подключится — даже если у кого-то есть ссылка или фото QR-кода.</p>
+          <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap"><input id="padCodeIn" maxlength="32" placeholder="например, лукоморье7" autocomplete="off"><button class="btn gold small" id="padCodeBtn">Задать код</button></div>
+          <div class="muted" id="padCodeErr" style="text-align:left; min-height:24px"></div>
+        </div>
+        <div id="padSteps" style="display:none">
+          <div>1. Наведи камеру телефона на QR-код и открой ссылку.</div>
+          <div>2. Введи код подключения: <b id="padCodeShow" style="color:#ffd45a; font-size:26px; letter-spacing:1px"></b></div>
+          <div>3. Поверни телефон горизонтально — и играй, как на Денди.</div>
+          <div style="margin-top:8px; font-size:20px">Крестовина — бежать · <b>A</b> — прыжок · <b>B</b> — огонь · <b>START</b> — пауза / выбрать · <b>SELECT</b> — назад</div>
+          <div class="muted" style="text-align:left; margin-top:8px">Связь зашифрована кодом: чужой телефон экран не услышит. <a href="#" class="lnk" id="padNewRoom">Новая комната и код</a></div>
+        </div>
+        <div style="margin-top:10px"><button class="btn ghost small" id="btnPadClose" data-cancel>Закрыть</button></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch" class="ov">
+    <div class="tb" id="tLeft">◀</div><div class="tb" id="tRight">▶</div>
+    <div class="tb" id="tFire">🔥</div><div class="tb" id="tJump">⬆</div>
+    <div class="tb" id="tPause">II</div>
+  </div>
+  <div id="toast"></div>
+  <div id="error"></div>
+</div>
+<div id="rotate">Поверни телефон горизонтально — так играть удобнее 🔄</div>
+<div id="padPage">
+  <div id="ppTop"><span id="ppStatus">подключение…</span><span id="ppLat"></span></div>
+  <div id="ppCode" class="ppcard" style="display:none">
+    <h3>🔒 Код подключения</h3>
+    <p>Его показывает игра на компьютере в окне «Телефон-джойстик». Комната: <b id="ppRoom" style="color:#ffd45a"></b></p>
+    <input id="ppCodeIn" maxlength="32" placeholder="код" autocomplete="off" autocapitalize="none">
+    <div class="pperr" id="ppErr"></div>
+    <button id="ppCodeBtn">Подключить</button>
+  </div>
+  <div id="dendy">
+    <div class="dbody"><div class="dpanel"></div></div>
+    <div class="dlogo">ТИМОША <b>·</b> DENDY</div>
+    <div class="dpad" id="dpad"><div class="bar h"></div><div class="bar v"></div><div class="cen"></div><div class="ar u">▲</div><div class="ar d">▼</div><div class="ar l">◀</div><div class="ar r">▶</div></div>
+    <div class="mid"><div class="pill" data-b="select"></div><div class="pill" data-b="start"></div><div class="plab"><span>SELECT</span><span>START</span></div></div>
+    <div class="ab"><div class="abase"></div><div class="rblab"><span>B</span><span>A</span></div><div class="rb" data-b="b">B</div><div class="rb" data-b="a">A</div></div>
+  </div>
+  <div id="ppMsg"></div>
+</div>
+
+<script>
+const CONFIG = {"assets":{"hero":"zip:hero.webp","princess":"zip:princess.webp","dragon":"zip:dragon.webp","mush":"zip:mush.webp","turtle":"zip:turtle.webp","cat":"zip:cat.webp","items1":"zip:items1.webp","items2":"zip:items2.webp","objs":"zip:objs.webp","dragon_fly":"zip:dragon_fly.webp","cage":"zip:cage.webp","bg1_far":"zip:bg1_far.webp","bg1_mid":"zip:bg1_mid.webp","bg2_far":"zip:bg2_far.webp","bg2_mid":"zip:bg2_mid.webp","bg3_far":"zip:bg3_far.webp","bg3_mid":"zip:bg3_mid.webp","t1_top":"zip:t1_top.webp","t1_fill":"zip:t1_fill.webp","t2_top":"zip:t2_top.webp","t2_fill":"zip:t2_fill.webp","t3_top":"zip:t3_top.webp","t3_fill":"zip:t3_fill.webp","t_lava":"zip:t_lava.webp","t_water":"zip:t_water.webp","map1":"zip:map1.webp","map2":"zip:map2.webp","map3":"zip:map3.webp","keyart":"zip:keyart.webp","p_hero":"zip:p_hero.webp","p_princess":"zip:p_princess.webp","p_cat":"zip:p_cat.webp","p_dragon":"zip:p_dragon.webp","s_jump":"zip:jump.mp3","s_coin":"zip:coin.mp3","s_stomp":"zip:stomp.mp3","s_roar":"zip:roar.mp3","s_fire":"zip:fire.mp3","s_bell":"zip:bell.mp3","s_powerup":"zip:powerup.mp3","s_hurt":"zip:hurt.mp3","s_fireball":"zip:fireball.mp3","s_bump":"zip:bump.mp3","s_ui":"zip:ui.mp3","s_chest":"zip:chest.mp3","s_oneup":"zip:oneup.mp3","v_d1":"zip:v_d1.mp3","v_d2":"zip:v_d2.mp3","v_d3":"zip:v_d3.mp3","m_title":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215830_479cb7f4-6bb0-40b8-b332-ba7e8738a159.mp3","m_map":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215830_dd481ea4-923b-43b4-aeb0-38faabb6188b.mp3","m_forest":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215831_8858be1f-a560-426b-a7c3-fc89b3b2c076.mp3","m_bog":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215830_20f7c7ef-cb66-4da7-bd63-9fe99f8fa8cf.mp3","m_mount":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220406_b7fae69c-cbe6-4650-9365-695758767308.mp3","m_boss":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215829_10452963-dae8-4c44-b27e-bd37b4405cec.mp3","m_victory":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215830_52586299-8a7f-47a3-9c03-812c691ffa25.mp3","j_clear":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215829_557d3035-e096-48ac-b927-3ae42a6d995b.mp3","j_over":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_215829_96cfe8d0-1bda-49b4-85a0-2d98573ddfba.mp3","vid_intro_a":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220913_d08ea552-7c5e-4a04-9b45-2218dadb4e83.mp4","vid_intro_b":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220916_aaa6129a-019c-46dc-b813-aecec060a121.mp4","vid_boss":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220914_66e6e620-2c77-4934-938d-c23419471a7a.mp4","vid_ending":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220913_834b9a64-97ba-44a6-a5a4-16a4238a09fb.mp4","vid_intro_c":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_223022_ed460f8a-7f5b-4e01-a478-0a05df6d3abc.mp4","v_n0":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_56716df0-759b-47fb-8bc3-2d3ab7e0c244.mp3","v_n1":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220512_04db6fad-cc11-4d38-8f08-4a4607924972.mp3","v_n2":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220512_6c7e3ed0-b4f5-45af-8145-a6e91e262883.mp3","v_n3":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220513_bf37aaec-43c0-47ff-b590-37c33c81f9cb.mp3","v_n4":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220513_64e96605-a3cf-447b-9ecf-03746fc92df9.mp3","v_n5":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220513_2d94e2ac-abd8-4b26-b882-bf585e42949f.mp3","v_c1":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220512_2ac89a1d-e821-430d-a36a-5b7cd24650a7.mp3","v_c2":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220512_74e2b20c-2586-46fd-aa87-5084a4c1f0a3.mp3","v_c3":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220518_d18bf223-db46-4234-995c-55755471f215.mp3","v_t1":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_1fedb4e5-a2ec-44bf-a4f8-7aefda303c3a.mp3","v_t2":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_544c28b2-2729-4d82-9800-73a3fd8fa28a.mp3","v_t3":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_b4213594-a37a-4f5a-956b-c587672c905a.mp3","v_t4":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220939_f5020e6f-b9a9-43fd-a80f-6396770d9a47.mp3","v_t5":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_4232d883-12c0-4c10-b642-ce2f9dd72781.mp3","v_t6":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_68aeeaee-5bba-4c15-b6c7-90adab1b3978.mp3","v_t7":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_220935_f5e66c1f-e25b-4426-b77d-efb25b63cd73.mp3","v_v1":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_221654_ab2aa99d-d06c-4d90-8da5-0eb36cc035b7.mp3","v_v2":"https://d8j0ntlcm91z4.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/hf_20261211_221654_4610488f-c714-48d6-a58a-0149ff76c64d.mp3"},"atlas":{"hero":{"cell":[141,260],"frames":[{"name":"idle","x":34,"y":5,"w":72,"h":253},{"name":"run1","x":143,"y":37,"w":137,"h":221},{"name":"run2","x":306,"y":37,"w":92,"h":221},{"name":"run3","x":425,"y":37,"w":136,"h":221},{"name":"jump","x":580,"y":2,"w":108,"h":256},{"name":"hurt","x":718,"y":46,"w":115,"h":212}]},"princess":{"cell":[119,260],"frames":[{"name":"stand","x":12,"y":2,"w":95,"h":256},{"name":"wave","x":121,"y":3,"w":115,"h":255},{"name":"worry","x":250,"y":3,"w":95,"h":255}]},"dragon":{"cell":[633,516],"frames":[{"name":"idle","x":28,"y":16,"w":577,"h":498},{"name":"roar","x":635,"y":2,"w":629,"h":512}]},"mush":{"cell":[139,132],"frames":[{"name":"walk1","x":14,"y":2,"w":111,"h":128},{"name":"walk2","x":153,"y":2,"w":111,"h":128},{"name":"squash","x":280,"y":62,"w":135,"h":68}]},"turtle":{"cell":[165,132],"frames":[{"name":"walk1","x":2,"y":2,"w":161,"h":128},{"name":"walk2","x":168,"y":4,"w":159,"h":126},{"name":"shell","x":340,"y":15,"w":144,"h":115}]},"cat":{"cell":[203,260],"frames":[{"name":"stand","x":22,"y":2,"w":159,"h":256},{"name":"point","x":205,"y":2,"w":199,"h":256}]},"items1":{"cell":[123,132],"frames":[{"name":"pryanik","x":5,"y":21,"w":112,"h":109},{"name":"apple","x":136,"y":19,"w":97,"h":111},{"name":"feather","x":257,"y":2,"w":100,"h":128},{"name":"heart","x":377,"y":37,"w":107,"h":93},{"name":"bell","x":494,"y":16,"w":119,"h":114}]},"items2":{"cell":[141,132],"frames":[{"name":"chest","x":9,"y":21,"w":122,"h":109},{"name":"chest_open","x":154,"y":2,"w":114,"h":128},{"name":"brick","x":297,"y":19,"w":111,"h":111},{"name":"stone","x":437,"y":18,"w":112,"h":112},{"name":"fireball","x":566,"y":48,"w":137,"h":82}]},"objs":{"cell":[198,132],"frames":[{"name":"log","x":11,"y":43,"w":175,"h":87},{"name":"slab","x":215,"y":66,"w":164,"h":64},{"name":"thorns","x":431,"y":24,"w":127,"h":106},{"name":"hummock","x":596,"y":9,"w":194,"h":121},{"name":"signpost","x":846,"y":2,"w":90,"h":128}]}},"levels":[{"id":"1-1","name":"Опушка","world":1,"w":170,"bg":"forest","music":"forest","floor":"pit","rows":["                                                                                                                                                                          ","                                                                                                                                                                          ","                                                                                                                                                                          ","                                                                                                                                                                          ","                                                                                                       o                                                                  ","                                                                                                      o o                                                                 ","                                                                                                     o   o     A                                                          ","                                                         ooo                                                                                                              ","                              oooo                       ===                                          ===                             ooo                                 ","                              ====                             ?                oooo                          B?B               ooo                   ooo                 ","              ?   BB?                   B?B         ===                                          ===       ===                        ###             ===                 ","      |   ooo                                                                   ####                                            ###   ###                                 ","   P            m                m                          m     m             ####    m                       m  m            ###   ###    m              m      E      ","########################  ####################   #####################   ###################   #######################   ########################   ######################","########################  ####################   #####################   ###################   #######################   ########################   ######################"]},{"id":"1-2","name":"Грибная поляна","world":1,"w":190,"bg":"forest","music":"forest","floor":"pit","rows":["                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                            ooo?                                                                                                              ","                                                                            ===                                                o                                                              ","                                                                         m                             oo                     o o                                          ooo                ","                         oooo                  oooooo                  ===                        oo                         o   o                                         ===                ","                         ====                                       m              F         oo        ##             B?BB                           ooooo                                    ","        ? oooo                      BB?           m               ===                             ##   ##        ====                         ####   =====            ===                     ","                                                ####                                         ##   ##   ##                                     ####                                            ","   P        m  m          ^       m             ####    ^^                        m          ##   ##   ## m       ^^    m   m   m             ####    ^^^    m                 m  m     E     ","####################   #################   #################   ######################   ####################   ########################   ######################   ###########################","####################   #################   #################   ######################   ####################   ########################   ######################   ###########################"]},{"id":"1-3","name":"Старый дуб","world":1,"w":200,"bg":"forest","music":"forest","floor":"pit","rows":["                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                             A                                                                                                                                          ","                                                            ===                                                                                                                                         ","                                                                 ooo                                                o                                                                                   ","                               oom                               ===      ??                                       o o                                                                                  ","                               ===                                    oom                                         o   o                                                                                 ","                                                                      ===                                                              ooo       oooH                                                   ","                           ===              ooo                                      oooo                   oooo                       ===       ===                                                    ","                                                                 ===                 ====                          ####           ooo       ooo                   ?                  ooo                ","        ooo            ===                ? ###             ooo                                             ####   ####           ===       ===             ======                   ===                ","                                            ###             ===                                             ####   ####                                                                                 ","   P       t                                ###   t                          t        ^^     m  m         m ####   ####   t          m    m    m              ^^^    t    t               m      E      ","##################   ###############   ################   ######################   #################   ######################   ######################   ######################   ######################","##################   ###############   ################   ######################   #################   ######################   ######################   ######################   ######################"]},{"id":"2-1","name":"Трясина","world":2,"w":180,"bg":"bog","music":"bog","floor":"water","rows":["                                                                                                                                                                                    ","                                                                                                                                                                                    ","                                                                                                                                                                                    ","                                                                                                                                                                                    ","                                                                                                                                                                                    ","                                                    o                                                                                                                               ","                                                   o o                                                                                                                              ","                                                  o   o                                           oooo                                                                              ","                                                                  ooo                             ====                oo      oo                                                    ","                       ooo                         ~~~                                    ooo                         ~~      ~~                                    ooo             ","       ?               ~~~     B?   oooo                       ?  ###                     ~~~                A                        B?B                           ===             ","                  ~~~                         ~~~       ~~~       ###            MMM                              ~~      ~~                             MMM                        ","   P          t                   t     m                         ###   t  t                        m     t                             t    t    m                      t    E     ","################WWWWWWWWWWWW################WWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWW###################","################WWWWWWWWWWWW################WWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWWWW###################WWWWWWWWWWW###################"]},{"id":"2-2","name":"Кочки","world":2,"w":200,"bg":"bog","music":"bog","floor":"water","rows":["                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                o                                                                                                                                       ","                                          oooo                 o o                                              oooo                                                                                    ","                        oo                ====                o   o     ooo             oo      oo              ====                       ooo           H                  oo                          ","                    oo  ~~  oo                                                          ~~      ~~                                         ~~~                          oo  ~~  oo      ooo             ","                    ~~      ~~        ?                       ~~~       ###  F                             B?B                        VV           ?                    ~~      ~~      ===             ","                ~~              ~~                   MMM                ###         ~~      ~~      ~~                       MMM                                    ~~                                  ","   P        m                            t    t                       m ###    t                              t    t   m                              t    t   t                            m     E     ","##############WWWWWWWWWWWWWWWWWWWWWW##############WWWWWWWWWWWWWWWWW###############WWWWWWWWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWWWW###################","##############WWWWWWWWWWWWWWWWWWWWWW##############WWWWWWWWWWWWWWWWW###############WWWWWWWWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWWWWWWWW#################WWWWWWWWWWWWWWWWWWW###################"]},{"id":"2-3","name":"Избушка","world":2,"w":200,"bg":"bog","music":"bog","floor":"water","rows":["                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                                                                                                                        ","                                                                                                   o                                                                                                    ","                                                                                                  o o                   ooo                                                                             ","                                                                  oo                             o   o                                                                                                  ","                oooo              oooo                            ~~     oooooo                                  ooo    ###               ooo           o                                               ","                ====                    BBB                              ======                   ~~                    ###               ~~~      =====                                ooo             ","       ?                ooo    B? ####                        ~~                       A                      ?  ###    ###     ?    VV                      B?B                        ===             ","                        ~~~       ####               MMM                                      ~~      ~~         ###    ###                                                  MMM                        ","   P        m    t^               ####    t   t                            ^^^    m  m   t                       ###  t ###   t                      ^^    t   m   t   m                     t    E     ","######################WWWWWWW#####################WWWWWWWWWWWWWWWWWWWW######################WWWWWWWWWWWWWWWW######################WWWWWWWWWWWWWWW#########################WWWWWWWWWWW###################","######################WWWWWWW#####################WWWWWWWWWWWWWWWWWWWW######################WWWWWWWWWWWWWWWW######################WWWWWWWWWWWWWWW#########################WWWWWWWWWWW###################"]},{"id":"3-1","name":"Каменная тропа","world":3,"w":190,"bg":"mount","music":"mount","floor":"lava","rows":["                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                                                                                                                                              ","                                                                                                  o                                                                                           ","                                                                                                 o o                                                                                          ","                                                                                                o   o                                                   oo                                    ","                                                                                                                                  oooo                  --                                    ","                          ooo              ooo     ooooo                oo      oo        ooo    ###               ooo            ====              oo      oo                                ","                                           ---     =====                --      --               ###               ---                              --      --          ooo                   ","       ?               B? ###                                                          F  ###    ###                       B?B              H                           ===                   ","                          ###         ---                           --      --            ###    ###       MMM                                  --              --                            ","   P         m  t         ###   t                    ^^   m  m  t                         ###  t ###  t                      m   t   m    t                                   t   m     E     ","##################LLL###############LLLLLLLLLLLLL#################LLLLLLLLLLLLLLLLLLL###################LLLLLLLLLLLLLLLLL#####################LLLLLLLLLLLLLLLLLLLLLLL#########################","##################LLL###############LLLLLLLLLLLLL#################LLLLLLLLLLLLLLLLLLL###################LLLLLLLLLLLLLLLLL#####################LLLLLLLLLLLLLLLLLLLLLLL#########################"]},{"id":"3-2","name":"Огненная река","world":3,"w":210,"bg":"mount","music":"mount","floor":"lava","rows":["                                                                                                                                                                                                                  ","                                                                                                                                                                                                                  ","                                                                                                                                                                                                                  ","                                                                                                                                                                                                                  ","                                                           o                                                                                                                                                      ","                                                          o o                                                                                                                                                     ","                                                         o   o                                                               oo                       ooo                                                         ","                               oooo                                                                                          --                                                          oooo                     ","                    oo         ====                       --           ooo                ooo      oooooo                oo      oo            ooo    ###                      ooo       ====                     ","                    --                                                                    ---      ======                --      --                   ###                      ---                                ","      ?                                 A             --      --       ###  B?B      VV                          F                          ?  ###    ###  H              VV                          B?          ","                --      --                   MMM                       ###                                           --              --        ###    ###        MMM                                              ","   P        t                    m    t                              t ###   t  m                    ^^^    t  m                               ###  t ###   t                             m   t   t         E     ","##############LLLLLLLLLLLLLL##############LLLLLLLLLLLLLLLLLLLLLLLL################LLLLLLLLLLLLLLL##################LLLLLLLLLLLLLLLLLLLLLLL####################LLLLLLLLLLLLLLLLLLLLLLLL############################","##############LLLLLLLLLLLLLL##############LLLLLLLLLLLLLLLLLLLLLLLL################LLLLLLLLLLLLLLL##################LLLLLLLLLLLLLLLLLLLLLLL####################LLLLLLLLLLLLLLLLLLLLLLLL############################"]},{"id":"3-3","name":"Логово Горыныча","world":3,"w":40,"bg":"lair","music":"boss","floor":"lava","rows":["                                        ","                                        ","                                        ","                                        ","                                        ","                          S             ","              S                     C   ","                ----                    ","                                        ","        ----            ----            ","                                        ","                                        ","   P                          D         ","########################################","########################################"]}],"local":false,"bundle":"https://d2ol7oe51mr4n9.cloudfront.net/user_2wY33cu9wOHJdLy3QdnP2c9vGra/6c7dc786-d12c-49a1-8f00-4b2242f3031b.zip","publicUrl":"https://rdt09241-cmyk.github.io/chgk-novogodniy/timosha/"};
+</script>
+<script>
+(function(){
+'use strict';
+// ============================================================ UTIL
+const $ = id => document.getElementById(id);
+const PARAMS = new URLSearchParams(location.search);
+const IS_PAD = PARAMS.get('role') === 'pad';
+const clamp = (v,a,b) => v<a?a:v>b?b:v;
+const lerp = (a,b,t) => a+(b-a)*t;
+const rnd = (a,b) => a + Math.random()*(b-a);
+const TILE = 48, W = 1280, H = 720, ROWS = 15;
+const A = CONFIG.assets, ATLAS = CONFIG.atlas, LEVELS = CONFIG.levels;
+const LOCAL = !!CONFIG.local;
+function showErr(m){ const e=$('error'); e.style.display='block'; e.textContent = m; }
+window.addEventListener('error', e => { console.error(e.error||e.message); showErr('Ошибка: ' + (e.message||e.error)); });
+
+// ============================================================ STAGE SCALING
+const stage = $('stage'), canvas = $('g'), ctx = canvas.getContext('2d');
+let DPR = 1;
+function fit(){
+  const s = Math.min(window.innerWidth / W, window.innerHeight / H);
+  stage.style.transform = `translate(${-W*s/2}px, ${-H*s/2}px) scale(${s})`;
+  DPR = Math.min(2, (window.devicePixelRatio||1) * s);
+  canvas.width = Math.round(W*DPR); canvas.height = Math.round(H*DPR);
+}
+window.addEventListener('resize', fit); fit();
+
+// ============================================================ SAVE & SETTINGS
+const store = {
+  get(k, d){ try { const v = localStorage.getItem(k); return v==null? d : JSON.parse(v); } catch(e){ return d; } },
+  set(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} },
+  del(k){ try { localStorage.removeItem(k); } catch(e){} }
+};
+const settings = Object.assign({music:70, sfx:90, voice:100, touch: null}, store.get('timosha_settings', {}));
+function saveSettings(){ store.set('timosha_settings', settings); }
+
+// ============================================================ AUDIO
+const audio = {
+  ctx: null, buffers: {}, music: null, musicName: null, musicGain: null, unlocked: false, voiceSrc: null,
+  init(){
+    if (this.ctx) return;
+    try { this.ctx = new (window.AudioContext||window.webkitAudioContext)(); } catch(e){ console.warn('no audio ctx'); }
+  },
+  unlock(){
+    this.init(); if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') this.ctx.resume();
+    this.unlocked = true;
+  },
+  async load(name, url){
+    this.init(); if (!this.ctx) return;
+    try {
+      let ab;
+      if (url.startsWith('zip:')) { const f = ZIP && ZIP.file(url.slice(4)); if (!f) throw new Error('missing in bundle ' + url); ab = await f.async('arraybuffer'); }
+      else { const r = await fetch(url); ab = await r.arrayBuffer(); }
+      this.buffers[name] = await this.ctx.decodeAudioData(ab);
+    } catch(e){ console.warn('audio load failed', name, e); }
+  },
+  play(name, vol=1, rate=1){
+    if (!this.ctx || !this.buffers[name]) return null;
+    const src = this.ctx.createBufferSource(); src.buffer = this.buffers[name]; src.playbackRate.value = rate;
+    const g = this.ctx.createGain(); g.gain.value = vol * settings.sfx/100;
+    src.connect(g).connect(this.ctx.destination); src.start(); return src;
+  },
+  voice(name, onend){
+    if (!this.ctx) { onend && onend(); return; }
+    if (this.voiceSrc) { try { this.voiceSrc.stop(); } catch(e){} this.voiceSrc = null; }
+    const b = this.buffers[name];
+    if (!b) { onend && setTimeout(onend, 1200); return; }
+    const src = this.ctx.createBufferSource(); src.buffer = b;
+    const g = this.ctx.createGain(); g.gain.value = settings.voice/100;
+    src.connect(g).connect(this.ctx.destination); src.start();
+    src.onended = () => { if (this.voiceSrc === src) this.voiceSrc = null; onend && onend(); };
+    this.voiceSrc = src; return b.duration;
+  },
+  stopVoice(){ if (this.voiceSrc) { try { this.voiceSrc.stop(); } catch(e){} this.voiceSrc = null; } },
+  playMusic(name, loop=true){
+    if (this.musicName === name && this.music && !this.music.paused) return;
+    this.stopMusic();
+    const el = new Audio(); el.crossOrigin = 'anonymous'; el.src = A[name]; el.loop = loop; el.volume = settings.music/100;
+    el.play().catch(()=>{});
+    this.music = el; this.musicName = name;
+  },
+  stopMusic(){ if (this.music) { try { this.music.pause(); } catch(e){} this.music = null; this.musicName = null; } },
+  setMusicVol(){ if (this.music) this.music.volume = settings.music/100; },
+  duck(on){ if (this.music) this.music.volume = (on? 0.25 : 1) * settings.music/100; }
+};
+
+// ============================================================ ASSET LOADING
+const IMG = {};
+let ZIP = null;
+async function fetchWithProgress(url, onProg){
+  const r = await fetch(url); if (!r.ok) throw new Error('bundle http ' + r.status);
+  const total = +(r.headers.get('content-length') || 0);
+  if (!r.body) { const b = await r.blob(); onProg(1); return b; }
+  const reader = r.body.getReader(); const chunks = []; let got = 0;
+  while (true) { const {done, value} = await reader.read(); if (done) break; chunks.push(value); got += value.length; onProg(total ? got/total : 0); }
+  return new Blob(chunks);
+}
+async function resolveUrl(url){
+  if (url.startsWith('zip:')) { const f = ZIP && ZIP.file(url.slice(4)); if (!f) throw new Error('missing in bundle ' + url); return URL.createObjectURL(await f.async('blob')); }
+  return url;
+}
+function loadImage(name, url){
+  return new Promise(async res => {
+    try { url = await resolveUrl(url); } catch(e){ console.warn(e.message); return res(false); }
+    const im = new Image(); im.crossOrigin = 'anonymous';
+    im.onload = () => { IMG[name] = im; res(true); };
+    im.onerror = () => { console.warn('image failed', name, url); res(false); };
+    im.src = url;
+  });
+}
+const IMAGE_KEYS = ['hero','princess','dragon','mush','turtle','cat','items1','items2','objs','dragon_fly','cage','bg1_far','bg1_mid','bg2_far','bg2_mid','bg3_far','bg3_mid','t1_top','t1_fill','t2_top','t2_fill','t3_top','t3_fill','t_lava','t_water','map1','map2','map3','keyart','p_hero','p_princess','p_cat','p_dragon'];
+const SFX_KEYS = ['s_jump','s_coin','s_stomp','s_roar','s_fire','s_bell','s_powerup','s_hurt','s_fireball','s_bump','s_ui','s_chest','s_oneup','j_clear','j_over'];
+const VOICE_KEYS = ['v_n0','v_n1','v_n2','v_n3','v_n4','v_n5','v_c1','v_c2','v_c3','v_d1','v_d2','v_d3','v_t1','v_t2','v_t3','v_t4','v_t5','v_t6','v_t7','v_v1','v_v2'];
+async function loadAll(progress){
+  if (CONFIG.bundle) {
+    try {
+      const blob = await fetchWithProgress(CONFIG.bundle, p => progress(p*0.7));
+      ZIP = await JSZip.loadAsync(blob);
+    } catch(e){ console.error('bundle load failed', e); showErr('Не удалось загрузить ресурсы игры. Проверь интернет и обнови страницу.'); }
+  }
+  const base = CONFIG.bundle ? 0.7 : 0, span = 1 - base;
+  const tasks = [];
+  IMAGE_KEYS.forEach(k => A[k] && tasks.push(() => loadImage(k, A[k])));
+  SFX_KEYS.concat(VOICE_KEYS).forEach(k => A[k] && tasks.push(() => audio.load(k, A[k])));
+  let done = 0; const total = tasks.length;
+  // limited concurrency
+  const queue = tasks.slice(); const workers = [];
+  for (let i=0;i<6;i++) workers.push((async()=>{ while(queue.length){ const t = queue.shift(); await t(); done++; progress(base + span*done/total); } })());
+  await Promise.all(workers);
+}
+
+// ============================================================ SPRITES
+function frame(atlasName, fname){ const a = ATLAS[atlasName]; if (!a) return null; return a.frames.find(f => f.name === fname) || a.frames[0]; }
+// draw a frame with its bottom-center at (cx, by), scaled so the atlas cell height -> hpx
+function drawFrame(atlasName, fname, cx, by, hpx, flip=false, alpha=1, rot=0){
+  const im = IMG[atlasName], a = ATLAS[atlasName]; if (!im || !a) return;
+  const f = frame(atlasName, fname); if (!f) return;
+  const s = hpx / a.cell[1];
+  const dw = f.w * s, dh = f.h * s;
+  ctx.save(); ctx.globalAlpha = alpha; ctx.translate(cx, by);
+  if (rot) ctx.rotate(rot);
+  if (flip) ctx.scale(-1, 1);
+  ctx.drawImage(im, f.x, f.y, f.w, f.h, -dw/2, -dh, dw, dh);
+  ctx.restore();
+}
+function frameAspect(atlasName, fname){ const f = frame(atlasName, fname); const a = ATLAS[atlasName]; return f ? {w:f.w, h:f.h, cellH:a.cell[1]} : {w:1,h:1,cellH:1}; }
+function drawImg(name, x, y, w, h, alpha=1){ const im = IMG[name]; if (!im) return; ctx.save(); ctx.globalAlpha = alpha; ctx.drawImage(im, x, y, w, h); ctx.restore(); }
+// draw image fitted bottom-center with given height, preserving aspect
+function drawImgH(name, cx, by, hpx, flip=false, alpha=1){ const im = IMG[name]; if (!im) return; const w = im.width/im.height*hpx; ctx.save(); ctx.globalAlpha=alpha; ctx.translate(cx,by); if (flip) ctx.scale(-1,1); ctx.drawImage(im, -w/2, -hpx, w, hpx); ctx.restore(); }
+
+// ============================================================ INPUT
+const input = { left:false, right:false, jump:false, fire:false, jumpPressed:false, firePressed:false, confirm:false, any:false, esc:false };
+const keyMap = { ArrowLeft:'left', KeyA:'left', ArrowRight:'right', KeyD:'right', ArrowUp:'jump', KeyW:'jump', Space:'jump', KeyZ:'jump', KeyX:'fire', KeyK:'fire', ShiftLeft:'fire', ShiftRight:'fire', Enter:'confirm', Escape:'esc' };
+window.addEventListener('keydown', e => {
+  if (e.repeat) { if (keyMap[e.code]) e.preventDefault(); return; }
+  if (menuNav.key(e)) { e.preventDefault(); return; }
+  const k = keyMap[e.code]; input.any = true;
+  if (k) { e.preventDefault(); input[k] = true; if (k==='jump') input.jumpPressed = true; if (k==='fire') input.firePressed = true; if (k==='confirm') input.confirmPressed = true; if (k==='esc') input.escPressed = true; if (k==='left') input.leftPressed = true; if (k==='right') input.rightPressed = true; }
+  if (e.code === 'KeyM') { settings.music = settings.music? 0 : 70; saveSettings(); audio.setMusicVol(); toast(settings.music? 'Музыка включена' : 'Музыка выключена'); }
+});
+window.addEventListener('keyup', e => { const k = keyMap[e.code]; if (k) { e.preventDefault(); input[k] = false; } });
+window.addEventListener('blur', () => { input.left=input.right=input.jump=input.fire=false; });
+function bindTouch(id, key){
+  const el = $(id);
+  const on = e => { e.preventDefault(); input[key] = true; if (key==='jump') input.jumpPressed = true; if (key==='fire') input.firePressed = true; if (key==='left') input.leftPressed = true; if (key==='right') input.rightPressed = true; audio.unlock(); };
+  const off = e => { e.preventDefault(); input[key] = false; };
+  el.addEventListener('pointerdown', on); el.addEventListener('pointerup', off); el.addEventListener('pointercancel', off); el.addEventListener('pointerleave', off);
+}
+bindTouch('tLeft','left'); bindTouch('tRight','right'); bindTouch('tJump','jump'); bindTouch('tFire','fire');
+$('tPause').addEventListener('pointerdown', e => { e.preventDefault(); input.escPressed = true; });
+const isTouchDevice = matchMedia('(pointer: coarse)').matches || ('ontouchstart' in window);
+function updateTouchVisibility(){ const on = settings.touch==null ? isTouchDevice : settings.touch; $('touch').classList.toggle('show', !!on && game.scene && (game.scene.name==='level')); }
+window.addEventListener('touchstart', () => { if (settings.touch==null && !isTouchDevice) { settings.touch = true; updateTouchVisibility(); } }, {passive:true});
+
+// ============================================================ MENU NAVIGATION (клавиатура и джойстик)
+const menuNav = {
+  ids: ['padlink','share','settings','about','pause','results','gameover','title'],
+  overlay(){ for (const id of this.ids) { const el = $(id); if (el && el.classList.contains('show')) return el; } return null; },
+  buttons(ov){ return [...ov.querySelectorAll('button, input, a.lnk')].filter(b => b.offsetParent !== null && !b.disabled); },
+  focused(ov){ const a = document.activeElement; return a && ov.contains(a) ? a : null; },
+  move(d){ const ov = this.overlay(); if (!ov) return false; const bs = this.buttons(ov); if (!bs.length) return true; let i = bs.indexOf(this.focused(ov)); if (i < 0) i = d > 0 ? -1 : 0; i = (i + d + bs.length) % bs.length; bs[i].focus(); return true; },
+  activate(){ const ov = this.overlay(); if (!ov) return false; const f = this.focused(ov);
+    if (!f) { const bs = this.buttons(ov); if (bs.length) bs[0].focus(); return true; }
+    if (f.tagName === 'INPUT') { if (f.type === 'checkbox') f.click(); else if (f.type === 'text' || !f.type) { const btn = f.parentElement && f.parentElement.querySelector('button'); if (btn) btn.click(); } return true; }
+    f.click(); return true; },
+  cancel(){ const ov = this.overlay(); if (!ov) return false; const c = ov.querySelector('[data-cancel]'); if (c && c.offsetParent !== null) c.click(); return true; },
+  adjust(d){ const ov = this.overlay(); const f = ov && this.focused(ov); if (f && f.tagName === 'INPUT' && f.type === 'range') { f.value = clamp(+f.value + d*10, +f.min, +f.max); f.dispatchEvent(new Event('input')); return true; } return false; },
+  // настоящие клавиши на кнопке/ползунке/галочке браузер обрабатывает сам (Enter, пробел, стрелки на ползунке);
+  // синтетические события от телефона-джойстика (isTrusted=false) обрабатываем здесь
+  key(e){ const ov = this.overlay(); if (!ov) return false;
+    const f = this.focused(ov); const typing = f && f.tagName === 'INPUT' && (f.type === 'text' || !f.type);
+    const isRange = f && f.tagName === 'INPUT' && f.type === 'range', isCheck = f && f.tagName === 'INPUT' && f.type === 'checkbox';
+    switch (e.code) {
+      case 'ArrowUp': case 'PadUp': case 'KeyW': if (typing && e.code === 'KeyW') return false; return this.move(-1);
+      case 'ArrowDown': case 'PadDown': case 'KeyS': if (typing && e.code === 'KeyS') return false; return this.move(1);
+      case 'ArrowLeft': if (typing) return false; if (isRange && e.isTrusted) return false; return this.adjust(-1) || this.move(-1);
+      case 'ArrowRight': if (typing) return false; if (isRange && e.isTrusted) return false; return this.adjust(1) || this.move(1);
+      case 'Enter': if (e.isTrusted && f && (f.tagName === 'BUTTON' || f.tagName === 'A')) return false; return this.activate();
+      case 'Space': if (typing || !f) return false; if (e.isTrusted && (f.tagName === 'BUTTON' || isCheck)) return false; return this.activate();
+      case 'Escape': return this.cancel();
+    }
+    return false; }
+};
+
+// ============================================================ СЕТЬ: телефон-джойстик (MQTT + шифрование кодом + WebRTC напрямую)
+// Всё, что идёт через публичный брокер, зашифровано ключом из кода подключения (PBKDF2 → AES-GCM).
+// Без кода сообщения нельзя ни прочитать, ни подделать: чужие конверты не расшифровываются и отбрасываются.
+const BROKERS = ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081'];
+const te = new TextEncoder(), td = new TextDecoder();
+function b64(u8){ let s = ''; for (let i = 0; i < u8.length; i += 0x8000) s += String.fromCharCode.apply(null, u8.subarray(i, i + 0x8000)); return btoa(s); }
+function unb64(s){ const b = atob(s); const u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+const normCode = c => String(c || '').trim().toLowerCase().replace(/ё/g, 'е').replace(/\s+/g, '');
+async function deriveKey(code, room){
+  const base = await crypto.subtle.importKey('raw', te.encode(normCode(code)), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', salt: te.encode('timosha|' + room), iterations: 150000, hash: 'SHA-256' }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function seal(key, room, obj, from){
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv, additionalData: te.encode(room) }, key, te.encode(JSON.stringify(obj))));
+  const env = { v: 1, iv: b64(iv), ct: b64(ct) }; if (from) env.f = from; return JSON.stringify(env);
+}
+async function unseal(key, room, str){
+  let e; try { e = JSON.parse(str); } catch(err){ return null; }
+  if (!e || typeof e !== 'object') return null;
+  if (e.v !== 1 || typeof e.iv !== 'string' || typeof e.ct !== 'string') return { plain: e };
+  try { const pt = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: unb64(e.iv), additionalData: te.encode(room) }, key, unb64(e.ct)); return { m: JSON.parse(td.decode(pt)), f: e.f }; }
+  catch(err){ return { bad: true, f: e.f }; }
+}
+function mqConnect(role, onMsg, onState){
+  let idx = 0, mq = null, ended = false; const subs = new Set();
+  function tryNext(){
+    if (ended) return;
+    const url = BROKERS[idx % BROKERS.length]; idx++;
+    onState('connecting', url);
+    let ok = false;
+    try { mq = mqtt.connect(url, { clientId: 'tim_' + role + '_' + Math.random().toString(16).slice(2, 10), keepalive: 30, reconnectPeriod: 2000, connectTimeout: 8000, clean: true }); }
+    catch(e){ return setTimeout(tryNext, 1500); }
+    const giveUp = setTimeout(() => { if (!ok) { try { mq.end(true); } catch(e){} tryNext(); } }, 9000);
+    mq.on('connect', () => { ok = true; clearTimeout(giveUp); subs.forEach(t => mq.subscribe(t)); onState('online', url); });
+    mq.on('message', (t, p) => onMsg(t, p.toString()));
+    mq.on('close', () => { if (ok) onState('offline', url); });
+    mq.on('error', () => {});
+  }
+  tryNext();
+  return { pub(t, s){ try { if (mq && mq.connected) mq.publish(t, s); } catch(e){} }, sub(t){ subs.add(t); try { if (mq && mq.connected) mq.subscribe(t); } catch(e){} },
+           end(){ ended = true; try { if (mq) mq.end(true); } catch(e){} }, get connected(){ return !!(mq && mq.connected); } };
+}
+const PAD_BITS = { left: 1, right: 2, up: 4, down: 8, a: 16, b: 32, select: 64, start: 128 };
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+// ---------------- экран игры: принимает телефоны
+const pad = { room: null, key: null, code: null, mq: null, peers: {}, mask: 0, active: null, channel: null, status: 'off', timer: null, started: false, n: 0 };
+function padRoomId(){ let r = store.get('timosha_room', null); if (!r || !/^[a-z0-9]{4,12}$/.test(r)) { r = Math.random().toString(36).slice(2, 8); store.set('timosha_room', r); } return r; }
+function padPageUrl(){ // откуда телефону брать страницу джойстика
+  if (CONFIG.publicUrl) return CONFIG.publicUrl;
+  if (location.protocol === 'http:' || location.protocol === 'https:') { const u = new URL(location.href); u.search = ''; u.hash = ''; return u.toString(); }
+  return '';
+}
+function synthKey(type, code, key){ window.dispatchEvent(new KeyboardEvent(type, { code, key, bubbles: true, cancelable: true })); }
+async function padStart(){
+  if (pad.started) return;
+  pad.room = padRoomId(); pad.code = store.get('timosha_code_' + pad.room, null);
+  if (!pad.code || typeof mqtt === 'undefined') return;
+  pad.started = true;
+  pad.key = await deriveKey(pad.code, pad.room);
+  const T = 'timosha/' + pad.room;
+  pad.mq = mqConnect('screen', async (topic, str) => {
+    if (topic !== T + '/up') return;
+    const r = await unseal(pad.key, pad.room, str); if (!r) return;
+    if (r.bad) { if (r.f && /^[a-z0-9]{4,16}$/.test(r.f)) pad.mq.pub(T + '/down/' + r.f, JSON.stringify({ v: 1, bad: 1 })); return; }
+    if (!r.m || typeof r.m !== 'object' || !r.f) return;
+    padOnMsg(r.m, String(r.f).slice(0, 16));
+  }, st => { pad.status = st; if (st === 'online') { pad.mq.sub(T + '/up'); padPresence(); } padUi(); });
+  pad.mq.sub(T + '/up');
+  if (!pad.timer) pad.timer = setInterval(() => { padPresence(); const now = Date.now();
+    for (const pid in pad.peers) { const pr = pad.peers[pid]; if (now - pr.seen > 16000) { padDrop(pid, 'Джойстик отключился'); } } }, 5000);
+}
+function padPresence(){ if (pad.mq && pad.mq.connected) padSend(null, { t: 'screen', on: 1, ts: Date.now() }); }
+async function padSend(pid, obj){ if (!pad.mq || !pad.key) return; const T = 'timosha/' + pad.room; const s = await seal(pad.key, pad.room, obj); pad.mq.pub(pid ? T + '/down/' + pid : T + '/screen', s); }
+function padDrop(pid, why){ const pr = pad.peers[pid]; if (!pr) return; try { if (pr.pc) pr.pc.close(); } catch(e){} delete pad.peers[pid]; if (pad.active === pid) { padApplyMask(0); pad.active = null; pad.channel = null; } if (why) toast(why); padUi(); }
+function padOnMsg(m, pid){
+  let pr = pad.peers[pid];
+  if (m.t === 'hello') {
+    if (!pr) { pr = pad.peers[pid] = { pid, seen: Date.now(), seq: -1, rtc: false, pc: null, dc: null, name: String(m.name || 'телефон').slice(0, 20) }; pad.n++; toast('📱 Телефон-джойстик подключён'); }
+    pr.seen = Date.now(); padSend(pid, { t: 'welcome', pid, game: 'timosha' }); rtcOffer(pid); padUi(); return;
+  }
+  if (!pr) { padSend(pid, { t: 'who' }); return; } // телефон знает код, но экран его не помнит (перезагрузка) — пусть поздоровается
+  pr.seen = Date.now();
+  if (m.t === 'pad') padApply(+m.m || 0, pid, 'mqtt', m.s);
+  else if (m.t === 'answer' && pr.pc && typeof m.sdp === 'string') pr.pc.setRemoteDescription({ type: 'answer', sdp: m.sdp }).catch(e => console.warn('rtc answer', e.message));
+  else if (m.t === 'ice' && pr.pc && m.c) pr.pc.addIceCandidate(m.c).catch(() => {});
+  else if (m.t === 'ping') padSend(pid, { t: 'pong', ts: m.ts });
+  else if (m.t === 'rtc') rtcOffer(pid);
+  else if (m.t === 'bye') padDrop(pid, 'Телефон отключился');
+}
+async function rtcOffer(pid){
+  const pr = pad.peers[pid]; if (!pr || typeof RTCPeerConnection === 'undefined') return;
+  try { if (pr.pc) pr.pc.close(); } catch(e){}
+  const pc = new RTCPeerConnection(RTC_CFG); pr.pc = pc; pr.rtc = false;
+  const dc = pc.createDataChannel('pad', { ordered: false, maxRetransmits: 0 }); pr.dc = dc;
+  dc.onopen = () => { pr.rtc = true; padUi(); };
+  dc.onclose = () => { pr.rtc = false; padUi(); };
+  dc.onmessage = e => padRtcMsg(pid, String(e.data));
+  pc.onicecandidate = e => { if (e.candidate) padSend(pid, { t: 'ice', c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+  pc.onconnectionstatechange = () => { if (pc.connectionState === 'failed' || pc.connectionState === 'closed') { pr.rtc = false; padUi(); } };
+  try { const offer = await pc.createOffer(); await pc.setLocalDescription(offer); padSend(pid, { t: 'offer', sdp: pc.localDescription.sdp }); } catch(e){ console.warn('rtc offer', e.message); }
+}
+function padRtcMsg(pid, s){
+  const pr = pad.peers[pid]; if (!pr) return; pr.seen = Date.now();
+  if (s[0] === 'm') { const a = s.split(':'); padApply(+a[1] || 0, pid, 'rtc', +a[2]); }
+  else if (s[0] === 'p') { try { pr.dc.send('q' + s.slice(1)); } catch(e){} }
+}
+function padApply(mask, pid, via, seq){
+  const pr = pad.peers[pid]; if (!pr) return; pr.seen = Date.now();
+  if (seq != null && !isNaN(seq)) { if (seq <= pr.seq) return; pr.seq = seq; }
+  pad.active = pid; pad.channel = via;
+  padApplyMask(mask & 255);
+}
+function padApplyMask(mask){
+  const prev = pad.mask; if (prev === mask) return; pad.mask = mask;
+  const changed = prev ^ mask;
+  for (const name in PAD_BITS) { const bit = PAD_BITS[name]; if (changed & bit) padButton(name, !!(mask & bit)); }
+}
+function padButton(name, down){
+  if (down) audio.unlock();
+  const type = down ? 'keydown' : 'keyup';
+  const ov = menuNav.overlay();
+  switch (name) {
+    case 'left': synthKey(type, 'ArrowLeft', 'ArrowLeft'); break;
+    case 'right': synthKey(type, 'ArrowRight', 'ArrowRight'); break;
+    case 'up': synthKey(type, 'PadUp', 'PadUp'); break;
+    case 'down': synthKey(type, 'PadDown', 'PadDown'); break;
+    case 'a': if (down && ov) menuNav.activate(); else synthKey(type, 'Space', ' '); break;
+    case 'b': synthKey(type, 'KeyX', 'x'); break;
+    case 'start': if (!down) break;
+      if (ov) { if (paused && ov.id === 'pause' && !menuNav.focused(ov)) resumeGame(); else menuNav.activate(); }
+      else if ($('videoWrap').classList.contains('show')) $('skip').click();
+      else if (dialog.active) input.confirmPressed = true;
+      else if (game.scene && game.scene.name === 'level' && !paused) input.escPressed = true;
+      else input.confirmPressed = true;
+      break;
+    case 'select': if (!down) break;
+      if (ov && ov.id !== 'pause') menuNav.cancel(); else if (paused) resumeGame(); else if (game.scene && game.scene.name === 'level') input.escPressed = true;
+      break;
+  }
+}
+function padUi(){
+  const peers = Object.values(pad.peers); const ind = $('padInd');
+  const line = peers.length ? ('🎮 ' + peers.map(p => p.rtc ? 'телефон напрямую' : 'телефон через эфир').join(', ')) : '';
+  ind.textContent = line; ind.style.display = line ? 'block' : 'none';
+  const st = $('padStatus'); if (!st) return;
+  if (!pad.code) st.textContent = '';
+  else if (!pad.started) st.textContent = 'нет библиотеки связи — проверь интернет';
+  else if (pad.status !== 'online') st.textContent = 'связь с эфиром… (' + (pad.status === 'connecting' ? 'подключаюсь' : 'нет связи') + ')';
+  else if (!peers.length) st.textContent = 'в эфире · жду телефон…';
+  else st.textContent = 'подключено: ' + peers.length + ' ' + (peers.length === 1 ? 'телефон' : 'телефона') + (peers.some(p => p.rtc) ? ' · напрямую ⚡' : ' · через эфир');
+}
+function padOverlay(){
+  pad.room = padRoomId(); pad.code = store.get('timosha_code_' + pad.room, null);
+  $('padRoom').textContent = pad.room;
+  const base = padPageUrl();
+  const qr = $('qr'); qr.innerHTML = '';
+  if (base && typeof QRCode !== 'undefined') { try { new QRCode(qr, { text: base + '?room=' + pad.room + '&role=pad', width: 220, height: 220, colorDark: '#000000', colorLight: '#ffffff', correctLevel: QRCode.CorrectLevel.M }); } catch(e){ qr.textContent = 'QR не построился'; } }
+  else qr.innerHTML = '<div style="color:#333; font-size:16px; padding:10px; text-align:center">Файл открыт с диска — положи игру на сайт, тогда появится QR-код для телефона.</div>';
+  $('padGate').style.display = pad.code ? 'none' : ''; $('padSteps').style.display = pad.code ? '' : 'none';
+  if (pad.code) { $('padCodeShow').textContent = pad.code; padStart(); }
+  $('padCodeErr').textContent = '';
+  show('padlink'); padUi();
+  setTimeout(() => { const el = pad.code ? $('btnPadClose') : $('padCodeIn'); if (el) el.focus(); }, 50);
+}
+$('btnPad').onclick = () => { audio.unlock(); padOverlay(); };
+$('btnPausePad').onclick = () => padOverlay();
+$('btnPadClose').onclick = () => show('padlink', false);
+$('padCodeBtn').onclick = () => { const v = $('padCodeIn').value; if (normCode(v).length < 3) { $('padCodeErr').textContent = 'Минимум 3 символа. Лучше слово с цифрами, например «лукоморье7».'; return; } store.set('timosha_code_' + pad.room, v.trim()); $('padCodeIn').value = ''; padOverlay(); };
+$('padCodeIn').addEventListener('keydown', e => { if (e.key === 'Enter') { e.stopPropagation(); $('padCodeBtn').click(); } });
+$('padNewRoom').onclick = e => { e.preventDefault(); if (!confirm('Открыть новую комнату с новым кодом? Подключённые телефоны отключатся, им нужно будет отсканировать QR заново.')) return;
+  for (const pid in pad.peers) padDrop(pid); if (pad.mq) pad.mq.end(); pad.mq = null; pad.started = false; pad.status = 'off';
+  store.del('timosha_code_' + pad.room); store.del('timosha_room'); pad.code = null; padOverlay(); };
+
+// ---------------- телефон: экран джойстика
+function padMain(){
+  document.body.classList.add('padmode');
+  const pp = $('padPage'); pp.style.display = 'block';
+  const room = (PARAMS.get('room') || '').toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12);
+  const msg = t => { $('ppMsg').textContent = t; };
+  const status = (t, lat) => { $('ppStatus').innerHTML = t; $('ppLat').textContent = lat || ''; };
+  if (!room) { status('нет комнаты'); msg('В ссылке нет номера комнаты. Отсканируй QR-код из окна «Телефон-джойстик» на экране игры.'); return; }
+  if (typeof mqtt === 'undefined' || !window.crypto || !crypto.subtle) { status('ошибка'); msg('Не загрузилась библиотека связи (нужен интернет и современный браузер).'); return; }
+  let pid = store.get('timosha_padid', null); if (!pid || !/^[a-z0-9]{4,16}$/.test(pid)) { pid = Math.random().toString(36).slice(2, 10); store.set('timosha_padid', pid); }
+  const T = 'timosha/' + room; let key = null, mq = null, pc = null, dc = null, welcomed = false, seq = 0, mask = 0, lastScreen = 0, rtt = null, helloTimer = null, triedRtc = 0;
+  $('ppRoom').textContent = room;
+  const askCode = err => new Promise(res => { const box = $('ppCode'), inp = $('ppCodeIn'); box.style.display = ''; $('dendy').style.display = 'none'; $('ppErr').textContent = err || ''; setTimeout(() => inp.focus(), 80);
+    const go = () => { const v = inp.value; if (normCode(v).length < 3) { $('ppErr').textContent = 'Введи код целиком.'; return; } box.style.display = 'none'; res(v); };
+    $('ppCodeBtn').onclick = go; inp.onkeydown = e => { if (e.key === 'Enter') go(); }; });
+  const send = async obj => { if (!mq || !key) return; mq.pub(T + '/up', await seal(key, room, obj, pid)); };
+  const sendMask = () => { seq++; let viaRtc = false;
+    if (dc && dc.readyState === 'open') { try { dc.send('m:' + mask + ':' + seq); viaRtc = true; } catch(e){} }
+    if (!viaRtc || mask === 0) send({ t: 'pad', m: mask, s: seq }); };
+  const hello = () => { welcomed = false; send({ t: 'hello', name: 'телефон' }); clearTimeout(helloTimer);
+    helloTimer = setTimeout(() => { helloTimer = null; if (!welcomed) { status('экран не отвечает'); msg('Экран игры не ответил. Проверь, что игра открыта на компьютере и в окне «Телефон-джойстик» задан код. Если код новый — обнови эту страницу.'); } }, 6000); };
+  function closeRtc(){ try { if (dc) dc.close(); } catch(e){} try { if (pc) pc.close(); } catch(e){} dc = pc = null; }
+  async function onDown(m){
+    if (m.t === 'welcome') { welcomed = true; clearTimeout(helloTimer); $('dendy').style.display = 'block'; fit(); status('подключено ✓ · через эфир'); msg('Крестовина — бежать · A — прыжок · B — огонь · START — пауза и выбор · SELECT — назад'); return; }
+    if (m.t === 'who') { hello(); return; }
+    if (m.t === 'offer' && typeof m.sdp === 'string' && typeof RTCPeerConnection !== 'undefined') {
+      closeRtc(); pc = new RTCPeerConnection(RTC_CFG);
+      pc.ondatachannel = e => { dc = e.channel; dc.onopen = () => { status('подключено ✓ · <b>напрямую ⚡</b>'); }; dc.onclose = () => { dc = null; status('подключено ✓ · через эфир'); }; dc.onmessage = ev => { const s = String(ev.data); if (s[0] === 'q') { rtt = Date.now() - (+s.slice(2)); $('ppLat').textContent = '⚡ ' + rtt + ' мс'; } }; };
+      pc.onicecandidate = e => { if (e.candidate) send({ t: 'ice', c: e.candidate.toJSON ? e.candidate.toJSON() : e.candidate }); };
+      try { await pc.setRemoteDescription({ type: 'offer', sdp: m.sdp }); const ans = await pc.createAnswer(); await pc.setLocalDescription(ans); send({ t: 'answer', sdp: pc.localDescription.sdp }); } catch(e){ console.warn('rtc', e.message); }
+      return;
+    }
+    if (m.t === 'ice' && pc && m.c) { pc.addIceCandidate(m.c).catch(() => {}); return; }
+    if (m.t === 'pong') { if (!(dc && dc.readyState === 'open')) { rtt = Date.now() - (+m.ts); $('ppLat').textContent = '📡 ' + rtt + ' мс'; } return; }
+  }
+  async function run(){
+    let code = store.get('timosha_code_' + room, null);
+    if (!code) code = await askCode();
+    status('подключение…'); key = await deriveKey(code, room);
+    if (mq) { mq.end(); mq = null; }
+    mq = mqConnect('pad', async (topic, str) => {
+      if (topic === T + '/down/' + pid) {
+        const r = await unseal(key, room, str); if (!r) return;
+        if (r.plain && r.plain.bad) { store.del('timosha_code_' + room); closeRtc(); status('код не подошёл'); const c = await askCode('Код не подошёл. Уточни его на экране игры.'); store.set('timosha_code_' + room, c.trim()); run(); return; }
+        if (r.m) onDown(r.m);
+      } else if (topic === T + '/screen') {
+        const r = await unseal(key, room, str); if (r && r.m && r.m.t === 'screen') { lastScreen = Date.now(); if (!welcomed && !helloTimer) hello(); }
+      }
+    }, st => { if (st === 'online') { mq.sub(T + '/down/' + pid); mq.sub(T + '/screen'); store.set('timosha_code_' + room, code.trim()); hello(); } else if (st === 'connecting') status('ищу эфир…'); else status('эфир пропал, переподключаюсь…'); });
+    mq.sub(T + '/down/' + pid); mq.sub(T + '/screen');
+  }
+  // ---- кнопки: мультитач, крестовина со скольжением
+  const dendy = $('dendy'), dpad = $('dpad'); const pointers = new Map();
+  function fit(){ const sc = Math.min(innerWidth / 790, (innerHeight - 40) / 320, 2.2); dendy.style.transform = 'translate(' + (-380 * sc) + 'px,' + (-150 * sc + 10) + 'px) scale(' + sc + ')'; }
+  addEventListener('resize', fit); fit();
+  const SECT = [2, 2|8, 8, 1|8, 1, 1|4, 4, 2|4]; // В, ЮВ, Ю, ЮЗ, З, СЗ, С, СВ (экранные оси: y вниз)
+  function dirAt(x, y){ const r = dpad.getBoundingClientRect(); const dx = (x - r.left - r.width / 2) / (r.width / 2), dy = (y - r.top - r.height / 2) / (r.height / 2);
+    if (Math.hypot(dx, dy) < 0.16) return 0; return SECT[Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) & 7]; }
+  function bitAt(x, y){ const el = document.elementFromPoint(x, y); const b = el && el.closest && el.closest('[data-b]'); return b ? PAD_BITS[b.dataset.b] : 0; }
+  function recompute(){ let m = 0; for (const p of pointers.values()) m |= p.bits; if (m !== mask) { const pressed = m & ~mask; mask = m; if (pressed && navigator.vibrate) { try { navigator.vibrate(12); } catch(e){} } sendMask(); paint(); } }
+  function paint(){ dpad.classList.toggle('pl', !!(mask & 1)); dpad.classList.toggle('pr', !!(mask & 2)); dpad.classList.toggle('pu', !!(mask & 4)); dpad.classList.toggle('pd', !!(mask & 8));
+    dpad.querySelector('.ar.l').classList.toggle('on', !!(mask & 1)); dpad.querySelector('.ar.r').classList.toggle('on', !!(mask & 2)); dpad.querySelector('.ar.u').classList.toggle('on', !!(mask & 4)); dpad.querySelector('.ar.d').classList.toggle('on', !!(mask & 8));
+    dendy.querySelectorAll('[data-b]').forEach(el => el.classList.toggle('on', !!(mask & PAD_BITS[el.dataset.b]))); }
+  let wakeLock = null, fsTried = false;
+  function firstTouch(){ if (!fsTried) { fsTried = true; try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().then(() => { try { screen.orientation && screen.orientation.lock('landscape').catch(() => {}); } catch(e){} }).catch(() => {}); } catch(e){} }
+    if (!wakeLock && navigator.wakeLock) { navigator.wakeLock.request('screen').then(l => { wakeLock = l; }).catch(() => {}); } }
+  dendy.addEventListener('pointerdown', e => { e.preventDefault(); firstTouch(); const inD = dpad.contains(e.target) || !!(e.target.closest && e.target.closest('#dpad'));
+    pointers.set(e.pointerId, { d: inD, bits: inD ? dirAt(e.clientX, e.clientY) : bitAt(e.clientX, e.clientY) }); recompute(); });
+  dendy.addEventListener('pointermove', e => { const p = pointers.get(e.pointerId); if (!p) return; e.preventDefault(); p.bits = p.d ? dirAt(e.clientX, e.clientY) : bitAt(e.clientX, e.clientY); recompute(); });
+  const up = e => { if (pointers.delete(e.pointerId)) recompute(); };
+  dendy.addEventListener('pointerup', up); dendy.addEventListener('pointercancel', up); addEventListener('pointerup', up); addEventListener('pointercancel', up); addEventListener('blur', () => { pointers.clear(); recompute(); });
+  dendy.addEventListener('contextmenu', e => e.preventDefault());
+  // ---- пинги и присутствие
+  setInterval(() => { if (!welcomed) return; if (dc && dc.readyState === 'open') { try { dc.send('p:' + Date.now()); } catch(e){} } else send({ t: 'ping', ts: Date.now() });
+    if (welcomed && !(dc && dc.readyState === 'open') && Date.now() - triedRtc > 20000) { triedRtc = Date.now(); send({ t: 'rtc' }); } }, 3000);
+  setInterval(() => { if (welcomed && lastScreen && Date.now() - lastScreen > 20000) { welcomed = false; status('экран игры молчит…'); msg('Экран игры не отвечает. Открой игру на компьютере — джойстик подключится сам.'); } }, 5000);
+  addEventListener('pagehide', () => { try { send({ t: 'bye' }); } catch(e){} });
+  window.__pad = { get mask(){ return mask; }, get rtc(){ return !!(dc && dc.readyState === 'open'); }, get welcomed(){ return welcomed; }, get rtt(){ return rtt; }, get pcState(){ return pc ? [pc.connectionState, pc.iceConnectionState, pc.signalingState, pc.iceGatheringState] : null; }, press(bits){ pointers.set('t', { d: false, bits }); recompute(); }, release(){ pointers.delete('t'); recompute(); } };
+  run();
+}
+
+// ============================================================ UI HELPERS
+let toastT = null;
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.style.display='block'; clearTimeout(toastT); toastT = setTimeout(()=> t.style.display='none', 1800); }
+function show(id, on=true){ $(id).classList.toggle('show', on); }
+function hideAllOverlays(){ document.querySelectorAll('.ov').forEach(o => o.classList.remove('show')); }
+function fmtTime(sec){ sec = Math.floor(sec); const m = Math.floor(sec/60), s = sec%60; return m + ':' + (s<10?'0':'') + s; }
+document.querySelectorAll('.btn').forEach(b => b.addEventListener('click', () => audio.play('s_ui', 0.6)));
+
+// ============================================================ GAME STATE
+const game = {
+  scene: null, time: 0, last: 0,
+  prog: null, // progress: {world, cleared:{...}, lives, coins, totalTime, deaths, power, seenIntro, seenWorld:{}}
+  newProgress(){ this.prog = { world:1, cleared:{}, lives:4, coins:0, totalTime:0, deaths:0, power:'small', seenWorld:{}, done:false, levelsDone:0 }; this.save(); },
+  save(){ store.set('timosha_save', this.prog); },
+  load(){ const p = store.get('timosha_save', null); if (p && p.world) { this.prog = p; return true; } return false; },
+  setScene(s){ if (this.scene && this.scene.exit) this.scene.exit(); this.scene = s; if (s.enter) s.enter(); updateTouchVisibility(); }
+};
+const MAPS = {
+  1: { img:'map1', name:'Дремучий лес', music:'m_map', nodes:[
+      {x:.20,y:.80,kind:'start'}, {x:.30,y:.52,level:'1-1'}, {x:.39,y:.37,level:'1-2'}, {x:.57,y:.27,level:'1-3'}, {x:.74,y:.40,kind:'bonus'}, {x:.92,y:.37,kind:'gate'} ], cat:{x:.12,y:.60}, voice:'v_c1',
+      lines:[{who:'cat', text:'Тимоша! Путь к Горынычу лежит через Дремучий лес. Собирай пряники, прыгай мухоморам на макушку — и звони в колокол в конце каждой тропы! Молодильное яблоко сделает тебя сильнее, а перо Жар-птицы научит метать огонь.'}] },
+  2: { img:'map2', name:'Гиблое болото', music:'m_map', nodes:[
+      {x:.08,y:.40,kind:'start'}, {x:.21,y:.52,level:'2-1'}, {x:.37,y:.60,level:'2-2'}, {x:.56,y:.42,level:'2-3'}, {x:.75,y:.55,kind:'bonus'}, {x:.90,y:.33,kind:'gate'} ], cat:{x:.10,y:.72}, voice:'v_c2',
+      lines:[{who:'cat', text:'Гиблое болото. В трясину не свались — прыгай по кочкам да по брёвнам. Черепахи тут со щитами: прыгнешь сверху — спрячутся в панцирь, а панцирь можно и пнуть.'}] },
+  3: { img:'map3', name:'Горыныч-гора', music:'m_map', nodes:[
+      {x:.22,y:.80,kind:'start'}, {x:.32,y:.62,level:'3-1'}, {x:.55,y:.55,level:'3-2'}, {x:.62,y:.33,kind:'bonus'}, {x:.84,y:.17,level:'3-3',boss:true} ], cat:{x:.10,y:.62}, voice:'v_c3',
+      lines:[{who:'cat', text:'Горыныч-гора. Огненная река, пепел да кости. А наверху — сам Змей. Три головы — значит, по три раза каждой по макушке, Тимоша!'}] }
+};
+const PORTRAITS = { cat:{img:'p_cat', name:'Кот Учёный'}, hero:{img:'p_hero', name:'Тимоша'}, princess:{img:'p_princess', name:'Василиса'}, dragon:{img:'p_dragon', name:'Змей Горыныч'}, narrator:{img:'p_cat', name:'Сказитель'} };
+
+// ============================================================ DIALOGUE
+const dialog = {
+  active:false, lines:[], i:0, typed:0, text:'', done:null, timer:0,
+  start(lines, done){ this.lines = lines; this.i = 0; this.done = done; this.active = true; show('dialog'); audio.duck(true); this.showLine(); },
+  showLine(){
+    const L = this.lines[this.i]; const p = PORTRAITS[L.who];
+    $('dlgPortrait').src = IMG[p.img] ? IMG[p.img].src : ''; $('dlgName').textContent = p.name; this.text = L.text; this.typed = 0; $('dlgText').textContent = '';
+    this.voiceEnded = false;
+    if (L.voice) audio.voice(L.voice, () => { this.voiceEnded = true; });
+    else this.voiceEnded = true;
+    this.timer = 0;
+  },
+  update(dt){
+    if (!this.active) return;
+    this.timer += dt;
+    const target = Math.min(this.text.length, Math.floor(this.timer * 45));
+    if (target !== this.typed) { this.typed = target; $('dlgText').textContent = this.text.slice(0, this.typed); }
+    const fullyTyped = this.typed >= this.text.length;
+    $('dlgHint').style.visibility = fullyTyped ? 'visible' : 'hidden';
+    if (input.confirmPressed || input.jumpPressed || dialog.clicked) {
+      input.confirmPressed = input.jumpPressed = false; dialog.clicked = false;
+      if (!fullyTyped) { this.typed = this.text.length; $('dlgText').textContent = this.text; this.timer = 1e6; }
+      else this.next();
+    } else if (fullyTyped && this.voiceEnded && this.timer > 1e5 + 0 && false) { this.next(); }
+    else if (fullyTyped && this.voiceEnded && this.lines[this.i].auto && this.timer > this.text.length/45 + 1.2) { this.next(); }
+  },
+  next(){
+    audio.stopVoice();
+    this.i++;
+    if (this.i >= this.lines.length) { this.active = false; show('dialog', false); audio.duck(false); const d = this.done; this.done = null; d && d(); }
+    else this.showLine();
+  }
+};
+$('dlgBox').addEventListener('pointerdown', e => { e.preventDefault(); dialog.clicked = true; });
+
+// ============================================================ VIDEO CUTSCENES
+const vid = $('vid');
+function playCutscene(clips, narr, onDone){
+  // clips: [{src, dur, rate}] play one after another; narr: [{voice, sub}] play one after another.
+  // The scene ends when both are finished; the last frame holds while narration is still speaking.
+  let ci = 0, ni = 0, finished = false, timers = [], videoDone = false, narrDone = !narr || !narr.length;
+  show('videoWrap'); audio.stopMusic(); audio.stopVoice();
+  const cleanup = () => { timers.forEach(clearTimeout); timers = []; vid.onended = null; vid.onerror = null; audio.stopVoice(); $('subs').textContent=''; };
+  const finish = () => { if (finished) return; finished = true; cleanup(); try { vid.pause(); vid.removeAttribute('src'); vid.load(); } catch(e){} show('videoWrap', false); onDone(); };
+  const check = () => { if (videoDone && narrDone) finish(); };
+  const playNarr = () => {
+    if (finished) return;
+    if (ni >= narr.length) { narrDone = true; $('subs').textContent = ''; check(); return; }
+    const n = narr[ni++]; $('subs').textContent = n.sub || '';
+    const d = audio.voice(n.voice, () => setTimeout(playNarr, 350));
+    if (d == null) timers.push(setTimeout(playNarr, Math.min(9000, (n.sub||'').length*70)));
+  };
+  const playClip = () => {
+    if (finished) return;
+    if (ci >= clips.length) { videoDone = true; check(); return; }
+    const c = clips[ci]; vid.src = A[c.src] || ''; vid.volume = 0.45 * settings.sfx/100; vid.playbackRate = c.rate || 1;
+    vid.onended = () => { ci++; if (ci >= clips.length && !narrDone) { videoDone = true; timers.push(setTimeout(finish, 9000)); } else playClip(); };
+    vid.onerror = () => { console.warn('video error', c.src); ci++; playClip(); };
+    const p = vid.play(); if (p && p.catch) p.catch(e => { console.warn('video play failed', e); ci++; setTimeout(playClip, 300); });
+    timers.push(setTimeout(() => { if (!finished && clips[ci] === c) { ci++; playClip(); } }, ((c.dur||12)/(c.rate||1))*1000 + 4000));
+  };
+  $('skip').onclick = () => finish();
+  playClip(); if (narr && narr.length) timers.push(setTimeout(playNarr, 400)); else { narrDone = true; }
+  return finish;
+}
+
+// ============================================================ PARTICLES
+class Particles {
+  constructor(){ this.list = []; }
+  add(p){ this.list.push(Object.assign({x:0,y:0,vx:0,vy:0,life:1,age:0,size:4,color:'#fff',g:0,kind:'dot'}, p)); }
+  burst(x,y,n,color,speed=200,g=600,size=5,life=.7){ for(let i=0;i<n;i++){ const a = rnd(0,Math.PI*2), s = rnd(speed*0.3,speed); this.add({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-100,life:rnd(life*.6,life),size:rnd(size*.5,size),color,g}); } }
+  update(dt){ for (const p of this.list){ p.age += dt; p.vy += p.g*dt; p.x += p.vx*dt; p.y += p.vy*dt; } this.list = this.list.filter(p => p.age < p.life); }
+  draw(camx){ for (const p of this.list){ const t = 1 - p.age/p.life; ctx.globalAlpha = Math.max(0, Math.min(1, t*1.5)); ctx.fillStyle = p.color; if (p.kind==='dot'){ ctx.beginPath(); ctx.arc(p.x - camx, p.y, p.size*(0.5+t*0.5), 0, Math.PI*2); ctx.fill(); } else if (p.kind==='rect'){ ctx.save(); ctx.translate(p.x-camx,p.y); ctx.rotate(p.age*6); ctx.fillRect(-p.size/2,-p.size/2,p.size,p.size); ctx.restore(); } else if (p.kind==='text'){ ctx.font = '900 22px Nunito, sans-serif'; ctx.textAlign='center'; ctx.lineWidth=4; ctx.strokeStyle='rgba(0,0,0,.7)'; ctx.strokeText(p.text, p.x-camx, p.y); ctx.fillText(p.text, p.x-camx, p.y); } } ctx.globalAlpha = 1; }
+}
+
+// ============================================================ LEVEL SCENE
+const SOLID = '#BS?=-~MV';          // tiles that collide (one-way ones handled separately)
+const ONEWAY = '=-~';
+const BG = { forest:{far:'bg1_far',mid:'bg1_mid',top:'t1_top',fill:'t1_fill',sky:['#7ec8ff','#d9f3ff'],amb:'leaf'}, bog:{far:'bg2_far',mid:'bg2_mid',top:'t2_top',fill:'t2_fill',sky:['#2b1b4a','#4a2d6e'],amb:'firefly'}, mount:{far:'bg3_far',mid:'bg3_mid',top:'t3_top',fill:'t3_fill',sky:['#3a0a0a','#8a1e0a'],amb:'ember'}, lair:{far:'bg3_far',mid:'bg3_mid',top:'t3_top',fill:'t3_fill',sky:['#1a0505','#4a0a05'],amb:'ember',dark:true} };
+const MUSIC = { forest:'m_forest', bog:'m_bog', mount:'m_mount', boss:'m_boss' };
+
+class LevelScene {
+  constructor(id){ this.name = 'level'; this.id = id; this.def = LEVELS.find(l => l.id === id); this.isBoss = !!(this.def && this.def.id === '3-3'); }
+  enter(){
+    const d = this.def; this.rows = d.rows.map(r => r.split('')); this.w = d.w; this.bg = BG[d.bg]; this.music = MUSIC[d.music];
+    this.pw = this.w * TILE; this.camx = 0; this.t = 0; this.state = 'intro'; this.stateT = 0; this.shake = 0;
+    this.ents = []; this.items = []; this.enemies = []; this.fireballs = []; this.movers = []; this.decor = []; this.particles = new Particles(); this.floaters = [];
+    this.levelTime = 0; this.coinsGot = 0; this.bump = {}; this.opened = {};
+    this.ambient = []; for (let i=0;i<40;i++) this.ambient.push({x:rnd(0,W*1.5), y:rnd(0,H), s:rnd(.3,1), ph:rnd(0,6)});
+    // parse
+    for (let r=0;r<ROWS;r++) for (let c=0;c<this.w;c++){
+      const ch = this.rows[r][c]; const x = c*TILE, y = r*TILE;
+      switch(ch){
+        case 'P': this.rows[r][c]=' '; this.spawn = {x:x+TILE/2, y:y+TILE}; break;
+        case 'E': this.rows[r][c]=' '; this.bell = {x:x+TILE/2, y:y+TILE, rung:false, swing:0}; break;
+        case 'o': this.rows[r][c]=' '; this.items.push({kind:'coin', x:x+TILE/2, y:y+TILE/2, ph:rnd(0,6), r:16}); break;
+        case 'A': case 'F': case 'H': this.rows[r][c]=' '; this.items.push({kind:ch==='A'?'apple':ch==='F'?'feather':'heart', x:x+TILE/2, y:y+TILE/2, ph:rnd(0,6), r:20}); break;
+        case 'm': this.rows[r][c]=' '; this.enemies.push(this.makeEnemy('mush', x+TILE/2, y+TILE)); break;
+        case 't': this.rows[r][c]=' '; this.enemies.push(this.makeEnemy('turtle', x+TILE/2, y+TILE)); break;
+        case '|': this.rows[r][c]=' '; this.decor.push({kind:'sign', x:x+TILE/2, y:y+TILE}); break;
+        case 'M': if (this.rows[r][c-1] !== 'M') { let n=1; while(this.rows[r][c+n]==='M') n++; this.movers.push({x:x, y:y, w:n*TILE, h:TILE*0.8, ox:x, oy:y, ampx:3*TILE, ampy:0, ph:rnd(0,6), speed:0.9}); } break;
+        case 'V': if (this.rows[r][c-1] !== 'V') { let n=1; while(this.rows[r][c+n]==='V') n++; this.movers.push({x:x, y:y, w:n*TILE, h:TILE*0.8, ox:x, oy:y, ampx:0, ampy:2*TILE, ph:rnd(0,6), speed:0.8}); } break;
+        case 'C': this.rows[r][c]=' '; this.cage = {x:x+TILE/2, y:y+TILE, fallen:false, vy:0}; break;
+        case 'D': this.rows[r][c]=' '; this.dragon = this.makeDragon(x+TILE/2, y+TILE); break;
+      }
+    }
+    // clear M/V from the grid (they're entities)
+    for (let r=0;r<ROWS;r++) for (let c=0;c<this.w;c++) if ('MV'.includes(this.rows[r][c])) this.rows[r][c]=' ';
+    // precompute cells with liquid for rendering
+    this.player = this.makePlayer();
+    this.hud = { coinPop:0 };
+    audio.playMusic(this.music);
+    this.titleCard = 2.2;
+    if (this.isBoss) { this.state = 'bossIntro'; this.bossIntroDone = false; }
+    else { audio.voice('v_t7'); }
+    this.cameraSnap();
+  }
+  exit(){ audio.stopVoice(); }
+  // ---------------- factories
+  makePlayer(){ const p = game.prog; const big = p.power !== 'small'; return { x:this.spawn.x, y:this.spawn.y, vx:0, vy:0, w: big?36:30, h: big?92:66, onGround:false, facing:1, anim:0, coyote:0, jumpBuf:0, jumping:false, inv:0, dead:false, deadT:0, fireCd:0, power:p.power, growT:0, onMover:null, stompCombo:0, prevBottom:this.spawn.y }; }
+  makeEnemy(kind, x, y){ return { kind, x, y, vx: kind==='mush'? -60 : -50, vy:0, w: kind==='mush'?44:48, h: kind==='mush'?50:48, dir:-1, anim:rnd(0,1), dead:false, deadT:0, shell:false, shellT:0, kicked:false, onGround:false, squashT:0, prevBottom:y }; }
+  makeDragon(x, y){ return { x, y, w:250, h:280, vx:-60, hp:9, maxHp:9, flash:0, pose:'idle', poseT:0, atkT:2.2, breathT:7, breathing:0, phase:0, dead:false, deadT:0, hitCd:0, heads:[true,true,true], shakeT:0, moveMin: 24*TILE, moveMax: 36*TILE }; }
+
+  // ---------------- tile helpers
+  tile(c, r){ if (c<0||c>=this.w) return '#'; if (r<0) return ' '; if (r>=ROWS) return ' '; return this.rows[r][c]; }
+  setTile(c,r,ch){ if (c>=0&&c<this.w&&r>=0&&r<ROWS) this.rows[r][c]=ch; }
+  isSolid(ch){ return '#BS?'.includes(ch); }
+  // AABB move with tile collisions. ent has x (center), y (bottom), w, h, vx, vy. returns hit flags
+  moveEnt(e, dt, opts={}){
+    const res = { ground:false, wallL:false, wallR:false, head:null };
+    e.prevBottom = e.y;
+    // horizontal
+    let nx = e.x + e.vx*dt;
+    const left = () => nx - e.w/2, right = () => nx + e.w/2, top = e.y - e.h + 2, bot = e.y - 2;
+    if (e.vx > 0) { const c = Math.floor(right()/TILE); for (let r = Math.floor(top/TILE); r <= Math.floor(bot/TILE); r++) if (this.isSolid(this.tile(c, r))) { nx = c*TILE - e.w/2 - 0.01; res.wallR = true; e.vx = opts.bounce? -e.vx : 0; break; } }
+    else if (e.vx < 0) { const c = Math.floor(left()/TILE); for (let r = Math.floor(top/TILE); r <= Math.floor(bot/TILE); r++) if (this.isSolid(this.tile(c, r))) { nx = (c+1)*TILE + e.w/2 + 0.01; res.wallL = true; e.vx = opts.bounce? -e.vx : 0; break; } }
+    e.x = nx;
+    // vertical
+    let ny = e.y + e.vy*dt;
+    const cl = Math.floor((e.x - e.w/2 + 2)/TILE), cr = Math.floor((e.x + e.w/2 - 2)/TILE);
+    if (e.vy >= 0) { // falling: feet
+      const r = Math.floor(ny/TILE);
+      for (let c = cl; c <= cr; c++) { const ch = this.tile(c, r); const topY = r*TILE;
+        if (this.isSolid(ch) || (ONEWAY.includes(ch) && e.prevBottom <= topY + 1)) { ny = topY; res.ground = true; e.vy = 0; break; } }
+      // movers (one-way)
+      if (!res.ground && !opts.noMovers) for (const m of this.movers) { if (e.x + e.w/2 > m.x && e.x - e.w/2 < m.x + m.w && e.prevBottom <= m.y + 1 && ny >= m.y) { ny = m.y; res.ground = true; e.vy = 0; res.mover = m; break; } }
+    } else { // rising: head
+      const r = Math.floor((ny - e.h)/TILE);
+      for (let c = cl; c <= cr; c++) { const ch = this.tile(c, r); if (this.isSolid(ch)) { ny = (r+1)*TILE + e.h; e.vy = 0; res.head = {c, r, ch}; break; } }
+    }
+    e.y = ny; e.onGround = res.ground;
+    return res;
+  }
+
+  // ---------------- update
+  update(dt){
+    this.t += dt; this.stateT += dt;
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt*3);
+    if (this.titleCard > 0) this.titleCard -= dt;
+    if (dialog.active) { dialog.update(dt); return; }
+    if (this.state === 'bossIntro') { this.updateBossIntro(dt); return; }
+    if (this.state === 'play') { this.levelTime += dt; game.prog.totalTime += dt; this.updatePlay(dt); }
+    else if (this.state === 'dead') { this.updateDead(dt); }
+    else if (this.state === 'clear') { this.updateClear(dt); }
+    else if (this.state === 'bossWin') { this.updateBossWin(dt); }
+    else if (this.state === 'intro') { if (this.stateT > 0.6) { this.state = 'play'; this.stateT = 0; } }
+    this.particles.update(dt);
+    for (const f of this.floaters) { f.y -= 40*dt; f.t += dt; } this.floaters = this.floaters.filter(f => f.t < 1);
+    if (input.escPressed) { input.escPressed = false; if (this.state==='play' || this.state==='intro') pauseGame(); }
+  }
+  updatePlay(dt){
+    const p = this.player; const prog = game.prog;
+    // movers
+    for (const m of this.movers) { const px = m.x, py = m.y; m.x = m.ox + Math.sin(this.t*m.speed + m.ph)*m.ampx; m.y = m.oy + Math.sin(this.t*m.speed + m.ph)*m.ampy; m.dx = m.x - px; m.dy = m.y - py; }
+    // player input
+    const accel = p.onGround ? 2200 : 1400, maxv = 340, fric = p.onGround ? 2400 : 300;
+    if (input.left) { p.vx -= accel*dt; p.facing = -1; } else if (input.right) { p.vx += accel*dt; p.facing = 1; }
+    else { if (p.vx > 0) p.vx = Math.max(0, p.vx - fric*dt); else p.vx = Math.min(0, p.vx + fric*dt); }
+    p.vx = clamp(p.vx, -maxv, maxv);
+    if (p.onGround) p.coyote = 0.1; else p.coyote -= dt;
+    if (input.jumpPressed) { p.jumpBuf = 0.12; input.jumpPressed = false; } else p.jumpBuf -= dt;
+    if (p.jumpBuf > 0 && p.coyote > 0) { p.vy = -900; p.jumping = true; p.coyote = 0; p.jumpBuf = 0; p.onGround = false; audio.play('s_jump', 0.5, rnd(.95,1.05)); this.particles.burst(p.x, p.y, 6, 'rgba(255,255,255,.7)', 80, 300, 4, .4); p.onMover = null; }
+    if (p.jumping && !input.jump && p.vy < -300) p.vy = -300;
+    if (p.vy >= 0) p.jumping = false;
+    p.vy += 2400*dt; if (p.vy > 1400) p.vy = 1400;
+    // carried by mover
+    if (p.onMover) { p.x += p.onMover.dx; p.y += p.onMover.dy; }
+    const hit = this.moveEnt(p, dt);
+    p.onMover = hit.mover || null;
+    if (hit.ground && !p.wasGround) { this.particles.burst(p.x, p.y, 4, 'rgba(200,200,200,.6)', 60, 200, 3, .3); }
+    p.wasGround = hit.ground;
+    if (hit.head) this.hitBlock(hit.head.c, hit.head.r, hit.head.ch);
+    // bounds
+    if (p.x < p.w/2) { p.x = p.w/2; p.vx = 0; } if (p.x > this.pw - p.w/2) { p.x = this.pw - p.w/2; p.vx = 0; }
+    // hazards under feet / around body
+    const fc = Math.floor(p.x/TILE), fr = Math.floor((p.y - 4)/TILE), hr = Math.floor((p.y - p.h/2)/TILE);
+    const under = this.tile(fc, fr), mid = this.tile(fc, hr);
+    if (under === 'L' || under === 'W' || mid === 'L' || mid === 'W') { this.killPlayer(under==='W'||mid==='W' ? 'water' : 'lava'); return; }
+    if (p.y > H + 60) { this.killPlayer('fall'); return; }
+    // thorns
+    for (let c = Math.floor((p.x-p.w/2)/TILE); c <= Math.floor((p.x+p.w/2)/TILE); c++) for (let r = Math.floor((p.y-p.h+6)/TILE); r <= Math.floor((p.y-6)/TILE); r++) if (this.tile(c,r)==='^') { this.hurtPlayer(); }
+    // timers
+    if (p.inv > 0) p.inv -= dt; if (p.fireCd > 0) p.fireCd -= dt; if (p.growT > 0) p.growT -= dt;
+    // fire
+    if (input.firePressed) { input.firePressed = false; if (p.power === 'fire' && p.fireCd <= 0) { p.fireCd = 0.45; this.fireballs.push({x:p.x + p.facing*20, y:p.y - p.h*0.55, vx:p.facing*520, vy:-50, w:22, h:22, mine:true, life:3, prevBottom:0}); audio.play('s_fireball', 0.6); } }
+    // anim
+    p.anim += dt * (Math.abs(p.vx) > 20 ? 1 + Math.abs(p.vx)/340*1.2 : 0);
+    // items
+    for (const it of this.items) { if (it.got) continue; it.ph += dt; const dx = it.x - p.x, dy = it.y - (p.y - p.h/2); if (Math.abs(dx) < it.r + p.w/2 && Math.abs(dy) < it.r + p.h/2) this.collect(it); }
+    this.items = this.items.filter(it => !it.got);
+    // enemies
+    for (const e of this.enemies) this.updateEnemy(e, dt);
+    this.enemies = this.enemies.filter(e => !(e.dead && e.deadT > 1.2));
+    // fireballs
+    for (const f of this.fireballs) { f.life -= dt; f.vy += 1800*dt; const r = this.moveEnt(f, dt, {bounce:true, noMovers:true}); if (r.ground) f.vy = -420; if (r.wallL || r.wallR) f.life = 0; if (f.mine) { for (const e of this.enemies) { if (e.dead) continue; if (Math.abs(e.x - f.x) < e.w/2 + 12 && f.y > e.y - e.h - 8 && f.y < e.y + 8) { this.killEnemy(e, 'fire'); f.life = 0; } } if (this.dragon && !this.dragon.dead && this.dragon.hitCd <= 0 && f.x > this.dragon.x - this.dragon.w/2 && f.x < this.dragon.x + this.dragon.w/2 && f.y > this.dragon.y - this.dragon.h && f.y < this.dragon.y) { this.hitDragon(); f.life = 0; } }
+      else { if (p.inv <= 0 && Math.abs(f.x - p.x) < p.w/2 + 12 && f.y > p.y - p.h && f.y < p.y + 6) { this.hurtPlayer(); f.life = 0; } }
+      if (f.life <= 0) this.particles.burst(f.x, f.y, 8, '#ffb040', 160, 400, 5, .4); }
+    this.fireballs = this.fireballs.filter(f => f.life > 0);
+    // dragon
+    if (this.dragon) this.updateDragon(dt);
+    // bell
+    if (this.bell && !this.bell.rung) { const b = this.bell; if (Math.abs(p.x - b.x) < 36 && p.y > b.y - 110 && p.y - p.h < b.y) { this.ringBell(); } }
+    if (this.bell) this.bell.swing *= Math.pow(0.1, dt);
+    // camera
+    this.updateCamera(dt);
+    // ambient
+    for (const a of this.ambient) { a.ph += dt; }
+  }
+  updateCamera(dt){
+    const p = this.player; const target = clamp(p.x - W*0.42 + p.facing*40, 0, Math.max(0, this.pw - W));
+    this.camx = lerp(this.camx, target, 1 - Math.pow(0.02, dt));
+  }
+  cameraSnap(){ this.camx = clamp(this.player.x - W*0.42, 0, Math.max(0, this.pw - W)); }
+  hitBlock(c, r, ch){
+    const key = c+','+r; const p = this.player;
+    if (ch === '?') { if (this.opened[key]) { audio.play('s_bump', .5); return; }
+      this.opened[key] = true; this.bump[key] = 0.3; audio.play('s_chest', .8);
+      // contents: deterministic by position
+      const h = (c*7919 + r*104729) % 100; let kind;
+      if (h < 55) kind = 'coins'; else if (h < 85) kind = (p.power === 'small') ? 'apple' : 'feather'; else kind = 'heart';
+      const x = c*TILE + TILE/2, y = r*TILE;
+      if (kind === 'coins') { for (let i=0;i<3;i++) setTimeout(() => { this.addCoin(1); this.particles.burst(x, y, 10, '#ffd040', 180, 500, 5, .6); this.floaters.push({x, y:y-10, t:0, text:'+1'}); audio.play('s_coin', .7, 1 + i*0.08); }, i*180); }
+      else { this.items.push({kind, x, y: y - 6, ph:0, r:20, pop:0.5, fromChest:true}); this.particles.burst(x, y, 14, '#ffe08a', 200, 500, 5, .6); }
+    } else if (ch === 'B') { this.bump[key] = 0.3;
+      if (p.power !== 'small') { this.setTile(c, r, ' '); audio.play('s_bump', .9, .8); this.shake = 0.3; for (let i=0;i<10;i++) this.particles.add({x:c*TILE+rnd(4,44), y:r*TILE+rnd(4,44), vx:rnd(-220,220), vy:rnd(-500,-150), g:1200, life:rnd(.6,1), size:rnd(6,12), color:'#b5452f', kind:'rect'}); }
+      else audio.play('s_bump', .6);
+    } else if (ch === 'S') { audio.play('s_bump', .4); }
+    // enemies standing on the block get knocked
+    for (const e of this.enemies) { if (!e.dead && Math.abs(e.x - (c*TILE+TILE/2)) < 36 && Math.abs(e.y - r*TILE) < 6) this.killEnemy(e, 'bump'); }
+  }
+  addCoin(n){ game.prog.coins += n; this.coinsGot += n; this.hud.coinPop = 0.3; if (game.prog.coins % 100 === 0) { game.prog.lives++; audio.play('s_oneup', .9); toast('+1 жизнь!'); } }
+  collect(it){
+    it.got = true; const p = this.player;
+    if (it.kind === 'coin') { this.addCoin(1); audio.play('s_coin', .6, rnd(.97,1.06)); this.particles.burst(it.x, it.y, 8, '#ffd040', 150, 500, 4, .5); this.floaters.push({x:it.x, y:it.y-10, t:0, text:'+1'}); }
+    else if (it.kind === 'apple') { audio.play('s_powerup', .9); audio.voice('v_t3'); if (p.power === 'small') { this.setPower('big'); } else this.addCoin(10); this.particles.burst(it.x, it.y, 20, '#ffe066', 220, 400, 6, .8); this.floaters.push({x:it.x, y:it.y-20, t:0, text:'Сила!'}); }
+    else if (it.kind === 'feather') { audio.play('s_powerup', .9); audio.voice('v_t3'); this.setPower('fire'); this.particles.burst(it.x, it.y, 24, '#ff8a2a', 240, 300, 6, .9); this.floaters.push({x:it.x, y:it.y-20, t:0, text:'Огонь!'}); }
+    else if (it.kind === 'heart') { audio.play('s_oneup', .9); game.prog.lives++; this.particles.burst(it.x, it.y, 20, '#ff5577', 220, 400, 6, .8); this.floaters.push({x:it.x, y:it.y-20, t:0, text:'+1 жизнь'}); }
+    game.save();
+  }
+  setPower(pw){ const p = this.player; const wasSmall = p.power === 'small'; p.power = pw; game.prog.power = pw; if (pw !== 'small' && wasSmall) { p.w = 36; p.h = 92; p.y -= 0; p.growT = 0.6; } if (pw === 'small') { p.w = 30; p.h = 66; } }
+  updateEnemy(e, dt){
+    const p = this.player;
+    if (e.dead) { e.deadT += dt; if (e.deathStyle === 'fly') { e.vy += 1800*dt; e.x += e.vx*dt; e.y += e.vy*dt; } return; }
+    if (e.x < this.camx - 200 || e.x > this.camx + W + 300) { return; } // sleep offscreen
+    e.anim += dt;
+    if (e.kind === 'turtle' && e.shell) {
+      e.shellT += dt; if (!e.kicked) { e.vx = 0; if (e.shellT > 6) { e.shell = false; e.shellT = 0; e.vx = -50; e.dir = -1; e.h = 48; } }
+      else { if (Math.abs(e.vx) < 10) e.vx = 420*e.dir; const r = this.moveEnt(e, dt); e.vy += 2000*dt; if (r.wallL || r.wallR) { e.dir = -e.dir; e.vx = 420*e.dir; audio.play('s_bump', .4, 1.3); }
+        // kicked shell kills others
+        for (const o of this.enemies) { if (o !== e && !o.dead && Math.abs(o.x - e.x) < (o.w+e.w)/2 && Math.abs(o.y - e.y) < 40) this.killEnemy(o, 'shell'); }
+        if (this.dragon && !this.dragon.dead && this.dragon.hitCd <= 0 && Math.abs(e.x - this.dragon.x) < this.dragon.w/2 + 20 && e.y > this.dragon.y - this.dragon.h) { this.hitDragon(); e.dir = -e.dir; e.vx = 420*e.dir; }
+      }
+      if (!e.kicked) { e.vy += 2000*dt; this.moveEnt(e, dt); }
+    } else {
+      // walkers
+      e.vy += 2000*dt;
+      e.vx = e.dir * (e.kind === 'mush' ? 60 : 50);
+      // turtle edge check
+      if (e.kind === 'turtle' && e.onGround) { const ahead = Math.floor((e.x + e.dir*(e.w/2+6))/TILE), r = Math.floor((e.y+4)/TILE); const ch = this.tile(ahead, r); if (!(this.isSolid(ch) || ONEWAY.includes(ch))) { e.dir = -e.dir; e.vx = -e.vx; } }
+      const r = this.moveEnt(e, dt);
+      if (r.wallL || r.wallR) { e.dir = -e.dir; }
+      if (e.y > H + 100) { e.dead = true; e.deadT = 5; }
+    }
+    // enemy vs player
+    if (p.dead || p.inv > 0) return;
+    const ox = Math.abs(p.x - e.x) < (p.w + e.w)/2 - 6, oy = (p.y > e.y - e.h) && (p.y - p.h < e.y);
+    if (ox && oy) {
+      const stomping = p.vy > 0 && (p.prevBottom <= e.y - e.h*0.55 || p.y - e.y + e.h < e.h*0.45);
+      if (e.kind === 'turtle' && e.shell && !e.kicked) { // kick
+        e.kicked = true; e.dir = p.x < e.x ? 1 : -1; e.vx = 420*e.dir; e.shellT = 0; audio.play('s_bump', .7, 1.2); p.inv = 0.3; if (stomping) p.vy = -500; return; }
+      if (stomping) { this.stompEnemy(e); }
+      else this.hurtPlayer();
+    }
+  }
+  stompEnemy(e){
+    const p = this.player; p.vy = input.jump ? -720 : -480; p.stompCombo++; audio.play('s_stomp', .8, rnd(.95,1.1)); this.shake = Math.max(this.shake, 0.15);
+    this.particles.burst(e.x, e.y - e.h/2, 10, 'rgba(255,255,255,.8)', 150, 400, 4, .4);
+    if (e.kind === 'mush') { e.dead = true; e.deadT = 0; e.deathStyle = 'squash'; this.floaters.push({x:e.x, y:e.y-40, t:0, text:'Хлоп!'}); this.addCoin(0); }
+    else if (e.kind === 'turtle') { e.shell = true; e.kicked = false; e.shellT = 0; e.vx = 0; e.h = 36; this.floaters.push({x:e.x, y:e.y-40, t:0, text:'Спрятался!'}); }
+  }
+  killEnemy(e, how){ if (e.dead) return; e.dead = true; e.deadT = 0; e.deathStyle = 'fly'; e.vx = rnd(-120,120); e.vy = -500; audio.play('s_stomp', .6, 1.2); this.particles.burst(e.x, e.y - e.h/2, 12, '#ffd040', 200, 500, 5, .6); this.floaters.push({x:e.x, y:e.y-40, t:0, text:'+1'}); this.addCoin(1); }
+  hurtPlayer(){
+    const p = this.player; if (p.dead || p.inv > 0) return;
+    if (p.power === 'small') { this.killPlayer('enemy'); return; }
+    p.inv = 1.6; audio.play('s_hurt', .8); audio.voice('v_t4'); this.shake = 0.3;
+    this.setPower('small'); this.particles.burst(p.x, p.y - p.h/2, 14, '#ff6a6a', 200, 400, 5, .5);
+  }
+  killPlayer(how){
+    const p = this.player; if (p.dead) return;
+    p.dead = true; p.deadT = 0; p.vy = how==='fall' ? 0 : -650; p.vx = 0; this.state = 'dead'; this.stateT = 0; game.prog.deaths++;
+    audio.stopMusic(); audio.play('s_hurt', .9, .8); audio.voice('v_t6'); audio.play('j_over', .0);
+    if (how === 'water') this.particles.burst(p.x, p.y, 20, '#6fb8d6', 260, 500, 6, .8);
+    if (how === 'lava') this.particles.burst(p.x, p.y, 20, '#ff9040', 260, 300, 6, .8);
+    this.setPower('small'); game.save();
+  }
+  updateDead(dt){
+    const p = this.player; p.deadT += dt; p.vy += 1600*dt; p.y += p.vy*dt;
+    if (p.deadT > 2.2) { game.prog.lives--; game.save();
+      if (game.prog.lives <= 0) { gameOver(); } else { game.setScene(new LevelScene(this.id)); } }
+  }
+  ringBell(){
+    this.bell.rung = true; this.bell.swing = 1; this.state = 'clear'; this.stateT = 0; audio.play('s_bell', 1); audio.stopMusic(); setTimeout(() => audio.play('j_clear', 1), 500); audio.voice('v_t5');
+    this.particles.burst(this.bell.x, this.bell.y - 50, 30, '#ffe066', 300, 400, 6, 1.2);
+    game.prog.cleared[this.id] = true; game.prog.levelsDone = Object.keys(game.prog.cleared).length; game.save();
+  }
+  updateClear(dt){
+    const p = this.player; // walk to the right automatically
+    p.vx = 160; p.facing = 1; p.vy += 2400*dt; this.moveEnt(p, dt); p.anim += dt*2.2; this.bell.swing *= Math.pow(0.3, dt);
+    if (this.stateT > 3.2) { const w = this.def.world; const allW = LEVELS.filter(l => l.world === w && l.id !== '3-3').every(l => game.prog.cleared[l.id]); game.setScene(new MapScene(w, {justCleared:this.id, advance: allW})); }
+  }
+  // ---------------- boss
+  updateBossIntro(dt){
+    if (!this.bossIntroDone) { this.bossIntroDone = true;
+      const startTalk = () => dialog.start([
+        {who:'dragon', text:'Кто посмел?! Подмастерье?! Ха-ха-ха! Сейчас поджарю!', voice:'v_d1'},
+        {who:'hero', text:'Отпусти Василису, трёхголовый! А то молотом по всем трём!', voice:'v_t1'},
+        {who:'princess', text:'Тимоша! Берегись огня! Бей его по головам!', voice:'v_v1'}
+      ], () => { this.state = 'play'; this.stateT = 0; audio.play('s_roar', .9); this.dragon.pose = 'roar'; this.dragon.poseT = 0.8; this.shake = 0.5; audio.playMusic(this.music); });
+      if (game.prog.bossVideoSeen) startTalk();
+      else { game.prog.bossVideoSeen = true; game.save(); playCutscene([ { src:'vid_boss', dur:6, rate:0.9 } ], [], () => { audio.playMusic(this.music); startTalk(); }); }
+    }
+  }
+  updateDragon(dt){
+    const d = this.dragon, p = this.player;
+    if (d.dead) return;
+    d.hitCd = Math.max(0, d.hitCd - dt); d.flash = Math.max(0, d.flash - dt); d.poseT -= dt; if (d.poseT <= 0 && d.pose !== 'idle') d.pose = 'idle';
+    const speedMul = 1 + d.phase*0.35;
+    // movement
+    if (d.breathing <= 0) { d.x += d.vx*speedMul*dt; if (d.x < d.moveMin) { d.x = d.moveMin; d.vx = Math.abs(d.vx); } if (d.x > d.moveMax) { d.x = d.moveMax; d.vx = -Math.abs(d.vx); } }
+    // fireball attack
+    d.atkT -= dt*speedMul;
+    if (d.atkT <= 0) { d.atkT = rnd(2.0, 3.0); d.pose = 'roar'; d.poseT = 0.5; audio.play('s_fireball', .7, .8);
+      const hy = d.y - d.h*0.8 + rnd(-30,30), hx = d.x - d.w/2 + 20; const dx = p.x - hx, dy = (p.y - p.h/2) - hy; const t = 1.1; const vx = dx/t, vy = dy/t - 0.5*1800*t;
+      this.fireballs.push({x:hx, y:hy, vx: clamp(vx, -520, 520), vy: clamp(vy, -900, 200), w:26, h:26, mine:false, life:4, prevBottom:0}); }
+    // breath attack
+    d.breathT -= dt*speedMul;
+    if (d.breathT <= 0 && d.breathing <= 0) { d.breathT = rnd(6, 8); d.breathing = 2.2; d.pose = 'roar'; d.poseT = 2.2; audio.play('s_fire', .9); audio.play('s_roar', .6); this.shake = 0.3; }
+    if (d.breathing > 0) { d.breathing -= dt; const active = d.breathing < 1.5; // first 0.7s telegraph
+      if (active) { const fx0 = d.x - d.w/2 - 420, fx1 = d.x - d.w/2 + 10, fy = d.y - 70;
+        for (let i=0;i<3;i++) this.particles.add({x:rnd(fx0,fx1), y:fy + rnd(-30,30), vx:rnd(-150,-40), vy:rnd(-80,-10), life:rnd(.3,.6), size:rnd(8,18), color: Math.random()<.5?'#ff7a1a':'#ffd040', g:-200});
+        if (p.inv <= 0 && p.x > fx0 && p.x < fx1 && p.y > fy - 50 && p.y - p.h < fy + 40) this.hurtPlayer(); }
+      else { for (let i=0;i<2;i++) this.particles.add({x:d.x - d.w/2 + rnd(-10,30), y:d.y - d.h*0.8 + rnd(-40,40), vx:rnd(-60,0), vy:rnd(-60,0), life:.3, size:rnd(4,8), color:'#ffb040', g:0}); }
+    }
+    // collision with player
+    if (!p.dead && p.inv <= 0) {
+      const bx0 = d.x - d.w/2, bx1 = d.x + d.w/2, by0 = d.y - d.h, by1 = d.y;
+      if (p.x + p.w/2 > bx0 && p.x - p.w/2 < bx1 && p.y > by0 && p.y - p.h < by1) {
+        const headZone = p.x < bx0 + d.w*0.6 && !p.onGround && p.prevBottom <= by0 + d.h*0.45;
+        if (headZone && d.hitCd <= 0) { p.vy = -760; this.hitDragon(); }
+        else if (!headZone && d.hitCd <= 0) this.hurtPlayer(); // stunned dragon is harmless for 0.9 s after a hit
+      }
+    }
+  }
+  hitDragon(){
+    const d = this.dragon; d.hp--; d.hitCd = 0.9; d.flash = 0.5; this.shake = 0.5; audio.play('s_stomp', 1, .7); audio.play('s_roar', .5, 1.3); audio.voice(d.hp > 0 ? 'v_d2' : 'v_d3');
+    this.particles.burst(d.x - d.w/2 + 40, d.y - d.h*0.8, 24, '#ffe066', 300, 500, 6, .9); this.floaters.push({x:d.x - 60, y:d.y - d.h - 10, t:0, text:'Бам!'});
+    d.phase = Math.floor((d.maxHp - d.hp)/3); d.heads = [d.hp > 6, d.hp > 3, d.hp > 0];
+    d.x += 40; d.pose = 'roar'; d.poseT = 0.4;
+    if (d.hp <= 0) { d.dead = true; d.deadT = 0; this.state = 'bossWin'; this.stateT = 0; audio.stopMusic(); this.fireballs = []; audio.play('s_roar', 1, .6); game.prog.cleared['3-3'] = true; game.prog.levelsDone = Object.keys(game.prog.cleared).length; game.save(); }
+  }
+  updateBossWin(dt){
+    const d = this.dragon, p = this.player; d.deadT += dt; this.shake = d.deadT < 1.5 ? 0.6 : 0;
+    p.vy += 2400*dt; p.vx *= 0.9; this.moveEnt(p, dt);
+    if (this.cage && !this.cage.fallen) { this.cage.vy += 1500*dt; this.cage.y += this.cage.vy*dt; const gy = 13*TILE; if (this.cage.y >= gy) { this.cage.y = gy; this.cage.fallen = true; audio.play('s_bump', 1, .6); this.particles.burst(this.cage.x, gy, 20, '#ffd040', 200, 500, 5, .8); } }
+    if (d.deadT > 2.5 && !this.winDialog) { this.winDialog = true; audio.playMusic('m_victory', false);
+      dialog.start([
+        {who:'princess', text:'Тимоша! Ты пришёл! Я знала, что придёшь!', voice:'v_v2'},
+        {who:'hero', text:'Говорил же — приду. Пошли домой, Василиса!', voice:'v_t2'}
+      ], () => { game.prog.done = true; game.save(); playEnding(); });
+    }
+  }
+
+  // ---------------- draw
+  draw(){
+    const cam = this.camx + (this.shake > 0 ? rnd(-1,1)*this.shake*14 : 0), camy = this.shake > 0 ? rnd(-1,1)*this.shake*10 : 0;
+    const bg = this.bg;
+    // sky
+    const g = ctx.createLinearGradient(0,0,0,H); g.addColorStop(0, bg.sky[0]); g.addColorStop(1, bg.sky[1]); ctx.fillStyle = g; ctx.fillRect(0,0,W,H);
+    // far layer (mirror-tiled)
+    this.drawParallax(bg.far, cam*0.15, 0, H*1.0, true);
+    if (bg.dark) { ctx.fillStyle = 'rgba(20,0,0,.45)'; ctx.fillRect(0,0,W,H); }
+    // mid layer: trees stand on the ground line
+    this.drawParallax(bg.mid, cam*0.45, 13*TILE + 10 - H*0.6, H*0.6, false);
+    ctx.save(); ctx.translate(-cam, camy);
+    // chasm under the ground line (shows through pits)
+    { const pg = ctx.createLinearGradient(0, 12*TILE, 0, H); pg.addColorStop(0, 'rgba(8,4,0,0)'); pg.addColorStop(0.4, 'rgba(8,4,0,.9)'); pg.addColorStop(1, 'rgba(0,0,0,1)'); ctx.fillStyle = pg; ctx.fillRect(cam - 50, 12*TILE, W + 100, 3*TILE); }
+    // ambient particles
+    this.drawAmbient(cam);
+    // tiles
+    const c0 = Math.max(0, Math.floor(cam/TILE) - 1), c1 = Math.min(this.w-1, Math.floor((cam+W)/TILE) + 1);
+    for (let r=0;r<ROWS;r++) for (let c=c0;c<=c1;c++){
+      const ch = this.rows[r][c]; if (ch === ' ') continue; const x = c*TILE, y = r*TILE;
+      if (ch === '#') { const topEmpty = !this.isSolid(this.tile(c, r-1)); const im = IMG[topEmpty ? bg.top : bg.fill]; if (im) { if (c%2) { ctx.save(); ctx.translate(x+TILE, y); ctx.scale(-1,1); ctx.drawImage(im, 0, 0, TILE, TILE); ctx.restore(); } else ctx.drawImage(im, x, y, TILE, TILE); } }
+      else if (ch === 'L' || ch === 'W') { const im = IMG[ch==='L'?'t_lava':'t_water']; const topRow = this.tile(c, r-1) !== ch; const wob = topRow ? Math.sin(this.t*3 + c)*3 : 0; if (im) ctx.drawImage(im, x, y + wob, TILE, TILE - wob + 1); if (topRow && ch==='L') { ctx.fillStyle = 'rgba(255,200,80,'+ (0.25 + 0.15*Math.sin(this.t*5 + c)) +')'; ctx.fillRect(x, y + wob, TILE, 6); } }
+      else if (ONEWAY.includes(ch)) { if (c === 0 || this.rows[r][c-1] !== ch) { let n=1; while(c+n < this.w && this.rows[r][c+n]===ch) n++; const fname = ch==='='?'log': ch==='-'?'slab':'hummock'; const bob = ch==='~' ? Math.sin(this.t*2 + c)*3 : 0; this.drawRun(fname, x, y + bob, n*TILE, TILE*1.05); } }
+      else if (ch === 'B' || ch === 'S' || ch === '?') { const key = c+','+r; let dy = 0; if (this.bump[key] > 0) { this.bump[key] -= 1/60; dy = -Math.sin(this.bump[key]/0.3*Math.PI)*14; } if (ch === '?') { const open = this.opened[key]; drawFrame('items2', open?'chest_open':'chest', x+TILE/2, y+TILE+dy, TILE*1.08); if (!open) { ctx.fillStyle = 'rgba(255,220,100,'+(0.2+0.2*Math.sin(this.t*4))+')'; ctx.beginPath(); ctx.arc(x+TILE/2, y+TILE/2+dy, 30, 0, Math.PI*2); ctx.fill(); } } else drawFrame('items2', ch==='B'?'brick':'stone', x+TILE/2, y+TILE+dy, TILE*1.0); }
+      else if (ch === '^') { drawFrame('objs', 'thorns', x+TILE/2, y+TILE, TILE*1.0); }
+    }
+    // movers
+    for (const m of this.movers) this.drawRun('log', m.x, m.y, m.w, TILE);
+    // decor
+    for (const dc of this.decor) if (dc.kind === 'sign') drawFrame('objs', 'signpost', dc.x, dc.y, TILE*1.5);
+    // bell
+    if (this.bell) { const b = this.bell; ctx.fillStyle = '#5a3a1a'; ctx.fillRect(b.x - 6, b.y - 150, 12, 150); ctx.fillRect(b.x - 50, b.y - 156, 100, 12); const sw = Math.sin(this.t*12)*b.swing*0.35; drawFrame('items1', 'bell', b.x, b.y - 60, 80, false, 1, sw); if (!b.rung) { ctx.fillStyle = 'rgba(255,230,120,'+(0.15+0.15*Math.sin(this.t*3))+')'; ctx.beginPath(); ctx.arc(b.x, b.y - 100, 70, 0, Math.PI*2); ctx.fill(); } }
+    // cage
+    if (this.cage) { const cg = this.cage; ctx.strokeStyle = '#777'; ctx.lineWidth = 6; ctx.beginPath(); ctx.moveTo(cg.x, 0); ctx.lineTo(cg.x, cg.y - 180); ctx.stroke(); drawImgH('cage', cg.x, cg.y, 190); }
+    // items
+    for (const it of this.items) { const bob = Math.sin(it.ph*3)*4; const fn = it.kind==='coin'?'pryanik':it.kind; let y = it.y + 20 + bob; if (it.pop > 0) { it.pop -= 1/60; y -= Math.sin((0.5-it.pop)/0.5*Math.PI)*40; } drawFrame('items1', fn, it.x, y, it.kind==='coin'?40:48); if (it.kind !== 'coin') { ctx.fillStyle = 'rgba(255,230,120,.25)'; ctx.beginPath(); ctx.arc(it.x, y-24, 30 + Math.sin(it.ph*4)*4, 0, Math.PI*2); ctx.fill(); } }
+    // enemies
+    for (const e of this.enemies) this.drawEnemy(e);
+    // dragon
+    if (this.dragon) this.drawDragon();
+    // fireballs
+    for (const f of this.fireballs) { drawFrame('items2', 'fireball', f.x, f.y + 14, 34, f.vx > 0, 1, 0); ctx.fillStyle = 'rgba(255,160,40,.35)'; ctx.beginPath(); ctx.arc(f.x, f.y, 20, 0, Math.PI*2); ctx.fill(); }
+    // player
+    this.drawPlayer();
+    this.particles.draw(0);
+    for (const f of this.floaters) { ctx.globalAlpha = 1 - f.t; ctx.font = '900 24px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.lineWidth = 5; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#ffe066'; ctx.strokeText(f.text, f.x, f.y); ctx.fillText(f.text, f.x, f.y); ctx.globalAlpha = 1; }
+    ctx.restore();
+    // vignette
+    const vg = ctx.createRadialGradient(W/2, H/2, H*0.5, W/2, H/2, H*0.95); vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.45)'); ctx.fillStyle = vg; ctx.fillRect(0,0,W,H);
+    this.drawHUD();
+    if (this.titleCard > 0 && !this.isBoss) { const a = Math.min(1, this.titleCard*2, (2.2 - this.titleCard)*2); ctx.globalAlpha = a; ctx.fillStyle = 'rgba(0,0,0,.55)'; ctx.fillRect(0, H/2 - 70, W, 140); ctx.fillStyle = '#ffe08a'; ctx.font = '48px "Ruslan Display", Georgia, serif'; ctx.textAlign = 'center'; ctx.fillText('Мир ' + this.def.id + ' — ' + this.def.name, W/2, H/2 + 18); ctx.globalAlpha = 1; }
+    if (this.state === 'dead' && this.player.deadT > 1.2) { ctx.fillStyle = 'rgba(0,0,0,'+Math.min(1,(this.player.deadT-1.2))+')'; ctx.fillRect(0,0,W,H); }
+    if (this.state === 'intro') { ctx.fillStyle = 'rgba(0,0,0,'+Math.max(0, 1 - this.stateT/0.6)+')'; ctx.fillRect(0,0,W,H); }
+  }
+  drawParallax(name, offset, y, h, opaque){
+    const im = IMG[name]; if (!im) return; const w = im.width/im.height*h; const period = w*2; let x = -((offset) % period); if (x > 0) x -= period;
+    for (; x < W; x += period) { ctx.drawImage(im, x, y, w, h); ctx.save(); ctx.translate(x + 2*w, y); ctx.scale(-1,1); ctx.drawImage(im, 0, 0, w, h); ctx.restore(); }
+  }
+  drawRun(fname, x, y, w, h){
+    const f = frame('objs', fname), a = ATLAS['objs'], im = IMG['objs']; if (!f || !im) return;
+    const unitW = Math.min(w, TILE*3); const n = Math.ceil(w/unitW);
+    ctx.save(); ctx.beginPath(); ctx.rect(x-2, y-8, w+4, h+16); ctx.clip();
+    for (let i=0;i<n;i++) { const ux = x + i*unitW; ctx.drawImage(im, f.x, f.y, f.w, f.h, ux, y - h*0.18, unitW, h*1.2); }
+    ctx.restore();
+  }
+  drawAmbient(cam){
+    const kind = this.bg.amb;
+    for (const a of this.ambient) { const x = ((a.x + (kind==='firefly'? Math.sin(a.ph)*30 : a.ph*(kind==='leaf'? -25 : 15)) + cam*0.3) % (W*1.5)) + cam - W*0.25; const y = (a.y + (kind==='ember'? -a.ph*30 : kind==='leaf'? a.ph*25 : Math.cos(a.ph*0.7)*20)) % H;
+      const yy = ((y % H) + H) % H;
+      if (kind==='firefly') { ctx.fillStyle = 'rgba(180,255,120,'+(0.3+0.5*Math.abs(Math.sin(a.ph*2)))+')'; ctx.beginPath(); ctx.arc(x, yy, 2+a.s*2, 0, Math.PI*2); ctx.fill(); }
+      else if (kind==='ember') { ctx.fillStyle = 'rgba(255,'+(120+Math.floor(a.s*100))+',40,'+(0.4+0.4*Math.abs(Math.sin(a.ph*3)))+')'; ctx.beginPath(); ctx.arc(x, yy, 1.5+a.s*2, 0, Math.PI*2); ctx.fill(); }
+      else { ctx.fillStyle = 'rgba(120,200,60,.5)'; ctx.save(); ctx.translate(x, yy); ctx.rotate(a.ph*2); ctx.fillRect(-4*a.s, -2*a.s, 8*a.s, 4*a.s); ctx.restore(); }
+    }
+  }
+  drawPlayer(){
+    const p = this.player; let fname = 'idle';
+    if (p.dead) fname = 'hurt'; else if (!p.onGround) fname = 'jump'; else if (Math.abs(p.vx) > 20) fname = ['run1','run2','run3','run2'][Math.floor(p.anim*8)%4];
+    const hpx = p.power === 'small' ? 80 : 104; let alpha = 1; if (p.inv > 0 && Math.floor(p.inv*12)%2 === 0) alpha = 0.35;
+    let sc = 1; if (p.growT > 0) sc = 1 + Math.sin(p.growT/0.6*Math.PI*3)*0.08;
+    if (p.power === 'fire') { ctx.fillStyle = 'rgba(255,140,40,'+(0.18+0.1*Math.sin(this.t*8))+')'; ctx.beginPath(); ctx.ellipse(p.x, p.y - p.h/2, p.w*1.3, p.h*0.7, 0, 0, Math.PI*2); ctx.fill(); }
+    ctx.save(); ctx.translate(p.x, p.y); ctx.scale(sc, 2-sc); ctx.translate(-p.x, -p.y);
+    // shadow
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(p.x, p.y, p.w*0.8, 6, 0, 0, Math.PI*2); ctx.fill();
+    drawFrame('hero', fname, p.x, p.y, hpx * (fname==='hurt'||fname==='jump'?1:1), p.facing < 0, alpha);
+    ctx.restore();
+  }
+  drawEnemy(e){
+    if (e.x < this.camx - 150 || e.x > this.camx + W + 150) return;
+    if (e.kind === 'mush') {
+      if (e.dead && e.deathStyle === 'squash') { drawFrame('mush', 'squash', e.x, e.y, 58, e.dir > 0, Math.max(0, 1 - e.deadT)); return; }
+      const fn = ['walk1','walk2'][Math.floor(e.anim*5)%2]; ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 22, 5, 0, 0, Math.PI*2); ctx.fill();
+      drawFrame('mush', fn, e.x, e.y, 58, e.dir > 0, 1, e.dead ? e.deadT*4 : 0);
+    } else {
+      ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.beginPath(); ctx.ellipse(e.x, e.y, 24, 5, 0, 0, Math.PI*2); ctx.fill();
+      if (e.shell) { drawFrame('turtle', 'shell', e.x, e.y, 46, false, 1, e.kicked ? e.anim*10 : 0); }
+      else { const fn = ['walk1','walk2'][Math.floor(e.anim*4)%2]; drawFrame('turtle', fn, e.x, e.y, 60, e.dir > 0, 1, e.dead ? e.deadT*4 : 0); }
+    }
+  }
+  drawDragon(){
+    const d = this.dragon; const hpx = 330; const flash = d.flash > 0 && Math.floor(d.flash*16)%2===0;
+    ctx.save();
+    if (d.dead) { const k = Math.min(1, d.deadT/2); ctx.translate(d.x, d.y); ctx.rotate(k*0.35); ctx.translate(-d.x, -d.y); ctx.globalAlpha = 1; }
+    if (flash) ctx.filter = 'brightness(1.8) saturate(0.5)';
+    drawFrame('dragon', d.pose, d.x + 60, d.y + 4, hpx, false, d.dead ? 0.85 : 1);
+    ctx.filter = 'none';
+    ctx.restore();
+    // sleeping heads indicator (zzz) and hp bar
+    if (!d.dead) {
+      const bx = W/2 - 220, by = 28; ctx.save(); ctx.translate(this.camx, 0); // HUD-space inside world transform
+      ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx, by, 440, 26); ctx.fillStyle = '#d42c2c'; ctx.fillRect(bx+3, by+3, 434*(d.hp/d.maxHp), 20);
+      ctx.strokeStyle = '#f4c15a'; ctx.lineWidth = 3; ctx.strokeRect(bx, by, 440, 26); ctx.font = '900 18px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.fillText('Змей Горыныч — ' + d.hp + ' / ' + d.maxHp, bx + 220, by + 19); ctx.restore();
+    } else { ctx.font = '900 28px Nunito, sans-serif'; ctx.fillStyle = '#fff'; ctx.textAlign='center'; ctx.fillText('z z Z', d.x - 60 + Math.sin(this.t*2)*6, d.y - d.h - 20 - (this.t%2)*10); }
+  }
+  drawHUD(){
+    const p = game.prog;
+    ctx.save(); ctx.font = '900 30px Nunito, sans-serif'; ctx.textBaseline = 'middle'; ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(0,0,0,.65)'; ctx.fillStyle = '#ffe9b0';
+    // coins
+    const pop = this.hud.coinPop > 0 ? (this.hud.coinPop -= 1/60, 1 + this.hud.coinPop*1.2) : 1;
+    drawFrame('items1', 'pryanik', 46, 66, 44*pop); ctx.textAlign = 'left'; ctx.strokeText('× ' + p.coins, 76, 44); ctx.fillText('× ' + p.coins, 76, 44);
+    // lives
+    drawFrame('items1', 'heart', W - 150, 66, 40); ctx.strokeText('× ' + p.lives, W - 120, 44); ctx.fillText('× ' + p.lives, W - 120, 44);
+    // power
+    if (this.player.power !== 'small') { drawFrame('items1', this.player.power === 'fire' ? 'feather' : 'apple', 230, 66, 40); }
+    // time & level
+    ctx.textAlign = 'center'; ctx.font = '900 24px Nunito, sans-serif'; const label = (this.isBoss ? 'Логово Горыныча' : 'Мир ' + this.def.id) + '     время ' + fmtTime(p.totalTime);
+    ctx.strokeText(label, W/2, 42); ctx.fillText(label, W/2, 42);
+    ctx.restore();
+  }
+}
+
+// ============================================================ MAP SCENE
+class MapScene {
+  constructor(world, opts={}){ this.name = 'map'; this.world = world; this.opts = opts; this.def = MAPS[world]; }
+  enter(){
+    this.t = 0; const nodes = this.def.nodes; this.nodes = nodes.map(n => ({...n, px:n.x*W, py:n.y*H}));
+    // current node: last cleared level in this world or start
+    let cur = 0; for (let i=0;i<this.nodes.length;i++) { const n = this.nodes[i]; if (n.level && game.prog.cleared[n.level]) cur = i; }
+    if (this.opts.justCleared) { const i = this.nodes.findIndex(n => n.level === this.opts.justCleared); if (i >= 0) cur = i; }
+    this.cur = cur; this.pos = {x:this.nodes[cur].px, y:this.nodes[cur].py}; this.walk = null; this.state = 'idle'; this.stateT = 0; this.sel = cur;
+    this.catBob = 0; this.fade = 1; this.particles = new Particles();
+    audio.playMusic(this.def.music);
+    game.prog.world = this.world; game.save();
+    if (!game.prog.seenWorld[this.world]) { game.prog.seenWorld[this.world] = true; game.save(); const lines = this.def.lines.map(l => ({...l, voice:this.def.voice})); setTimeout(() => { if (game.scene === this) dialog.start(lines); }, 600); }
+    else if (this.opts.advance && this.world < 3) { this.gateT = 1.2; }
+  }
+  exit(){ audio.stopVoice(); }
+  openIdx(i){ const n = this.nodes[i]; if (!n.level && n.kind !== 'gate') return true; if (n.level) { // open if previous level cleared
+      const prev = this.nodes.slice(0, i).filter(x => x.level).pop(); return !prev || !!game.prog.cleared[prev.level]; }
+    if (n.kind === 'gate') { return this.nodes.filter(x => x.level).every(x => game.prog.cleared[x.level]); } return true; }
+  update(dt){
+    this.t += dt; this.stateT += dt; this.catBob += dt; this.fade = Math.max(0, this.fade - dt*2); this.particles.update(dt);
+    if (dialog.active) { dialog.update(dt); return; }
+    if (input.escPressed) { input.escPressed = false; pauseGame(); return; }
+    if (this.gateT != null) { this.gateT -= dt; if (this.gateT <= 0) { this.gateT = null; this.goGate(); } return; }
+    if (this.walk) { this.walk.t += dt*1.6; const w = this.walk; const k = Math.min(1, w.t); this.pos.x = lerp(w.from.x, w.to.x, k); this.pos.y = lerp(w.from.y, w.to.y, k) - Math.abs(Math.sin(k*Math.PI*4))*10; if (k >= 1) { this.cur = w.idx; this.walk = null; this.pos = {x:w.to.x, y:w.to.y}; } return; }
+    // choose node
+    if (input.right || input.left || input.rightPressed || input.leftPressed) { if (!this.moveLatch) { this.moveLatch = true; const dir = (input.right || input.rightPressed) ? 1 : -1; let i = this.cur + dir; if (i >= 0 && i < this.nodes.length && this.openIdx(i)) { this.walk = {from:{...this.pos}, to:{x:this.nodes[i].px, y:this.nodes[i].py}, idx:i, t:0}; audio.play('s_ui', .4); } } }
+    else this.moveLatch = false;
+    if (input.confirmPressed || input.jumpPressed || this.tapped) { input.confirmPressed = input.jumpPressed = false; this.tapped = false; this.activate(); }
+  }
+  activate(){
+    const n = this.nodes[this.cur];
+    if (n.level) { audio.play('s_ui', .7); audio.stopMusic(); game.setScene(new LevelScene(n.level)); }
+    else if (n.kind === 'gate') { this.goGate(); }
+    else if (n.kind === 'bonus') { if (!game.prog.bonusGot) game.prog.bonusGot = {}; if (!game.prog.bonusGot[this.world]) { game.prog.bonusGot[this.world] = true; game.prog.lives++; game.prog.coins += 20; game.save(); audio.play('s_oneup', 1); this.particles.burst(n.px, n.py, 30, '#ffd040', 300, 500, 6, 1); toast('Клад! +1 жизнь, +20 пряников'); } else toast('Здесь уже пусто'); }
+    else if (n.kind === 'start') toast('Это начало пути. Иди вправо →');
+  }
+  goGate(){ if (this.world < 3) { audio.play('s_bell', .6); game.setScene(new MapScene(this.world + 1)); } }
+  tapAt(x, y){ // choose nearest open node reachable in one step
+    let best = -1, bd = 1e9; this.nodes.forEach((n, i) => { const d = Math.hypot(n.px - x, n.py - y); if (d < 70 && d < bd) { bd = d; best = i; } });
+    if (best < 0) return; if (best === this.cur) { this.tapped = true; return; }
+    if (Math.abs(best - this.cur) === 1 && this.openIdx(best)) this.walk = {from:{...this.pos}, to:{x:this.nodes[best].px, y:this.nodes[best].py}, idx:best, t:0};
+  }
+  draw(){
+    drawImg(this.def.img, 0, 0, W, H);
+    // path lines
+    ctx.save(); ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(255,230,150,.55)'; ctx.setLineDash([14, 12]); ctx.lineDashOffset = -this.t*30; ctx.beginPath();
+    for (let i=0;i<this.nodes.length;i++) { const n = this.nodes[i]; if (i===0) ctx.moveTo(n.px, n.py); else ctx.lineTo(n.px, n.py); } ctx.stroke(); ctx.restore();
+    // nodes
+    this.nodes.forEach((n, i) => {
+      const open = this.openIdx(i), cleared = n.level && game.prog.cleared[n.level];
+      ctx.save(); ctx.translate(n.px, n.py);
+      const r = n.boss ? 30 : 24; const pulse = (i === this.cur) ? 1 + Math.sin(this.t*4)*0.08 : 1;
+      ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(0, 10, r*1.2, r*0.5, 0, 0, Math.PI*2); ctx.fill();
+      ctx.beginPath(); ctx.arc(0, 0, r*pulse, 0, Math.PI*2);
+      ctx.fillStyle = cleared ? '#4caf50' : open ? (n.boss ? '#d4382c' : n.kind==='gate' ? '#8e5bd8' : n.kind==='bonus' ? '#ffb300' : '#f4c15a') : '#5a5a5a'; ctx.fill();
+      ctx.lineWidth = 4; ctx.strokeStyle = '#fff6d8'; ctx.stroke();
+      ctx.fillStyle = '#2a1500'; ctx.font = '900 20px Nunito, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(cleared ? '✓' : n.level ? n.level.split('-')[1] : n.kind==='gate' ? '→' : n.kind==='bonus' ? '★' : '⌂', 0, 1);
+      if (n.boss) drawImgH('dragon_fly', 0, -40, 90, true);
+      ctx.restore();
+    });
+    // cat
+    const c = this.def.cat; drawFrame('cat', dialog.active ? 'point' : 'stand', c.x*W, c.y*H + Math.sin(this.catBob*2)*3, 120);
+    // hero token
+    const bob = this.walk ? 0 : Math.sin(this.t*3)*2; ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(this.pos.x, this.pos.y + 4, 22, 7, 0, 0, Math.PI*2); ctx.fill();
+    drawFrame('hero', this.walk ? ['run1','run2','run3','run2'][Math.floor(this.t*10)%4] : 'idle', this.pos.x, this.pos.y + bob - 2, 92, this.walk && this.walk.to.x < this.walk.from.x);
+    this.particles.draw(0);
+    // header
+    ctx.save(); ctx.font = '40px "Ruslan Display", Georgia, serif'; ctx.textAlign = 'center'; ctx.lineWidth = 8; ctx.strokeStyle = 'rgba(0,0,0,.7)'; ctx.fillStyle = '#ffe08a'; ctx.strokeText('Мир ' + this.world + ' — ' + this.def.name, W/2, 54); ctx.fillText('Мир ' + this.world + ' — ' + this.def.name, W/2, 54);
+    const n = this.nodes[this.cur]; const label = n.level ? ('Тропа ' + n.level + ': ' + (LEVELS.find(l => l.id===n.level)||{}).name + '  —  Enter / прыжок: идти') : n.kind==='gate' ? 'Ворота в следующий мир — Enter' : n.kind==='bonus' ? 'Клад — Enter' : 'Выбери тропу: ← →';
+    ctx.font = '900 24px Nunito, sans-serif'; ctx.lineWidth = 6; ctx.fillStyle = '#fff'; ctx.strokeText(label, W/2, H - 30); ctx.fillText(label, W/2, H - 30);
+    ctx.font = '900 24px Nunito, sans-serif'; ctx.textAlign = 'left'; drawFrame('items1', 'pryanik', 40, 110, 36); ctx.strokeText('× ' + game.prog.coins, 64, 96); ctx.fillText('× ' + game.prog.coins, 64, 96); drawFrame('items1', 'heart', W - 120, 110, 34); ctx.strokeText('× ' + game.prog.lives, W - 96, 96); ctx.fillText('× ' + game.prog.lives, W - 96, 96);
+    ctx.restore();
+    if (this.fade > 0) { ctx.fillStyle = 'rgba(0,0,0,'+this.fade+')'; ctx.fillRect(0,0,W,H); }
+  }
+}
+canvas.addEventListener('pointerdown', e => { audio.unlock(); const r = canvas.getBoundingClientRect(); const x = (e.clientX - r.left)/r.width*W, y = (e.clientY - r.top)/r.height*H; if (game.scene && game.scene.name === 'map') game.scene.tapAt(x, y); });
+
+// ============================================================ TITLE SCENE
+class TitleScene {
+  constructor(){ this.name = 'title'; }
+  enter(){ this.t = 0; show('title'); $('btnContinue').style.display = store.get('timosha_save', null) ? '' : 'none'; audio.playMusic('m_title'); this.particles = new Particles(); this.called = false; }
+  exit(){ show('title', false); }
+  update(dt){ this.t += dt; this.particles.update(dt); if (!this.called && audio.unlocked && audio.ctx && audio.ctx.state === 'running' && this.t > 0.5) { this.called = true; audio.voice('v_n0'); } if (Math.random() < 0.3) this.particles.add({x:rnd(0,W), y:H+10, vx:rnd(-20,20), vy:rnd(-60,-20), life:rnd(3,6), size:rnd(2,4), color:'rgba(255,220,120,.8)', g:0}); }
+  draw(){ drawImg('keyart', 0, 0, W, H); const g = ctx.createLinearGradient(0, H*0.55, 0, H); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.6)'); ctx.fillStyle = g; ctx.fillRect(0,0,W,H); this.particles.draw(0); }
+}
+
+// ============================================================ FLOWS
+function startNewGame(){
+  game.newProgress(); hideAllOverlays();
+  playCutscene(
+    [ { src:'vid_intro_a', dur:10, rate:0.85 }, { src:'vid_intro_b', dur:6, rate:0.8 }, { src:'vid_intro_c', dur:8, rate:0.9 } ],
+    [ { voice:'v_n1', sub:'У самого синего моря, в Лукоморье, жил да был Тимоша — подмастерье кузнеца. Каждое утро ему махала с крыльца царевна Василиса.' },
+      { voice:'v_n2', sub:'Но однажды с неба пал Змей Горыныч — трёхголовый, огнедышащий. Схватил царевну и унёс её за леса, за болота, на свою огненную гору.' },
+      { voice:'v_n3', sub:'Схватил Тимоша молот — и побежал следом. Так начинается наша сказка.' } ],
+    () => { game.setScene(new MapScene(1)); });
+}
+function continueGame(){ if (!game.load()) { startNewGame(); return; } hideAllOverlays(); if (game.prog.done) { game.setScene(new MapScene(3)); } else game.setScene(new MapScene(game.prog.world || 1)); }
+function playEnding(){
+  hideAllOverlays(); audio.stopMusic();
+  playCutscene([ { src:'vid_ending', dur:8, rate:0.75 } ], [ { voice:'v_n4', sub:'И вернулись они в Лукоморье, и был пир на весь мир. А Горыныч с тех пор мышей боится. Сказке конец, а кто слушал — молодец!' } ], () => { showResults(); });
+}
+function showResults(){
+  const p = game.prog; game.setScene(new TitleScene()); show('title', false); show('results'); audio.playMusic('m_victory', false);
+  $('resStats').innerHTML = `Царевна спасена!<br>⏱ Время: <b>${fmtTime(p.totalTime)}</b> &nbsp; 🍪 Пряников: <b>${p.coins}</b> &nbsp; 💀 Падений: <b>${p.deaths}</b>`;
+}
+let paused = false, pausedScene = null;
+function pauseGame(){ if (paused) return; paused = true; show('pause'); if (audio.music) audio.music.pause(); updateTouchVisibility(); }
+function resumeGame(){ if (!paused) return; paused = false; show('pause', false); show('settings', false); if (audio.music) audio.music.play().catch(()=>{}); input.escPressed = false; updateTouchVisibility(); }
+function gameOver(){ show('gameover'); audio.stopMusic(); audio.play('j_over', 1); audio.voice('v_n5'); const p = game.prog; $('goStats').innerHTML = `⏱ ${fmtTime(p.totalTime)} &nbsp; 🍪 ${p.coins} пряников &nbsp; пройдено троп: ${p.levelsDone}`; game.scene = { name:'over', update(){}, draw(){ drawImg('keyart',0,0,W,H); ctx.fillStyle='rgba(0,0,0,.5)'; ctx.fillRect(0,0,W,H); } }; }
+
+// ============================================================ SHARE (Похвастаться)
+const share = {
+  text:'', url:'', blob:null,
+  pageUrl(){ if (CONFIG.publicUrl) return CONFIG.publicUrl; if (location.protocol === 'file:') return ''; try { const u = new URL(location.href); u.hash = ''; return u.toString(); } catch(e){ return location.href; } },
+  build(mode){
+    const p = game.prog || {coins:0, totalTime:0, deaths:0, levelsDone:0}; this.url = this.pageUrl();
+    const done = mode === 'win';
+    const headline = done ? 'Я спас царевну Василису!' : `Я прошёл уже ${p.levelsDone} троп из 9!`;
+    const tail = this.url ? (done ? ` Сможешь лучше? Играй: ${this.url}` : ` Догоняй: ${this.url}`) : (done ? ' Сможешь лучше?' : '');
+    this.text = done ? `Я прошёл «Тимоша и Змей Горыныч» за ${fmtTime(p.totalTime)}, собрал ${p.coins} пряников и победил трёхголового Змея! 🐉🔨` + tail
+                     : `Прохожу «Тимоша и Змей Горыныч»: ${p.levelsDone} троп из 9, ${p.coins} пряников, время ${fmtTime(p.totalTime)}. 🐉` + tail;
+    const c = $('shareCard'), x = c.getContext('2d'); c.width = 1200; c.height = 630;
+    const im = IMG['keyart'];
+    if (im) { const s = Math.max(1200/im.width, 630/im.height); const w = im.width*s, h = im.height*s; try { x.drawImage(im, (1200-w)/2, (630-h)/2, w, h); } catch(e){} } else { x.fillStyle = '#4a1a1a'; x.fillRect(0,0,1200,630); }
+    const g = x.createLinearGradient(0, 200, 0, 630); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.85)'); x.fillStyle = g; x.fillRect(0,0,1200,630);
+    x.textAlign = 'left'; x.fillStyle = '#ffe08a'; x.font = '64px "Ruslan Display", Georgia, serif'; x.shadowColor = 'rgba(0,0,0,.8)'; x.shadowBlur = 12; x.fillText('Тимоша и Змей Горыныч', 50, 100);
+    x.font = '900 44px Nunito, sans-serif'; x.fillStyle = '#fff'; x.fillText(headline, 50, 440);
+    x.font = '900 34px Nunito, sans-serif'; x.fillStyle = '#ffd45a'; x.fillText(`⏱ ${fmtTime(p.totalTime)}    🍪 ${p.coins} пряников    💀 ${p.deaths}`, 50, 500);
+    x.font = '700 24px Nunito, sans-serif'; x.fillStyle = '#d9c7a8'; x.fillText(this.url ? this.url.replace(/^https?:\/\//,'').slice(0, 70) : 'Тимоша и Змей Горыныч — сказка-платформер', 50, 560);
+    x.shadowBlur = 0;
+    this.blob = null;
+    try { c.toBlob(b => { this.blob = b; }, 'image/png'); } catch(e){ console.warn('card export blocked', e); }
+    $('shHint').textContent = navigator.share ? 'На телефоне кнопка «Поделиться…» откроет меню с картинкой.' : 'Выбери соцсеть — откроется окно публикации. Картинку можно скачать и приложить к посту.';
+    show('share');
+  },
+  open(u){ window.open(u, '_blank', 'noopener'); },
+  enc(s){ return encodeURIComponent(s); },
+  async native(){
+    const data = { title:'Тимоша и Змей Горыныч', text:this.text, url:this.url };
+    if (this.blob && navigator.canShare) { const f = new File([this.blob], 'timosha.png', {type:'image/png'}); if (navigator.canShare({files:[f]})) data.files = [f]; }
+    if (navigator.share) { try { await navigator.share(data); return; } catch(e){ if (e && e.name === 'AbortError') return; } }
+    await this.copy();
+  },
+  async copy(){ try { await navigator.clipboard.writeText(this.text); toast('Текст скопирован — вставь в пост!'); } catch(e){ prompt('Скопируй текст:', this.text); } },
+  save(){ if (!this.blob) { toast('Картинка ещё готовится…'); return; } const a = document.createElement('a'); a.href = URL.createObjectURL(this.blob); a.download = 'timosha-gorynych.png'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 2000); }
+};
+$('shNative').onclick = () => share.native();
+$('shVK').onclick = () => share.open(`https://vk.com/share.php?url=${share.enc(share.url)}&title=${share.enc(share.text)}`);
+$('shTG').onclick = () => share.open(`https://t.me/share/url?url=${share.enc(share.url)}&text=${share.enc(share.text.replace(share.url,'').trim())}`);
+$('shWA').onclick = () => share.open(`https://api.whatsapp.com/send?text=${share.enc(share.text)}`);
+$('shX').onclick = () => share.open(`https://twitter.com/intent/tweet?text=${share.enc(share.text.replace(share.url,'').trim())}&url=${share.enc(share.url)}`);
+$('shOK').onclick = () => share.open(`https://connect.ok.ru/offer?url=${share.enc(share.url)}&title=${share.enc(share.text)}`);
+$('shCopy').onclick = () => share.copy();
+$('shSave').onclick = () => share.save();
+$('shClose').onclick = () => { show('share', false); if (game.prog && game.prog.done && game.scene && game.scene.name === 'title') show('results'); };
+
+// ============================================================ BUTTONS
+$('btnNew').onclick = () => { audio.unlock(); if (store.get('timosha_save', null) && !confirm('Начать заново? Сохранение будет стёрто.')) return; startNewGame(); };
+$('btnContinue').onclick = () => { audio.unlock(); continueGame(); };
+$('btnSettings').onclick = () => { openSettings(); };
+$('btnPauseSettings').onclick = () => { openSettings(); };
+$('btnSettingsClose').onclick = () => { show('settings', false); saveSettings(); };
+$('btnAbout').onclick = () => show('about');
+$('btnAboutClose').onclick = () => show('about', false);
+$('btnResume').onclick = () => resumeGame();
+$('btnShareProgress').onclick = () => share.build('progress');
+$('btnToMap').onclick = () => { resumeGame(); if (game.scene.name === 'level') { audio.stopVoice(); game.setScene(new MapScene(game.prog.world)); } };
+$('btnToTitle').onclick = () => { resumeGame(); audio.stopVoice(); game.setScene(new TitleScene()); };
+$('btnBrag').onclick = () => { show('results', false); share.build('win'); };
+$('btnAgain').onclick = () => { show('results', false); startNewGame(); };
+$('btnResTitle').onclick = () => { show('results', false); game.setScene(new TitleScene()); };
+$('btnRetry').onclick = () => { show('gameover', false); game.prog.lives = 4; game.prog.power = 'small'; game.save(); game.setScene(new MapScene(game.prog.world)); };
+$('btnGoTitle').onclick = () => { show('gameover', false); game.setScene(new TitleScene()); };
+function openSettings(){ $('volMusic').value = settings.music; $('volSfx').value = settings.sfx; $('volVoice').value = settings.voice; $('chkTouch').checked = settings.touch==null ? isTouchDevice : settings.touch; show('settings'); }
+$('volMusic').oninput = e => { settings.music = +e.target.value; audio.setMusicVol(); };
+$('volSfx').oninput = e => { settings.sfx = +e.target.value; };
+$('volVoice').oninput = e => { settings.voice = +e.target.value; };
+$('chkTouch').onchange = e => { settings.touch = e.target.checked; saveSettings(); updateTouchVisibility(); };
+
+// ============================================================ MAIN LOOP
+function loop(ts){
+  requestAnimationFrame(loop);
+  const dt = Math.min(0.033, (ts - game.last)/1000 || 0.016); game.last = ts; game.time += dt;
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  if (!game.scene) return;
+  if (!paused) { try { game.scene.update(dt); } catch(e){ console.error(e); showErr('Ошибка игры: ' + e.message); } }
+  try { game.scene.draw(); } catch(e){ console.error(e); }
+  input.jumpPressed = input.firePressed = input.confirmPressed = input.leftPressed = input.rightPressed = false; if (!paused) input.escPressed = false;
+}
+window.__game = game; window.__scenes = {LevelScene, MapScene, TitleScene}; window.__share = share; window.__audio = audio; window.__input = input; window.__dialog = dialog;
+
+// ============================================================ BOOT
+window.__padHost = pad;
+if (IS_PAD) { padMain(); return; }
+(async function boot(){
+  try {
+    await loadAll(p => { $('barFill').style.width = Math.round(p*100) + '%'; $('loadText').textContent = 'Загружаем сказку… ' + Math.round(p*100) + '%'; });
+  } catch(e){ console.error(e); }
+  // preload fonts for canvas
+  try { await document.fonts.load('48px "Ruslan Display"'); await document.fonts.load('900 24px Nunito'); } catch(e){}
+  show('loading', false);
+  game.setScene(new TitleScene());
+  requestAnimationFrame(loop);
+  window.__ready = true;
+  // если код подключения уже задан — телефоны могут подключаться сразу
+  if (store.get('timosha_code_' + padRoomId(), null)) padStart();
+})();
+})();
+</script>
+</body>
+</html>
